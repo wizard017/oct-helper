@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Томограмманы оқуға көмекші</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: клиникалық, сабырлы, дәл — дәрігердің оқу бөлмесіндегі құрал.
+   IDEA: томограмма оқитын станция: қараңғы көру панелі және оның жанындағы есеп парағы; астында оқулық бөлімдері.
+   PICTURE: томограмманың өзі, үстінде жылу картасы, шекаралар мен гистологиялық аймақтар; тор қабық қабаттарының сызбасы.
+   COLOUR and TYPE: ақ парақ пен графит панель; екпін — пигментті эпителий сызығының қызғылт түсі; Noto Sans.
+   LAYOUT: үстінде құрал (панель + есеп), астында түсіндірме бөлімдері, модель туралы және шектеулер. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111416);--ink:light-dark(#15191c,#e8eaec);--mut:light-dark(#5b6369,#9aa3a9);
+--line:light-dark(#dfe3e6,#2a3034);--pane:#0b0e10;--acc:light-dark(#b01f6c,#ff5fb5);--warn:light-dark(#9a3412,#fdba74);--warnbg:light-dark(#fff3e8,#2b1a10);--soft:light-dark(#f4f6f7,#191d20);--okc:light-dark(#2e7d32,#9be58f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.2vw,44px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(21px,2.2vw,26px);line-height:1.2;margin:0 0 10px;text-wrap:balance}
+h3{font-size:16px;margin:18px 0 8px}
+p{margin:0 0 10px}
+.sub{color:var(--mut);margin:0}
+.top{padding-bottom:6px}
+.toprow{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
+.ver{display:inline-block;font-size:13px;font-weight:600;color:var(--acc);border:1.5px solid currentColor;border-radius:12px;padding:1px 9px;margin-left:6px;vertical-align:4px}
+.priv{font-size:14px;color:var(--mut);max-width:34em}
+nav.toc{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+nav.toc a{color:inherit;text-decoration:none;min-height:36px;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
+nav.toc a:hover{border-bottom-color:var(--acc)}
+.work{padding-top:8px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start}
+#viewer{background:var(--pane);color:#e9eef1;border-radius:14px;padding:14px;position:relative}
+#viewer.over{outline:3px dashed var(--acc);outline-offset:-6px}
+#empty{aspect-ratio:1;display:grid;place-items:center;text-align:center;border:1.5px dashed #3a444b;border-radius:10px;padding:20px}
+#empty p{color:#aab4ba;max-width:28em;margin:8px auto}
+canvas#view{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:#000}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:0;font:600 16px "Noto Sans",sans-serif;cursor:pointer;background:var(--acc);color:#fff;text-align:center}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn:focus-visible,.chip:focus-visible,.thumb:focus-visible,.qi:focus-visible,input:focus-visible,textarea:focus-visible,nav a:focus-visible,.lyr:focus-visible{outline:3px solid #7dff4a;outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;font-size:15px}
+.ctl label{display:inline-flex;gap:7px;align-items:center;min-height:44px;cursor:pointer}
+.ctl input[type=checkbox]{width:20px;height:20px;accent-color:#ff4fb8}
+.ctl input[type=range]{width:120px;accent-color:#ff4fb8}
+.key{display:inline-flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#aab4ba;margin-top:4px}
+.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.queue{margin-top:12px;border-top:1px solid #263036;padding-top:10px}
+.qhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.qhead h3{margin:0;font-size:14px;color:#aab4ba;font-weight:600}
+.qhead .btn{min-height:36px;font-size:14px;padding:0 12px}
+#queue{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
+.qi{flex:none;width:108px;background:#151b1f;border:1.5px solid #2b353b;border-radius:8px;padding:4px;color:#d5dde1;font:12px/1.25 "Noto Sans",sans-serif;cursor:pointer;text-align:left;position:relative}
+.qi[aria-current=true]{border-color:#ff4fb8}
+.qi img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:5px;background:#000}
+.qi .qn{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8f9aa1}
+.qi .qr{display:block;min-height:30px;font-weight:600}
+.qi .qf{position:absolute;top:7px;right:7px;background:#fdba74;color:#2b1a10;border-radius:9px;font-size:11px;font-weight:700;padding:0 6px}
+.samples{margin-top:12px;border-top:1px solid #263036;padding-top:10px}
+.samples h3{margin:0 0 8px;font-size:14px;color:#aab4ba;font-weight:600}
+#samples{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.thumb{flex:none;width:96px;background:#151b1f;border:1px solid #2b353b;border-radius:8px;padding:4px;color:#d5dde1;font:12px/1.25 "Noto Sans",sans-serif;cursor:pointer;text-align:left}
+.thumb img{width:100%;aspect-ratio:1;display:block;border-radius:5px;background:#000}
+.thumb span{display:block;margin-top:4px;min-height:30px}
+#status{font-size:14px;margin:10px 0 0;color:#aab4ba}
+#status[data-kind=err]{color:#ffb4a1}#status[data-kind=ok]{color:#b8f5a0}
+#load{height:4px;background:#263036;border-radius:2px;margin-top:8px;overflow:hidden}#loadbar{display:block;height:100%;width:0;background:#ff4fb8;transition:width .2s}
+#report{border-top:3px solid var(--ink);padding-top:12px}
+#report[data-state=""] .res,#report:not([data-state]) .res{display:none}
+#report[data-state=busy] .res{opacity:.35}
+.idle{color:var(--mut)}#report[data-state=done] .idle,#report[data-state=busy] .idle{display:none}
+.rhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+#fname{font-size:14px;color:var(--mut);margin:0}
+.flag{background:var(--warnbg);color:var(--warn);border-left:4px solid currentColor;padding:10px 12px;border-radius:6px;font-weight:600;margin:0 0 12px}
+ol.dxl{list-style:none;margin:0 0 6px;padding:0}
+.dx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dx .nm{font-weight:600}.dx.top .nm{font-size:19px}.dx .pv{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;text-align:right}
+.bar{grid-column:1/-1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden;display:block}.bar i{display:block;height:100%;background:var(--ink);border-radius:4px}
+.dx.top .bar i{background:var(--acc)}
+#truth{font-size:14px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.chip{min-height:36px;padding:4px 12px;border-radius:18px;border:1.5px solid var(--line);background:transparent;color:inherit;font:14px "Noto Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.zr{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:5px 0;font-size:15px}
+.zr .sw{width:14px;height:14px;border-radius:3px}.zr .pv{font-variant-numeric:tabular-nums;white-space:nowrap}.zr .bar{height:6px}
+.cap{font-size:14px;color:var(--mut)}
+.note{font-size:14px;color:var(--warn);margin-top:6px}
+.why{background:var(--soft);border-radius:10px;padding:12px 14px;margin:6px 0 4px}
+.why dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.why dt{font-size:13px;color:var(--mut);font-weight:600;text-transform:none}
+.why dd{margin:0;font-size:15px}
+.verdict{font-weight:600}.verdict[data-v=ok]{color:var(--okc)}.verdict[data-v=part]{color:var(--ink)}.verdict[data-v=bad]{color:var(--warn)}
+textarea{width:100%;min-height:210px;font:15px/1.5 "Noto Sans",sans-serif;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);resize:vertical}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.disc{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px;margin-top:16px}
+#pdfout{font-size:14px;margin:6px 0 0}
+#summary h2{margin-bottom:6px}
+.tscroll{overflow-x:auto}
+.lower{background:var(--soft)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+.lead{font-size:18px;max-width:46em}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.sel td{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+#sumtab tr{cursor:pointer}
+.zk{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+ul.lim{padding-left:20px;margin:0}ul.lim li{margin-bottom:6px}
+#selftest-out{font-size:14px;margin-top:8px}#selftest-out[data-kind=ok]{color:var(--okc)}#selftest-out[data-kind=err]{color:var(--warn)}
+/* Түсіндірме бөлімдері */
+.sect{border-top:1px solid var(--line)}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 6px}
+figure{margin:0}
+.fig{background:var(--soft);border-radius:14px;padding:14px}
+.fig svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:18px}
+.fact{border-top:3px solid var(--ink);padding-top:8px}
+.fact b{display:block;font-size:22px;line-height:1.15;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.fact p{font-size:15px;margin:0;color:var(--mut)}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:14px}
+#layers-svg .band-p{cursor:pointer}
+#layers-svg .band-p:hover{filter:brightness(1.25)}
+#layers-svg .band-p.on{stroke:#ff4fb8;stroke-width:2.5}
+.lyrlist{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto;border-top:1px solid var(--line)}
+.lyr{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 10px;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:transparent;border-left:0;border-right:0;border-top:0;color:inherit;text-align:left;font:inherit}
+.lyr .sw{width:18px;height:18px;border-radius:4px;border:1px solid var(--line);margin-top:2px}
+.lyr .ln{font-weight:600}.lyr .lr{font-size:13px;color:var(--mut)}
+.lyr .ld{grid-column:2;font-size:14px;display:none}
+.lyr[aria-expanded=true]{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.lyr[aria-expanded=true] .ld{display:block}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;counter-reset:st}
+.steps li{counter-increment:st;border-top:3px solid var(--ink);padding-top:8px;font-size:15px}
+.steps li::before{content:counter(st);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:13px;background:var(--acc);color:#fff;font-weight:700;font-size:14px;margin-bottom:6px}
+.steps b{display:block;font-size:16px;margin-bottom:2px}
+.hx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:10px}
+.hx-grid canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:#000}
+.hx-grid figcaption{font-size:14px}
+.hx-ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:14px;font-size:15px}
+.hx-ctl input{width:200px;accent-color:#ff4fb8;min-height:44px}
+.hx-scale{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin-top:4px;max-width:520px}
+.hx-scale i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#00007f,#0000ff,#007fff,#00ffff,#7fff7f,#ffff00,#ff7f00,#ff0000,#7f0000)}
+.hx-zones{max-width:620px;margin-top:10px}
+@media(max-width:900px){.hx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.offview{display:none!important}
+.tocsep{flex-basis:1px;width:1px;align-self:stretch;background:var(--line);margin:6px 2px}
+nav.toc a.pg::after{content:" →";color:var(--acc)}
+.toclbl{color:var(--mut);display:inline-flex;align-items:center;min-height:36px}
+nav.toc a[aria-current=page]{border-bottom-color:var(--acc);font-weight:600}
+.page{min-height:70vh;padding-top:clamp(14px,2vw,26px)}
+.pager{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
+.pager .btn{text-decoration:none}
+@media(max-width:900px){.grid,.cols,.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ctl input[type=range]{width:90px}.dx.top .nm{font-size:17px}.qi{width:96px}}
+@media(prefers-reduced-motion:reduce){#loadbar{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="toprow">
+    <div><h1>Томограмманы оқуға көмекші <span class="ver">3-нұсқа · 9 класс</span></h1>
+    <p class="sub">Оптикалық когеренттік томограмма: ықтимал диагноздар, жылу картасы және гистологиялық аймақтар</p></div>
+    <p class="priv">Модель браузеріңіздің ішінде жұмыс істейді: суреттер ешқайда жіберілмейді, компьютеріңізден шықпайды. Ғылыми прототип, медициналық құрал емес.</p>
+  </div>
+  <nav class="toc" aria-label="Бөлімдер">
+    <a href="#tool">Талдау</a><a href="#layers">Қалыпты тор қабық қабаттары</a><a href="#why">Модель неге сүйенеді</a><a href="#about">Модель туралы</a>
+    <span class="tocsep" aria-hidden="true"></span>
+    <span class="toclbl">Түсіндірме беті:</span><a href="#oct" class="pg">Оптикалық когеренттік томография деген не</a><a href="#heatmap" class="pg">Жылу картасы деген не</a>
+  </nav>
+</div></header>
+
+<main class="band work" id="tool" data-view="main"><div class="wrap grid">
+  <section id="viewer" aria-label="Томограмма">
+    <div id="empty">
+      <div>
+        <strong style="font-size:19px">Томограммаларды осында сүйреп әкеліңіз</strong>
+        <p>немесе файлдарды таңдаңыз — бірден бірнеше сурет жүктеуге болады. Сары дақ арқылы өтетін бір көлденең кесінді (PNG, JPEG). Сурет ортасынан шаршы етіп кесіледі.</p>
+        <label class="btn" for="file">Суреттерді таңдау</label>
+      </div>
+    </div>
+    <div id="stage" hidden>
+      <canvas id="view" width="896" height="896" aria-label="Талданған томограмма"></canvas>
+      <div class="ctl">
+        <label><input type="checkbox" id="t-heat" checked> Жылу картасы</label>
+        <label><input type="checkbox" id="t-lines" checked> Шекаралар</label>
+        <label><input type="checkbox" id="t-zones"> Аймақтар</label>
+        <label>Мөлдірлік <input type="range" id="alpha" min="0.1" max="0.8" step="0.05" value="0.4"></label>
+      </div>
+      <div class="key"><span><i style="background:#7dff4a"></i>ішкі шектеуші мембрана</span><span><i style="background:repeating-linear-gradient(90deg,#ff4fb8 0 6px,transparent 6px 9px)"></i>пигментті эпителий</span><span>көрсетілген сурет — модель көретін 224×224 шаршы</span></div>
+    </div>
+    <div class="queue" id="qbox" hidden>
+      <div class="qhead"><h3 id="qtitle">Жүктелген суреттер</h3>
+        <span><label class="btn ghost" for="file">Сурет қосу</label> <button class="btn ghost" type="button" id="qclear">Тізімді тазалау</button></span></div>
+      <div id="queue" role="list"></div>
+    </div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <p id="status">Модель жүктелуде…</p>
+    <div id="load"><span id="loadbar"></span></div>
+    <div class="samples"><h3>Мысал суреттер (модель оқу кезінде көрмеген тест суреттері)</h3><div id="samples"></div></div>
+  </section>
+
+  <section id="report" aria-live="polite">
+    <div class="rhead"><h2>Есеп</h2><p id="fname"></p></div>
+    <p class="idle">Томограмманы жүктегенде мұнда ықтимал диагноздар, модельдің неге сүйенгені, назардың гистологиялық аймақтарға бөлінуі және сипаттама жобасы шығады. Нәтижені PDF түрінде жүктеп алуға болады.</p>
+    <div class="res">
+      <p class="flag" id="flag" hidden></p>
+      <h3>Ықтимал диагноздар</h3>
+      <ol class="dxl" id="dx"></ol>
+      <p id="truth" hidden></p>
+      <h3>Модель неге сүйенді</h3>
+      <div class="why"><dl id="whybox"></dl></div>
+      <h3>Модель қайда қарады</h3>
+      <p class="cap">Жылу картасы қай диагноз үшін көрсетілсін (<a href="#heatmap">жылу картасы деген не?</a>):</p>
+      <div class="chips" id="mapcls"></div>
+      <p class="cap" id="zcap"></p>
+      <div id="zones"></div>
+      <p class="note" id="zwarn" hidden></p>
+      <p class="cap">Аймақтар автоматты табылған екі сызыққа сүйенеді. Ауыр ісінуде пигментті эпителий сызығы қате табылуы мүмкін, сондықтан сызықтарды суреттен тексеріңіз.</p>
+      <h3>Сипаттама жобасы</h3>
+      <textarea id="draft" aria-label="Сипаттама жобасы"></textarea>
+      <div class="row"><button class="btn ghost" type="button" id="copy">Көшіру</button><span class="cap">Мәтінді түзетуге болады — PDF-ке түзетілген мәтін шығады.</span></div>
+      <h3>Нәтижені PDF түрінде алу</h3>
+      <div class="row"><button class="btn" type="button" id="pdf1">Осы суреттің PDF есебі</button><button class="btn ghost" type="button" id="pdfall" hidden>Барлық суреттің PDF есебі</button></div>
+      <p id="pdfout" class="cap"></p>
+    </div>
+    <p class="disc">Бұл құрал дәрігерді алмастырмайды. Ол тек ықтимал нұсқаларды және модель назар аударған аймақты көрсетеді; соңғы шешімді әрдайым дәрігер қабылдайды.</p>
+  </section>
+</div></main>
+
+<section class="band" id="summary" data-view="main" hidden><div class="wrap">
+  <h2>Барлық суреттердің қорытындысы</h2>
+  <p class="cap">Жолды басқанда сурет жоғарыдағы панельде ашылады.</p>
+  <div class="tscroll"><table><thead><tr><th class="num">№</th><th>Файл</th><th>Ең ықтимал диагноз</th><th class="num">Ықтималдық</th><th>Екінші нұсқа</th><th>Белгі</th></tr></thead><tbody id="sumtab"></tbody></table></div>
+</div></section>
+
+<section class="band page" id="oct" data-view="info"><div class="wrap">
+  <p class="kicker">Түсіндірме беті · Әдіс</p>
+  <h2>Оптикалық когеренттік томография деген не?</h2>
+  <p class="lead">Көздің ішкі қабықтарының көлденең кесіндісін жарықтың көмегімен, кесіп-тілмей, бірнеше секундта алатын зерттеу. Ультрадыбыстық зерттеуге ұқсайды, бірақ дыбыстың орнына жақын инфрақызыл жарық қолданылады, сондықтан кескін гистологиялық препаратқа жақын егжей-тегжеймен көрінеді.</p>
+  <div class="split">
+    <figure class="fig">
+      <svg viewBox="0 0 640 330" role="img" aria-labelledby="octfig-t" id="octfig">
+        <title id="octfig-t">Интерферометрдің сызбасы: жарық көзінен шыққан сәуле екіге бөлініп, тірек айна мен көзден шағылады, детекторда қосылады; одан A-скан, ал көп A-сканнан B-скан алынады</title>
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--mut)">
+          <path d="M134 130 H222" marker-end="url(#ah)"/>
+          <path d="M240 112 V52" marker-end="url(#ah)"/>
+          <path d="M258 130 H376" marker-end="url(#ah)"/>
+          <path d="M240 148 V214" marker-end="url(#ah)"/>
+          <path d="M296 252 H372" marker-end="url(#ah)"/>
+          <path d="M470 252 H500" marker-end="url(#ah)"/>
+        </g>
+        <g font-family="Noto Sans, sans-serif" font-size="13" fill="currentColor" style="color:var(--ink)">
+          <rect x="6" y="104" width="128" height="52" rx="8" fill="var(--bg)" stroke="currentColor"/>
+          <text x="70" y="126" text-anchor="middle" font-weight="600">Жарық көзі</text><text x="70" y="144" text-anchor="middle" font-size="11.5" fill="var(--mut)">≈ 840–870 нанометр</text>
+          <rect x="222" y="112" width="36" height="36" fill="var(--bg)" stroke="currentColor" transform="rotate(45 240 130)"/>
+          <text x="226" y="176" text-anchor="end" font-size="11.5" fill="var(--mut)">сәуле бөлгіш</text>
+          <rect x="196" y="22" width="88" height="10" fill="currentColor"/>
+          <text x="296" y="32" font-weight="600">Тірек айна</text><text x="296" y="49" font-size="11.5" fill="var(--mut)">жолдың белгілі ұзындығы</text>
+          <circle cx="430" cy="130" r="52" fill="var(--bg)" stroke="currentColor"/>
+          <ellipse cx="386" cy="130" rx="9" ry="26" fill="none" stroke="currentColor"/>
+          <path d="M470 96 A52 52 0 0 1 470 164" stroke="#ff4fb8" stroke-width="5" fill="none"/>
+          <text x="500" y="102" font-weight="600">Көз</text>
+          <text x="500" y="122" font-size="11.5" fill="var(--mut)">тор қабық</text><text x="500" y="138" font-size="11.5" fill="var(--mut)">әр қабаттан</text><text x="500" y="154" font-size="11.5" fill="var(--mut)">шағылады</text>
+          <rect x="186" y="214" width="110" height="76" rx="8" fill="var(--bg)" stroke="currentColor"/>
+          <text x="241" y="244" text-anchor="middle" font-weight="600">Детектор</text><text x="241" y="262" text-anchor="middle" font-size="11.5" fill="var(--mut)">интерференция</text><text x="241" y="277" text-anchor="middle" font-size="11.5" fill="var(--mut)">→ тереңдік</text>
+          <g transform="translate(376 214)"><rect width="94" height="76" rx="8" fill="var(--bg)" stroke="currentColor"/>
+            <path d="M14 66 L22 60 L26 30 L30 58 L38 54 L44 18 L50 50 L58 44 L64 12 L70 56 L80 60" fill="none" stroke="#ff4fb8" stroke-width="1.8"/>
+            <text x="47" y="-6" text-anchor="middle" font-weight="600">A-скан</text></g>
+          <g transform="translate(500 200)"><rect width="126" height="104" rx="8" fill="#0b0e10"/>
+            <path d="M8 40 C40 38 50 52 63 52 C76 52 86 38 118 40 L118 46 C86 44 76 60 63 60 C50 60 40 44 8 46 Z" fill="#d8d8d8"/>
+            <path d="M8 50 C40 48 52 68 63 68 C74 68 86 48 118 50 L118 74 L8 74 Z" fill="#5a5a5a"/>
+            <rect x="8" y="74" width="110" height="5" fill="#f4f4f4"/><rect x="8" y="79" width="110" height="18" fill="#3a3a3a"/>
+            <text x="63" y="-6" text-anchor="middle" font-weight="600" fill="var(--ink)">B-скан (кесінді)</text></g>
+        </g>
+      </svg>
+      <figcaption>Жарық екіге бөлінеді: бір бөлігі тірек айнадан, екіншісі тор қабықтың әр қабатынан шағылады. Екі сәуле детекторда қосылғанда пайда болатын интерференция әр тереңдіктен қанша жарық қайтқанын көрсетеді — бұл бір нүктедегі тереңдік профилі (A-скан). Сәулені көлденең жылжытып, көп A-сканды қатар қойса, кесінді (B-скан) шығады. Сайт осындай бір B-сканды талдайды.</figcaption>
+    </figure>
+    <div>
+      <h3 style="margin-top:0">Неге гистологияға ұқсайды</h3>
+      <p>Кескіннің жарықтығы тіннің жарықты шашырату қабілетіне байланысты. Көлденең жатқан талшықтар мен синапстар (жүйке талшықтары қабаты, торлы қабаттар) және меланинге бай пигментті эпителий жарықты көп шағылдырады — олар <b>ашық</b> болып көрінеді. Жасуша ядролары тығыз орналасқан ядролық қабаттар мен сұйықтық жарықты аз шағылдырады — олар <b>қараңғы</b>.</p>
+      <p>Сондықтан томограммадағы жолақтар гематоксилин-эозинмен боялған тор қабық препаратының қабаттарына сәйкес келеді: торлы қабаттар — ашық, ядролық қабаттар — қараңғы. Бұл әдісті кейде «оптикалық биопсия» деп атайды.</p>
+      <h3>Клиникада не үшін қолданылады</h3>
+      <ul class="lim">
+        <li>Сары дақ ауруларын анықтау: ісіну, неоваскуляризация, друзалар, тесік, эпиретиналды мембрана.</li>
+        <li>Тор қабықтың және жүйке талшықтары қабатының қалыңдығын өлшеу (глаукомада).</li>
+        <li>Емнің нәтижесін бақылау: мысалы, тамыр өсуін тежейтін препарат енгізгеннен кейін сұйықтықтың азаюы.</li>
+      </ul>
+      <p class="cap" style="margin-top:10px">Әдісті 1991 жылы Хуанг пен әріптестері ұсынған. Бұл жобадағы суреттер үш аппараттан алынған: Heidelberg Spectralis (Kermany жинағы), Optovue Avanti (OCTDL жинағы) және Zeiss Cirrus (OCTID жинағы).</p>
+    </div>
+  </div>
+  <div class="facts">
+    <div class="fact"><b>5–7 микрометр</b><p>тереңдік бойынша ажыратымдылық (спектрлік аппараттар) — жасуша қабаттарын ажыратуға жетеді</p></div>
+    <div class="fact"><b>Тиіспейді</b><p>көзге тимейді, контраст заты енгізілмейді; зерттеу бірнеше секунд алады</p></div>
+    <div class="fact"><b>A-скан → B-скан</b><p>бір нүктенің тереңдік профилі → көлденең кесінді → көп кесіндіден көлем</p></div>
+    <div class="fact"><b>Ашық / қараңғы</b><p>ашық — жарықты көп шағылдыратын тін, қараңғы — ядролар мен сұйықтық</p></div>
+  </div>
+</div></section>
+
+<section class="band sect lower" id="layers" data-view="main"><div class="wrap">
+  <p class="kicker">Гистология</p>
+  <h2>Қалыпты томограммада көрінетін тор қабық қабаттары</h2>
+  <p class="lead">Жоғарыдан (шыны тәрізді дене жақтан) төменге (тамырлы қабыққа) қарай. Сызбадағы немесе тізімдегі қабатты басыңыз — оның жасушалары мен томограммадағы көрінісі ашылады.</p>
+  <div class="split">
+    <figure class="fig" style="background:#0b0e10">
+      <svg id="layers-svg" viewBox="0 0 640 400" role="img" aria-label="Сары дақ арқылы өтетін қалыпты кесіндінің сызбасы, қабаттары жарықтығына сай боялған"></svg>
+      <figcaption style="color:#aab4ba">Сызба (масштабсыз). Ортасында — сары дақ шұңқыры: мұнда ішкі қабаттар шетке ығысқан, тек фоторецепторлар қалады. Сол жақтағы бояу — сайттағы төрт аймақ. <button class="btn ghost" type="button" id="loadnormal" style="min-height:36px;font-size:14px;margin-top:6px;color:#e9eef1">Нақты қалыпты томограмманы талдауға ашу</button></figcaption>
+    </figure>
+    <ul class="lyrlist" id="lyrlist"></ul>
+  </div>
+</div></section>
+
+<section class="band sect" id="why" data-view="main"><div class="wrap">
+  <p class="kicker">Түсіндірме</p>
+  <h2>Модель неге сүйеніп жауап береді?</h2>
+  <p class="lead">Модель дәрігер сияқты «ережемен» ойламайды: ол 39 558 белгіленген томограммадан қай кескін үлгісі қай диагнозға сай келетінін үйренген. Біз оның жауабын үш жолмен тексереміз: ықтималдық, жылу картасы және назардың гистологиялық аймақтарға бөлінуі.</p>
+  <ol class="steps">
+    <li><b>Суретті дайындау</b>Сұр түске айналдырылып, ортасынан шаршы етіп кесіліп, 224×224 пиксельге кішірейтіледі.</li>
+    <li><b>Белгілерді табу</b>ResNet-50 желісінің 50 қабаты біртіндеп күрделірек үлгілерді табады: алдымен жиектер мен жолақтар, содан кейін текстура (кисталар, толқынды эпителий), соңында тұтас көрініс. Нәтижесі — 2048 белгі картасы (7×7 тор).</li>
+    <li><b>Ықтималдық</b>Әр белгі картасы әр диагнозға «дауыс береді» (сызықтық қабаттың салмағы). Ұпайлар температуралық масштабтаумен түзетіліп, 9 класс бойынша ықтималдыққа айналады. Сурет пен оның айнадай көшірмесінің нәтижесі орташаланады.</li>
+    <li><b>Жылу картасы</b>Белгі карталары таңдалған диагноздың салмақтарымен қосылады: қызыл жер — осы диагнозға ең көп «дауыс берген» аймақ. Бұл модельде бұл әдіс Grad-CAM-ға тең. <a href="#heatmap">Жылу картасы деген не — түсіндірме бетінде.</a></li>
+    <li><b>Гистологиялық тексеру</b>Суретте ішкі шектеуші мембрана мен пигментті эпителий автоматты табылып, тор қабық төрт аймаққа бөлінеді. Назардың қай аймаққа түскені сол аурудың зақымдалатын қабатымен салыстырылады.</li>
+  </ol>
+  <h3 style="margin-top:26px">Әр диагноз үшін дәрігер не іздейді және модель қайда қарады</h3>
+  <div class="tscroll"><table>
+    <thead><tr><th>Диагноз</th><th>Томограммадағы белгі (гистологиялық негіз)</th><th>Модель назары (жоба нәтижелері)</th></tr></thead>
+    <tbody id="whytab"></tbody>
+  </table></div>
+  <p class="cap" style="margin-top:8px">Сандар — 2-кезеңде 7 класты модельде өлшенген назардың медианасы (ауру / сол аппараттың қалыпты көзі). Сары дақ тесігі мен орталық серозды ретинопатия — 5-кезеңнің жылу карталарын көзбен бағалау.</p>
+  <h3 style="margin-top:22px">Модель қай кезде қателесуі мүмкін</h3>
+  <ul class="lim">
+    <li><b>Гистологиялық емес белгіге сүйену.</b> OCTDL аппаратының қате танылған қалыпты суреттерінің 7-нің 3-інде назардың 60%-дан астамы тамырлы қабықта болды — модель ауруға қатысы жоқ тамырларға қарады.</li>
+    <li><b>Аппаратқа сүйену.</b> Бір аппараттың суреттерінде сұйықтық тек белгілі ауруларда кездессе, модель аппарат стилін ауруға байлап алуы мүмкін (5-кезеңде ішінара белгімен түзетілді).</li>
+    <li><b>«Білмеймін» дей алмайды.</b> Модельге белгісіз ауруда (тор қабық артериясының бітелуі) «мұқият қараңыз» белгісі тек 27,3% жағдайда шықты, ықтималдық медианасы 98,6%.</li>
+  </ul>
+</div></section>
+
+<section class="band sect" id="heatmap" data-view="info"><div class="wrap">
+  <p class="kicker">Түсіндірме беті · Жылу картасы</p>
+  <h2>Жылу картасы деген не?</h2>
+  <p class="lead">Жылу картасы — модель диагноз қойғанда суреттің қай жері шешімге көбірек әсер еткенін түспен көрсететін карта. Көк — әсері аз жер, сары — орташа, қызыл — осы диагнозға ең көп «дауыс берген» жер. Төменде нақты тест суретінде картаның қалай құрылатыны қадам бойынша көрсетілген.</p>
+  <div class="chips" id="hx-pick" role="group" aria-label="Мысал сурет"></div>
+  <div class="hx-grid">
+    <figure><canvas id="hx-1" width="224" height="224"></canvas><figcaption><b>1. Сурет.</b> Модельге берілетін 224×224 шаршы.</figcaption></figure>
+    <figure><canvas id="hx-2" width="448" height="448"></canvas><figcaption><b>2. Модельдің өз картасы: 7×7 тор.</b> Сандар — әр торкөздің салыстырмалы үлесі (ең үлкені 100). Бір торкөз суреттің 32×32 пиксельін қамтиды.</figcaption></figure>
+    <figure><canvas id="hx-3" width="224" height="224"></canvas><figcaption><b>3. Тегістелген карта.</b> Тор сурет өлшеміне дейін біркелкі үлкейтіліп, 0-ден 1-ге дейінгі шкалаға келтіріледі.</figcaption></figure>
+    <figure><canvas id="hx-4" width="448" height="448"></canvas><figcaption><b>4. Суретке салынған карта.</b> Ақ сызық — «ыстық бөліктің» шекарасы: аймақтар бойынша назар осы бөліктен есептеледі.</figcaption></figure>
+  </div>
+  <div class="hx-ctl">
+    <label for="hx-thr">Ыстық бөліктің шегі: <b id="hx-thrv">30%</b></label>
+    <input type="range" id="hx-thr" min="0.1" max="0.8" step="0.05" value="0.3">
+    <span class="cap" id="hx-hot"></span>
+  </div>
+  <div class="hx-scale" aria-hidden="true"><span>0 — әсері жоқ</span><i></i><span>1 — ең көп әсер</span></div>
+  <div id="hx-zones" class="hx-zones"></div>
+  <p class="cap" id="hx-note"></p>
+  <div class="cols" style="margin-top:22px">
+    <div>
+      <h3>Қалай есептеледі</h3>
+      <p>Желінің соңғы блогы суреттен 2048 белгі картасын шығарады. Әр карта — 7×7 тор, ол бір үлгінің (мысалы, кистаның, эпителийдің толқынының, сұйықтықтың шекарасының) суреттің қай жерінде табылғанын көрсетеді. Модель диагноздың ұпайын есептегенде әр картаға өз салмағын береді.</p>
+      <p>Жылу картасы сол салмақтармен алынған қосынды: <b>карта = салмақ<sub>1</sub> × белгі картасы<sub>1</sub> + … + салмақ<sub>2048</sub> × белгі картасы<sub>2048</sub></b>, ал теріс мәндер нөлге теңестіріледі. Яғни ол диагноздың ұпайы суреттің қай жерінен жиналғанын көрсетеді. Бұл әдіс «класс белсендіру картасы» деп аталады (Чжоу және әріптестері, 2016); біздің модельде ол Grad-CAM әдісімен (Селвараджу және әріптестері, 2017) бірдей нәтиже береді.</p>
+      <p>Әр диагноздың өз картасы бар: есептегі «Модель қайда қарады» бөлімінде ең ықтимал үш диагноздың картасын ауыстырып көруге болады.</p>
+    </div>
+    <div>
+      <h3>Қалай оқу керек</h3>
+      <ul class="lim">
+        <li>Карта модельдің <b>қайда</b> қарағанын көрсетеді, бірақ сол жерде <b>нені</b> көргенін айтпайды.</li>
+        <li>Түстер салыстырмалы: әр картаның ең жоғары нүктесі қызыл болады. Сондықтан қалыпты суретте де қызыл жер бар — бұл ауру ошағы емес, «қалыпты» деген шешімге ең көп әсер еткен жер.</li>
+        <li>Бұл ықтималдық емес: қызыл түс диагноздың дұрыстығын білдірмейді.</li>
+        <li>Карта зақымдалған жердің дәл шекарасын бермейді. Тор 7×7 болғандықтан, жұқа құрылымдар (мысалы, эпиретиналды мембрана, ішкі шектеуші мембрана) жеке ажыратылмайды, ал дақ көршілес қабаттарға «жайылып» көрінеді.</li>
+        <li>Назар сол аурудың зақымдайтын қабатында болса — бұл модельдің гистологиялық тұрғыдан дұрыс белгіге сүйенгенінің дәлелі, бірақ кепілі емес. Назар ауруға қатысы жоқ жерде болса (мысалы, тек тамырлы қабықта) — нәтижеге күдікпен қарау керек.</li>
+      </ul>
+    </div>
+  </div>
+  <nav class="pager" aria-label="Беттер">
+    <a class="btn" href="#tool">Томограмманы талдауға өту</a>
+    <a class="btn ghost" href="#oct">Беттің басына</a>
+    <a class="btn ghost" href="#why">Модель неге сүйенеді</a>
+  </nav>
+</div></section>
+
+<section class="band sect" id="about" data-view="main"><div class="wrap cols">
+  <div>
+    <h2>Аймақтар және гистологиялық қабаттар</h2>
+    <p>Тор қабықтың екі шекарасы әр суретте автоматты табылады. Солардың негізінде сурет төрт аймаққа бөлінеді. Томограммада талшықтар мен синапстар (торлы қабаттар) ашық, ал ядролық қабаттар қараңғы көрінеді.</p>
+    <table><thead><tr><th>Аймақ</th><th>Гистологиялық құрылымдар</th></tr></thead><tbody>
+      <tr><td><span class="zk" style="background:#8fb3d9"></span>Шыны тәрізді дене</td><td>Ішкі шектеуші мембранадан жоғары</td></tr>
+      <tr><td><span class="zk" style="background:#2f6db3"></span>Ішкі тор қабық</td><td>Жүйке талшықтары, ганглийлік жасушалар, ішкі торлы және ішкі ядролық қабаттар, сыртқы торлы және сыртқы ядролық қабаттың басым бөлігі</td></tr>
+      <tr><td><span class="zk" style="background:#c8287e"></span>Сыртқы тор қабық және пигментті эпителий</td><td>Сыртқы шектеуші мембрана, фоторецепторлардың ішкі (эллипсоид аймағы) және сыртқы сегменттері, пигментті эпителий, Брух мембранасы</td></tr>
+      <tr><td><span class="zk" style="background:#6b3fa0"></span>Тамырлы қабық</td><td>Брух мембранасынан төмен</td></tr>
+    </tbody></table>
+    <p class="cap" style="margin-top:8px">Аймақтардың шекарасы шартты: пигментті эпителийден жоғары 14 пиксель, төмен 4 пиксель (224 пиксельдік суретте). Жылу картасы желінің соңғы блогынан (7×7 тор) есептеледі, сондықтан жұқа құрылымдарды жеке ажыратпайды.</p>
+    <h3>Шектеулер</h3>
+    <ul class="lim">
+      <li>Бір кесіндіні ғана талдайды, бүкіл томографиялық көлемді емес.</li>
+      <li>Тек осы 9 класты таниды. Басқа ауруды солардың біріне, көбіне жоғары сенімділікпен, жатқызады.</li>
+      <li>Үш аппараттың суреттерінде оқытылған; басқа аппаратта дәлдігі төмендеуі мүмкін. Optovue (OCTDL) суреттерінде дәлдік төменірек: 79,5%.</li>
+      <li>Сары дақ тесігі мен орталық серозды ретинопатияның оқу суреттері негізінен бір аппараттан (Zeiss Cirrus); басқа аппаратта тексеріс аз (тесік: OCTDL-де 4/4).</li>
+      <li>Тор қабық венасының бітелуі жиі диабеттік макулалық ісіну деп танылады: бір кесіндіде екеуінің кисталық ісінуі ұқсас (сезімталдық 38,5%, 13 сурет).</li>
+      <li>Ауыр ісінуде тор қабықтың шекаралары қате табылуы мүмкін.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Модель туралы</h2>
+    <p>ResNet-50 желісі, ImageNet жинағында алдын ала оқытылған, үш аппараттың суреттерінде 9 класқа қайта оқытылған (5-кезең, 3б-нұсқа): Kermany — Heidelberg Spectralis, OCTDL — Optovue Avanti, OCTID — Zeiss Cirrus. Оқу жинағы — 39 558 сурет. Ықтималдықтар температуралық масштабтаумен калибрленген (T = <span id="tval">—</span>). Сайттағы модельдің салмақтары int8 форматына сығылған.</p>
+    <p>Тест жинағындағы дәлдігі (1197 сурет, үш аппарат): <strong id="acc">—</strong></p>
+    <table><thead><tr><th>Класс</th><th class="num">Сурет</th><th class="num">Сезімталдық</th></tr></thead><tbody id="acctab"></tbody></table>
+    <p class="cap" style="margin-top:8px" id="accnote"></p>
+    <div class="row"><button class="btn ghost" type="button" id="selftest">Сайттың есептеуін тексеру</button></div>
+    <p id="selftest-out" class="cap">Тест суреттерінде сайттың нәтижесін Python нәтижесімен салыстырады.</p>
+  </div>
+</div></section>
+<script type="module">
+// ONNX Runtime Web 1.31.1 (MIT лицензиясы)
+const ort = await (async () => {
+/*!
+ * ONNX Runtime Web v1.31.1
+ * Copyright (c) Microsoft Corporation. All rights reserved.
+ * Licensed under the MIT License.
+ */
+var nr=Object.defineProperty;var hs=Object.getOwnPropertyDescriptor;var ws=Object.getOwnPropertyNames;var bs=Object.prototype.hasOwnProperty;var or=(r=>typeof require<"u"?require:typeof Proxy<"u"?new Proxy(r,{get:(t,a)=>(typeof require<"u"?require:t)[a]}):r)(function(r){if(typeof require<"u")return require.apply(this,arguments);throw Error('Dynamic require of "'+r+'" is not supported')});var M=(r,t,a)=>()=>{if(a)throw a[0];try{return r&&(t=r(r=0)),t}catch(u){throw a=[u],u}};var pt=(r,t)=>{for(var a in t)nr(r,a,{get:t[a],enumerable:!0})},ys=(r,t,a,u)=>{if(t&&typeof t=="object"||typeof t=="function")for(let o of ws(t))!bs.call(r,o)&&o!==a&&nr(r,o,{get:()=>t[o],enumerable:!(u=hs(t,o))||u.enumerable});return r};var ar=r=>ys(nr({},"__esModule",{value:!0}),r);var Qe,Le,gn,et,En,Tn,Sn,mt=M(()=>{"use strict";Qe=new Map,Le=[],gn=new WeakMap,et=(r,t,a)=>{if(t&&typeof t.init=="function"&&typeof t.createInferenceSessionHandler=="function"){let u=Qe.get(r);if(u===void 0)Qe.set(r,{backend:t,priority:a});else{if(u.priority>a)return;if(u.priority===a&&u.backend!==t)throw new Error(`cannot register backend "${r}" using priority ${a}`)}if(a>=0){let o=Le.indexOf(r);o!==-1&&Le.splice(o,1);for(let d=0;d<Le.length;d++)if(Qe.get(Le[d]).priority<=a){Le.splice(d,0,r);return}Le.push(r)}return}throw new TypeError("not a valid backend")},En=async r=>{let t=Qe.get(r);if(!t)return"backend not found.";if(t.initialized)return t.backend;if(t.aborted)return t.error;{let a=!!t.initPromise;try{if(!a){let u=t.backend,o=gn.get(u);t.initPromise=o?o.then(async()=>u.init(r),async()=>u.init(r)):u.init(r),gn.set(u,t.initPromise)}return await t.initPromise,t.initialized=!0,t.backend}catch(u){return a||(t.error=`${u}`,t.aborted=!0),t.error}finally{delete t.initPromise}}},Tn=async r=>{let t=r.executionProviders||[],a=t.map(l=>typeof l=="string"?l:l.name),u=a.length===0?Le:a,o,d=[],w=new Set;for(let l of u){let m=await En(l);typeof m=="string"?d.push({name:l,err:m}):(o||(o=m),o===m&&w.add(l))}if(!o)throw new Error(`no available backend found. ERR: ${d.map(l=>`[${l.name}] ${l.err}`).join(", ")}`);for(let{name:l,err:m}of d)a.includes(l)&&console.warn(`removing requested execution provider "${l}" from session options because it is not available: ${m}`);let c=t.filter(l=>w.has(typeof l=="string"?l:l.name));return[o,new Proxy(r,{get:(l,m)=>m==="executionProviders"?c:Reflect.get(l,m)})]},Sn=async()=>{let r=[];for(let a of Le){if(typeof Qe.get(a).backend.createLoraAdapterHandler!="function")continue;let u=await En(a);if(typeof u!="string")return u;r.push({name:a,err:u})}let t=r.length===0?"":` ERR: ${r.map(a=>`[${a.name}] ${a.err}`).join(", ")}`;throw new Error(`no available backend supports LoRA adapters.${t}`)}});var vn=M(()=>{"use strict";mt()});var An,On=M(()=>{"use strict";An="1.31.1"});var In,K,sr=M(()=>{"use strict";On();In="warning",K={wasm:{},webgl:{},webgpu:{},versions:{common:An},set logLevel(r){if(r!==void 0){if(typeof r!="string"||["verbose","info","warning","error","fatal"].indexOf(r)===-1)throw new Error(`Unsupported logging level: ${r}`);In=r}},get logLevel(){return In}};Object.defineProperty(K,"logLevel",{enumerable:!0})});var Y,Ln=M(()=>{"use strict";sr();Y=K});var Bn,_n,de,le,De,Pe,ht=M(()=>{"use strict";sr();Bn=(r,t)=>{(typeof K.trace>"u"?!K.wasm.trace:!K.trace)||console.timeStamp(`${r}::ORT::${t}`)},_n=(r,t)=>{let a=new Error().stack?.split(/\r\n|\r|\n/g)||[],u=!1;for(let o=0;o<a.length;o++){if(u&&!a[o].includes("TRACE_FUNC")){let d=`FUNC_${r}::${a[o].trim().split(" ")[1]}`;t&&(d+=`::${t}`),Bn("CPU",d);return}a[o].includes("TRACE_FUNC")&&(u=!0)}},de=r=>{(typeof K.trace>"u"?!K.wasm.trace:!K.trace)||_n("BEGIN",r)},le=r=>{(typeof K.trace>"u"?!K.wasm.trace:!K.trace)||_n("END",r)},De=r=>{(typeof K.trace>"u"?!K.wasm.trace:!K.trace)||console.time(`ORT::${r}`)},Pe=r=>{(typeof K.trace>"u"?!K.wasm.trace:!K.trace)||console.timeEnd(`ORT::${r}`)}});var We,ir=M(()=>{"use strict";mt();ht();We=class r{constructor(t,a){this.backend=t,this.handler=a}static async create(t){if(de(),typeof t!="string"&&!(t instanceof Uint8Array))throw new TypeError("Unexpected argument[0]: must be 'path' or 'buffer'.");let a=await Sn(),u=await a.createLoraAdapterHandler(t);return le(),new r(a,u)}async release(){return this.handler.dispose()}}});var Dn,Pn,xn=M(()=>{"use strict";Dn=(r,t)=>{let a=typeof document<"u"?document.createElement("canvas"):new OffscreenCanvas(1,1);a.width=r.dims[3],a.height=r.dims[2];let u=a.getContext("2d");if(u!=null){let o,d;t?.tensorLayout!==void 0&&t.tensorLayout==="NHWC"?(o=r.dims[2],d=r.dims[3]):(o=r.dims[3],d=r.dims[2]);let w=t?.format!==void 0?t.format:"RGB",c=t?.norm,l,m;c===void 0||c.mean===void 0?l=[255,255,255,255]:typeof c.mean=="number"?l=[c.mean,c.mean,c.mean,c.mean]:(l=[c.mean[0],c.mean[1],c.mean[2],0],c.mean[3]!==void 0&&(l[3]=c.mean[3])),c===void 0||c.bias===void 0?m=[0,0,0,0]:typeof c.bias=="number"?m=[c.bias,c.bias,c.bias,c.bias]:(m=[c.bias[0],c.bias[1],c.bias[2],0],c.bias[3]!==void 0&&(m[3]=c.bias[3]));let h=d*o,g=0,y=h,T=h*2,S=-1;w==="RGBA"?(g=0,y=h,T=h*2,S=h*3):w==="RGB"?(g=0,y=h,T=h*2):w==="RBG"&&(g=0,T=h,y=h*2);for(let U=0;U<d;U++)for(let $=0;$<o;$++){let v=(r.data[g++]-m[0])*l[0],O=(r.data[y++]-m[1])*l[1],R=(r.data[T++]-m[2])*l[2],C=S===-1?255:(r.data[S++]-m[3])*l[3];u.fillStyle="rgba("+v+","+O+","+R+","+C+")",u.fillRect($,U,1,1)}if("toDataURL"in a)return a.toDataURL();throw new Error("toDataURL is not supported")}else throw new Error("Can not access image data")},Pn=(r,t)=>{let a=typeof document<"u"?document.createElement("canvas").getContext("2d"):new OffscreenCanvas(1,1).getContext("2d"),u;if(a!=null){let o,d,w;t?.tensorLayout!==void 0&&t.tensorLayout==="NHWC"?(o=r.dims[2],d=r.dims[1],w=r.dims[3]):(o=r.dims[3],d=r.dims[2],w=r.dims[1]);let c=t!==void 0&&t.format!==void 0?t.format:"RGB",l=t?.norm,m,h;l===void 0||l.mean===void 0?m=[255,255,255,255]:typeof l.mean=="number"?m=[l.mean,l.mean,l.mean,l.mean]:(m=[l.mean[0],l.mean[1],l.mean[2],255],l.mean[3]!==void 0&&(m[3]=l.mean[3])),l===void 0||l.bias===void 0?h=[0,0,0,0]:typeof l.bias=="number"?h=[l.bias,l.bias,l.bias,l.bias]:(h=[l.bias[0],l.bias[1],l.bias[2],0],l.bias[3]!==void 0&&(h[3]=l.bias[3]));let g=d*o;if(t!==void 0&&(t.format!==void 0&&w===4&&t.format!=="RGBA"||w===3&&t.format!=="RGB"&&t.format!=="BGR"))throw new Error("Tensor format doesn't match input tensor dims");let y=4,T=0,S=1,U=2,$=3,v=0,O=g,R=g*2,C=-1;c==="RGBA"?(v=0,O=g,R=g*2,C=g*3):c==="RGB"?(v=0,O=g,R=g*2):c==="RBG"&&(v=0,R=g,O=g*2),u=a.createImageData(o,d);for(let G=0;G<d*o;T+=y,S+=y,U+=y,$+=y,G++)u.data[T]=(r.data[v++]-h[0])*m[0],u.data[S]=(r.data[O++]-h[1])*m[1],u.data[U]=(r.data[R++]-h[2])*m[2],u.data[$]=C===-1?255:(r.data[C++]-h[3])*m[3]}else throw new Error("Can not access image data");return u}});var ur,Un,Cn,Mn,Rn,Nn,Fn=M(()=>{"use strict";wt();ur=(r,t)=>{if(r===void 0)throw new Error("Image buffer must be defined");if(t.height===void 0||t.width===void 0)throw new Error("Image height and width must be defined");if(t.tensorLayout==="NHWC")throw new Error("NHWC Tensor layout is not supported yet");let{height:a,width:u}=t,o=t.norm??{mean:255,bias:0},d,w;typeof o.mean=="number"?d=[o.mean,o.mean,o.mean,o.mean]:d=[o.mean[0],o.mean[1],o.mean[2],o.mean[3]??255],typeof o.bias=="number"?w=[o.bias,o.bias,o.bias,o.bias]:w=[o.bias[0],o.bias[1],o.bias[2],o.bias[3]??0];let c=t.format!==void 0?t.format:"RGBA",l=t.tensorFormat!==void 0&&t.tensorFormat!==void 0?t.tensorFormat:"RGB",m=a*u,h=l==="RGBA"?new Float32Array(m*4):new Float32Array(m*3),g=4,y=0,T=1,S=2,U=3,$=0,v=m,O=m*2,R=-1;c==="RGB"&&(g=3,y=0,T=1,S=2,U=-1),l==="RGBA"?R=m*3:l==="RBG"?($=0,O=m,v=m*2):l==="BGR"&&(O=0,v=m,$=m*2);for(let G=0;G<m;G++,y+=g,S+=g,T+=g,U+=g)h[$++]=(r[y]+w[0])/d[0],h[v++]=(r[T]+w[1])/d[1],h[O++]=(r[S]+w[2])/d[2],R!==-1&&U!==-1&&(h[R++]=(r[U]+w[3])/d[3]);return l==="RGBA"?new re("float32",h,[1,4,a,u]):new re("float32",h,[1,3,a,u])},Un=async(r,t)=>{let a=typeof HTMLImageElement<"u"&&r instanceof HTMLImageElement,u=typeof ImageData<"u"&&r instanceof ImageData,o=typeof ImageBitmap<"u"&&r instanceof ImageBitmap,d=typeof r=="string",w,c=t??{},l=()=>{if(typeof document<"u")return document.createElement("canvas");if(typeof OffscreenCanvas<"u")return new OffscreenCanvas(1,1);throw new Error("Canvas is not supported")},m=h=>typeof HTMLCanvasElement<"u"&&h instanceof HTMLCanvasElement||h instanceof OffscreenCanvas?h.getContext("2d"):null;if(a){let h=l();h.width=r.width,h.height=r.height;let g=m(h);if(g!=null){let y=r.height,T=r.width;if(t!==void 0&&t.resizedHeight!==void 0&&t.resizedWidth!==void 0&&(y=t.resizedHeight,T=t.resizedWidth),t!==void 0){if(c=t,t.tensorFormat!==void 0)throw new Error("Image input config format must be RGBA for HTMLImageElement");c.tensorFormat="RGBA",c.height=y,c.width=T}else c.tensorFormat="RGBA",c.height=y,c.width=T;g.drawImage(r,0,0),w=g.getImageData(0,0,T,y).data}else throw new Error("Can not access image data")}else if(u){let h,g;if(t!==void 0&&t.resizedWidth!==void 0&&t.resizedHeight!==void 0?(h=t.resizedHeight,g=t.resizedWidth):(h=r.height,g=r.width),t!==void 0&&(c=t),c.format="RGBA",c.height=h,c.width=g,t!==void 0){let y=l();y.width=g,y.height=h;let T=m(y);if(T!=null)T.putImageData(r,0,0),w=T.getImageData(0,0,g,h).data;else throw new Error("Can not access image data")}else w=r.data}else if(o){if(t===void 0)throw new Error("Please provide image config with format for Imagebitmap");let h=l();h.width=r.width,h.height=r.height;let g=m(h);if(g!=null){let y=r.height,T=r.width;return g.drawImage(r,0,0,T,y),w=g.getImageData(0,0,T,y).data,c.height=y,c.width=T,ur(w,c)}else throw new Error("Can not access image data")}else{if(d)return new Promise((h,g)=>{let y=l(),T=m(y);if(!r||!T)return g();let S=new Image;S.crossOrigin="Anonymous",S.src=r,S.onload=()=>{y.width=S.width,y.height=S.height,T.drawImage(S,0,0,y.width,y.height);let U=T.getImageData(0,0,y.width,y.height);c.height=y.height,c.width=y.width,h(ur(U.data,c))}});throw new Error("Input data provided is not supported - aborted tensor creation")}if(w!==void 0)return ur(w,c);throw new Error("Input data provided is not supported - aborted tensor creation")},Cn=(r,t)=>{let{width:a,height:u,download:o,dispose:d}=t,w=[1,u,a,4];return new re({location:"texture",type:"float32",texture:r,dims:w,download:o,dispose:d})},Mn=(r,t)=>{let{dataType:a,dims:u,download:o,dispose:d}=t;return new re({location:"gpu-buffer",type:a??"float32",gpuBuffer:r,dims:u,download:o,dispose:d})},Rn=(r,t)=>{let{dataType:a,dims:u,download:o,dispose:d}=t;return new re({location:"ml-tensor",type:a??"float32",mlTensor:r,dims:u,download:o,dispose:d})},Nn=(r,t,a)=>new re({location:"cpu-pinned",type:r,data:t,dims:a??[t.length]})});var xe,tt,kn,Wn,Gn=M(()=>{"use strict";xe=new Map([["float32",Float32Array],["uint8",Uint8Array],["int8",Int8Array],["uint16",Uint16Array],["int16",Int16Array],["int32",Int32Array],["bool",Uint8Array],["float64",Float64Array],["uint32",Uint32Array],["int4",Uint8Array],["uint4",Uint8Array]]),tt=new Map([[Float32Array,"float32"],[Uint8Array,"uint8"],[Int8Array,"int8"],[Uint16Array,"uint16"],[Int16Array,"int16"],[Int32Array,"int32"],[Float64Array,"float64"],[Uint32Array,"uint32"]]),kn=!1,Wn=()=>{if(!kn){kn=!0;let r=typeof BigInt64Array<"u"&&BigInt64Array.from,t=typeof BigUint64Array<"u"&&BigUint64Array.from,a=globalThis.Float16Array,u=typeof a<"u"&&a.from;r&&(xe.set("int64",BigInt64Array),tt.set(BigInt64Array,"int64")),t&&(xe.set("uint64",BigUint64Array),tt.set(BigUint64Array,"uint64")),u?(xe.set("float16",a),tt.set(a,"float16")):xe.set("float16",Uint16Array)}}});var $n,Hn,zn=M(()=>{"use strict";wt();$n=r=>{let t=1;for(let a=0;a<r.length;a++){let u=r[a];if(typeof u!="number"||!Number.isSafeInteger(u))throw new TypeError(`dims[${a}] must be an integer, got: ${u}`);if(u<0)throw new RangeError(`dims[${a}] must be a non-negative integer, got: ${u}`);t*=u}return t},Hn=(r,t)=>{switch(r.location){case"cpu":return new re(r.type,r.data,t);case"cpu-pinned":return new re({location:"cpu-pinned",data:r.data,type:r.type,dims:t});case"texture":return new re({location:"texture",texture:r.texture,type:r.type,dims:t});case"gpu-buffer":return new re({location:"gpu-buffer",gpuBuffer:r.gpuBuffer,type:r.type,dims:t});case"ml-tensor":return new re({location:"ml-tensor",mlTensor:r.mlTensor,type:r.type,dims:t});default:throw new Error(`tensorReshape: tensor location ${r.location} is not supported`)}}});var re,wt=M(()=>{"use strict";xn();Fn();Gn();zn();re=class{constructor(t,a,u){Wn();let o,d;if(typeof t=="object"&&"location"in t)switch(this.dataLocation=t.location,o=t.type,d=t.dims,t.location){case"cpu-pinned":{let c=xe.get(o);if(!c)throw new TypeError(`unsupported type "${o}" to create tensor from pinned buffer`);if(!(t.data instanceof c))throw new TypeError(`buffer should be of type ${c.name}`);this.cpuData=t.data;break}case"texture":{if(o!=="float32")throw new TypeError(`unsupported type "${o}" to create tensor from texture`);this.gpuTextureData=t.texture,this.downloader=t.download,this.disposer=t.dispose;break}case"gpu-buffer":{if(o!=="float32"&&o!=="float16"&&o!=="int32"&&o!=="int64"&&o!=="uint32"&&o!=="uint8"&&o!=="bool"&&o!=="uint4"&&o!=="int4")throw new TypeError(`unsupported type "${o}" to create tensor from gpu buffer`);this.gpuBufferData=t.gpuBuffer,this.downloader=t.download,this.disposer=t.dispose;break}case"ml-tensor":{if(o!=="float32"&&o!=="float16"&&o!=="int32"&&o!=="int64"&&o!=="uint32"&&o!=="uint64"&&o!=="int8"&&o!=="uint8"&&o!=="bool"&&o!=="uint4"&&o!=="int4")throw new TypeError(`unsupported type "${o}" to create tensor from MLTensor`);this.mlTensorData=t.mlTensor,this.downloader=t.download,this.disposer=t.dispose;break}default:throw new Error(`Tensor constructor: unsupported location '${this.dataLocation}'`)}else{let c,l;if(typeof t=="string")if(o=t,l=u,t==="string"){if(!Array.isArray(a))throw new TypeError("A string tensor's data must be a string array.");c=a}else{let m=xe.get(t);if(m===void 0)throw new TypeError(`Unsupported tensor type: ${t}.`);if(Array.isArray(a)){if(t==="float16"&&m===Uint16Array||t==="uint4"||t==="int4")throw new TypeError(`Creating a ${t} tensor from number array is not supported. Please use ${m.name} as data.`);t==="uint64"||t==="int64"?c=m.from(a,BigInt):c=m.from(a)}else if(a instanceof m)c=a;else if(a instanceof Uint8ClampedArray)if(t==="uint8")c=Uint8Array.from(a);else throw new TypeError("A Uint8ClampedArray tensor's data must be type of uint8");else if(t==="float16"&&a instanceof Uint16Array&&m!==Uint16Array)c=new globalThis.Float16Array(a.buffer,a.byteOffset,a.length);else throw new TypeError(`A ${o} tensor's data must be type of ${m}`)}else if(l=a,Array.isArray(t)){if(t.length===0)throw new TypeError("Tensor type cannot be inferred from an empty array.");let m=typeof t[0];if(m==="string")o="string",c=t;else if(m==="boolean")o="bool",c=Uint8Array.from(t);else throw new TypeError(`Invalid element type of data array: ${m}.`)}else if(t instanceof Uint8ClampedArray)o="uint8",c=Uint8Array.from(t);else{let m=tt.get(t.constructor);if(m===void 0)throw new TypeError(`Unsupported type for tensor data: ${t.constructor}.`);o=m,c=t}if(l===void 0)l=[c.length];else if(!Array.isArray(l))throw new TypeError("A tensor's dims must be a number array");d=l,this.cpuData=c,this.dataLocation="cpu"}let w=$n(d);if(this.cpuData&&w!==this.cpuData.length&&!((o==="uint4"||o==="int4")&&Math.ceil(w/2)===this.cpuData.length))throw new Error(`Tensor's size(${w}) does not match data length(${this.cpuData.length}).`);this.type=o,this.dims=d,this.size=w}static async fromImage(t,a){return Un(t,a)}static fromTexture(t,a){return Cn(t,a)}static fromGpuBuffer(t,a){return Mn(t,a)}static fromMLTensor(t,a){return Rn(t,a)}static fromPinnedBuffer(t,a,u){return Nn(t,a,u)}toDataURL(t){return Dn(this,t)}toImageData(t){return Pn(this,t)}get data(){if(this.ensureValid(),!this.cpuData)throw new Error("The data is not on CPU. Use `getData()` to download GPU data to CPU, or use `texture` or `gpuBuffer` property to access the GPU data directly.");return this.cpuData}get location(){return this.dataLocation}get texture(){if(this.ensureValid(),!this.gpuTextureData)throw new Error("The data is not stored as a WebGL texture.");return this.gpuTextureData}get gpuBuffer(){if(this.ensureValid(),!this.gpuBufferData)throw new Error("The data is not stored as a WebGPU buffer.");return this.gpuBufferData}get mlTensor(){if(this.ensureValid(),!this.mlTensorData)throw new Error("The data is not stored as a WebNN MLTensor.");return this.mlTensorData}async getData(t){switch(this.ensureValid(),this.dataLocation){case"cpu":case"cpu-pinned":return this.data;case"texture":case"gpu-buffer":case"ml-tensor":{if(!this.downloader)throw new Error("The current tensor is not created with a specified data downloader.");if(this.isDownloading)throw new Error("The current tensor is being downloaded.");try{this.isDownloading=!0;let a=await this.downloader();return this.downloader=void 0,this.dataLocation="cpu",this.cpuData=a,t&&this.disposer&&(this.disposer(),this.disposer=void 0),a}finally{this.isDownloading=!1}}default:throw new Error(`cannot get data from location: ${this.dataLocation}`)}}dispose(){if(this.isDownloading)throw new Error("The current tensor is being downloaded.");this.disposer&&(this.disposer(),this.disposer=void 0),this.cpuData=void 0,this.gpuTextureData=void 0,this.gpuBufferData=void 0,this.mlTensorData=void 0,this.downloader=void 0,this.isDownloading=void 0,this.dataLocation="none"}ensureValid(){if(this.dataLocation==="none")throw new Error("The tensor is disposed.")}reshape(t){if(this.ensureValid(),this.downloader||this.disposer)throw new Error("Cannot reshape a tensor that owns GPU resource.");return Hn(this,t)}}});var pe,fr=M(()=>{"use strict";wt();pe=re});var bt,jn=M(()=>{"use strict";mt();ir();fr();ht();bt=class r{constructor(t,a){this.handler=t,this.backend=a}async run(t,a,u){de(),De("InferenceSession.run");let o={},d={};if(typeof t!="object"||t===null||t instanceof pe||Array.isArray(t))throw new TypeError("'feeds' must be an object that use input names as keys and OnnxValue as corresponding values.");let w=!0;if(typeof a=="object"){if(a===null)throw new TypeError("Unexpected argument[1]: cannot be null.");if(a instanceof pe)throw new TypeError("'fetches' cannot be a Tensor");if(Array.isArray(a)){if(a.length===0)throw new TypeError("'fetches' cannot be an empty array.");w=!1;for(let h of a){if(typeof h!="string")throw new TypeError("'fetches' must be a string array or an object.");if(this.outputNames.indexOf(h)===-1)throw new RangeError(`'fetches' contains invalid output name: ${h}.`);o[h]=null}if(typeof u=="object"&&u!==null)d=u;else if(typeof u<"u")throw new TypeError("'options' must be an object.")}else{let h=!1,g=Object.getOwnPropertyNames(a);for(let y of this.outputNames)if(g.indexOf(y)!==-1){let T=a[y];(T===null||T instanceof pe)&&(h=!0,w=!1,o[y]=T)}if(h){if(typeof u=="object"&&u!==null)d=u;else if(typeof u<"u")throw new TypeError("'options' must be an object.")}else d=a}}else if(typeof a<"u")throw new TypeError("Unexpected argument[1]: must be 'fetches' or 'options'.");for(let h of this.inputNames)if(typeof t[h]>"u")throw new Error(`input '${h}' is missing in 'feeds'.`);if(w)for(let h of this.outputNames)o[h]=null;let c;if(d.activeLoraAdapters!==void 0){if(!Array.isArray(d.activeLoraAdapters))throw new TypeError("'activeLoraAdapters' must be an array.");c=d.activeLoraAdapters.map(h=>{if(!(h instanceof We))throw new TypeError("'activeLoraAdapters' must be an array of LoraAdapter objects.");if(h.backend!==this.backend)throw new Error("LoRA adapter was created by a different backend than the session.");return h.handler})}let l=await this.handler.run(t,o,d,c),m={};for(let h in l)if(Object.hasOwnProperty.call(l,h)){let g=l[h];g instanceof pe?m[h]=g:m[h]=new pe(g.type,g.data,g.dims)}return Pe("InferenceSession.run"),le(),m}async release(){return this.handler.dispose()}static async create(t,a,u,o){de(),De("InferenceSession.create");let d,w={};if(typeof t=="string"){if(d=t,typeof a=="object"&&a!==null)w=a;else if(typeof a<"u")throw new TypeError("'options' must be an object.")}else if(t instanceof Uint8Array){if(d=t,typeof a=="object"&&a!==null)w=a;else if(typeof a<"u")throw new TypeError("'options' must be an object.")}else if(t instanceof ArrayBuffer||typeof SharedArrayBuffer<"u"&&t instanceof SharedArrayBuffer){let h=t,g=0,y=t.byteLength;if(typeof a=="object"&&a!==null)w=a;else if(typeof a=="number"){if(g=a,!Number.isSafeInteger(g))throw new RangeError("'byteOffset' must be an integer.");if(g<0||g>=h.byteLength)throw new RangeError(`'byteOffset' is out of range [0, ${h.byteLength}).`);if(y=t.byteLength-g,typeof u=="number"){if(y=u,!Number.isSafeInteger(y))throw new RangeError("'byteLength' must be an integer.");if(y<=0||g+y>h.byteLength)throw new RangeError(`'byteLength' is out of range (0, ${h.byteLength-g}].`);if(typeof o=="object"&&o!==null)w=o;else if(typeof o<"u")throw new TypeError("'options' must be an object.")}else if(typeof u<"u")throw new TypeError("'byteLength' must be a number.")}else if(typeof a<"u")throw new TypeError("'options' must be an object.");d=new Uint8Array(h,g,y)}else throw new TypeError("Unexpected argument[0]: must be 'path' or 'buffer'.");let[c,l]=await Tn(w),m=await c.createInferenceSessionHandler(d,l);return Pe("InferenceSession.create"),le(),new r(m,c)}startProfiling(){this.handler.startProfiling()}endProfiling(){this.handler.endProfiling()}get inputNames(){return this.handler.inputNames}get outputNames(){return this.handler.outputNames}get inputMetadata(){return this.handler.inputMetadata}get outputMetadata(){return this.handler.outputMetadata}}});var gs,Vn=M(()=>{"use strict";jn();gs=bt});var Es,Yn=M(()=>{"use strict";ir();Es=We});var qn=M(()=>{"use strict"});var Jn=M(()=>{"use strict"});var Zn=M(()=>{"use strict"});var Xn=M(()=>{"use strict"});var cr={};pt(cr,{InferenceSession:()=>gs,LoraAdapter:()=>Es,TRACE:()=>Bn,TRACE_EVENT_BEGIN:()=>De,TRACE_EVENT_END:()=>Pe,TRACE_FUNC_BEGIN:()=>de,TRACE_FUNC_END:()=>le,Tensor:()=>pe,env:()=>Y,registerBackend:()=>et});var Te=M(()=>{"use strict";vn();Ln();Vn();Yn();fr();qn();Jn();ht();Zn();Xn()});var yt=M(()=>{"use strict"});var to={};pt(to,{default:()=>Ts});var Qn,eo,Ts,ro=M(()=>{"use strict";dr();Ue();gt();Qn="ort-wasm-proxy-worker",eo=globalThis.self?.name===Qn;eo&&(self.onmessage=r=>{let{type:t,in:a}=r.data;try{switch(t){case"init-wasm":Et(a.wasm).then(()=>{Tt(a).then(()=>{postMessage({type:t})},u=>{postMessage({type:t,err:u})})},u=>{postMessage({type:t,err:u})});break;case"init-ep":{let{epName:u,env:o}=a;St(o,u).then(()=>{postMessage({type:t})},d=>{postMessage({type:t,err:d})});break}case"copy-from":{let{buffer:u}=a,o=rt(u);postMessage({type:t,out:o});break}case"create":{let{model:u,options:o}=a;vt(u,o).then(d=>{postMessage({type:t,out:d})},d=>{postMessage({type:t,err:d})});break}case"release":At(a),postMessage({type:t});break;case"run":{let{sessionId:u,inputIndices:o,inputs:d,outputIndices:w,options:c}=a;Ot(u,o,d,w,new Array(w.length).fill(null),c).then(l=>{l.some(m=>m[3]!=="cpu")?postMessage({type:t,err:"Proxy does not support non-cpu tensor location."}):postMessage({type:t,out:l},Lt([...d,...l]))},l=>{postMessage({type:t,err:l})});break}case"end-profiling":It(a),postMessage({type:t});break;default:}}catch(u){postMessage({type:t,err:u})}});Ts=eo?null:r=>new Worker(r??se,{type:"module",name:Qn})});var oo={};pt(oo,{default:()=>Ss});async function no(r={}){var t=r,a=!!globalThis.window,u=!!globalThis.WorkerGlobalScope,o=u&&self.name?.startsWith("em-pthread");t.mountExternalData=(e,n)=>{e.startsWith("./")&&(e=e.substring(2)),(t.$b||(t.$b=new Map)).set(e,n)},t.unmountExternalData=()=>{delete t.$b,delete t.uc,delete t.tc,delete t.vc},globalThis.SharedArrayBuffer??new WebAssembly.Memory({initial:0,maximum:0,shared:!0}).buffer.constructor;var d,w,c=(e,n)=>{throw n},l=import.meta.url,m="";if(a||u){try{m=new URL(".",l).href}catch{}u&&(w=e=>{var n=new XMLHttpRequest;return n.open("GET",e,!1),n.responseType="arraybuffer",n.send(null),new Uint8Array(n.response)}),d=async e=>{if(G(e))return new Promise((i,s)=>{var f=new XMLHttpRequest;f.open("GET",e,!0),f.responseType="arraybuffer",f.onload=()=>{f.status==200||f.status==0&&f.response?i(f.response):s(f.status)},f.onerror=s,f.send(null)});var n=await fetch(e,{credentials:"same-origin"});if(n.ok)return n.arrayBuffer();throw Error(n.status+" : "+n.url)}}var h,g,y,T,S,U,$=console.log.bind(console),v=console.error.bind(console),O=$,R=v,C=!1,G=e=>e.startsWith("file://");function b(){Oe.buffer!=H.buffer&&ne()}if(o){let e=function(n){try{var i=n.data,s=i.Yb;if(s==="load"){let f=[];self.onmessage=p=>f.push(p),U=()=>{postMessage({Yb:"loaded"});for(let p of f)e(p);self.onmessage=e};for(let p of i.ic)t[p]&&!t[p].proxy||(t[p]=(...E)=>{postMessage({Yb:"callHandler",hc:p,args:E})},p=="print"&&(O=t[p]),p=="printErr"&&(R=t[p]));Oe=i.nc,ne(),g=i.oc,q(),lt()}else if(s==="run"){(function(f){var p=(b(),J)[f+52>>>2>>>0];f=(b(),J)[f+56>>>2>>>0],pn(p,p-f),_(p)})(i.Xb),Kt(i.Xb,0,0,1,0,0),Tr(),Vt(i.Xb),Q||=!0;try{$o(i.lc,i.bc)}catch(f){if(f!="unwind")throw f}}else i.target!=="setimmediate"&&(s==="checkMailbox"?Q&&ut():s&&(R(`worker: received unknown command ${s}`),R(i)))}catch(f){throw un(),f}};var $s=e,Q=!1;self.onunhandledrejection=n=>{throw n.reason||n},self.onmessage=e}var H,ue,he,I,J,Re,z,j,Ne,L=!1;function ne(){var e=Oe.buffer;t.HEAP8=H=new Int8Array(e),he=new Int16Array(e),t.HEAPU8=ue=new Uint8Array(e),new Uint16Array(e),t.HEAP32=I=new Int32Array(e),t.HEAPU32=J=new Uint32Array(e),Re=new Float32Array(e),z=new Float64Array(e),j=new BigInt64Array(e),new BigUint64Array(e)}function Je(){L=!0,o?U():Ie.Wa()}function oe(e){throw R(e="Aborted("+e+")"),C=!0,e=new WebAssembly.RuntimeError(e+". Build with -sASSERTIONS for more info."),S?.(e),e}function we(){return{a:{V:Ia,f:Ho,v:zo,e:jo,k:Vo,g:Yo,L:qo,b:Jo,G:Zo,ua:Br,j:Xo,N:Pr,La:xr,qa:Ur,sa:Cr,Ma:Mr,Ja:Rr,Ca:Nr,Ia:Fr,$:kr,ra:Wr,oa:Gr,Ka:$r,pa:Hr,Ra:Ko,Fa:Qo,ma:ta,va:ra,ja:na,X:oa,Ea:Vt,Oa:aa,za:sa,Aa:ia,Ba:ua,xa:Yr,ya:qr,ka:Jr,Ta:ca,Qa:pa,M:ma,Y:ha,Pa:da,F:wa,Na:ba,na:ya,u:fa,H:ga,T:ct,la:Ta,da:Ea,Va:Sa,Ga:Kr,Ha:Qr,ta:V,I:en,wa:tn,_:rn,Da:nn,Z:on,aa:cs,O:as,ba:fs,P:os,w:Ya,d:Da,m:Ba,n:La,q:Ga,ca:ts,E:es,o:Ca,Q:rs,C:ss,J:Qa,ea:Ka,W:xa,z:$a,ga:Ja,R:Xa,ha:qa,y:ja,D:ns,c:_a,r:Ua,i:Pa,Ua:ds,l:Ra,p:Na,s:Ma,t:Fa,x:Ha,S:Va,A:is,K:za,B:us,ia:Wa,U:ka,fa:Za,h:Aa,a:Oe,Sa:ye}}}async function q(){function e(s,f){return Ie=s.exports,Ie=(function(){var p=Ie,E=B=>()=>B()>>>0,A=B=>N=>B(N)>>>0;return(p=Object.assign({},p)).Bb=E(p.Bb),p.Db=A(p.Db),p.Rb=A(p.Rb),p.Sb=E(p.Sb),p.Wb=A(p.Wb),p})(),Ze.push(Ie.Eb),s=Ie,t._OrtInit=s.Xa,t._OrtGetLastError=s.Ya,t._OrtCreateSessionOptions=s.Za,t._OrtAppendExecutionProvider=s._a,t._OrtGetEpDevices=s.$a,t._OrtEpDevice_EpName=s.ab,t._OrtAppendExecutionProviderV2=s.bb,t._OrtAddFreeDimensionOverride=s.cb,t._OrtAddSessionConfigEntry=s.db,t._OrtReleaseSessionOptions=s.eb,t._OrtCreateSession=s.fb,t._OrtReleaseSession=s.gb,t._OrtGetInputOutputCount=s.hb,t._OrtGetInputOutputMetadata=s.ib,t._OrtFree=s.jb,t._OrtCreateTensor=s.kb,t._OrtGetTensorData=s.lb,t._OrtReleaseTensor=s.mb,t._OrtCreateLoraAdapter=s.nb,t._OrtReleaseLoraAdapter=s.ob,t._OrtCreateRunOptions=s.pb,t._OrtAddRunConfigEntry=s.qb,t._OrtRunOptionsAddActiveLoraAdapter=s.rb,t._OrtReleaseRunOptions=s.sb,t._OrtCreateBinding=s.tb,t._OrtBindInput=s.ub,t._OrtBindOutput=s.vb,t._OrtClearBoundOutputs=s.wb,t._OrtReleaseBinding=s.xb,t._OrtRunWithBinding=s.yb,t._OrtRun=s.zb,t._OrtEndProfiling=s.Ab,dt=s.Bb,an=t._free=s.Cb,sn=t._malloc=s.Db,Kt=s.Gb,un=s.Hb,fn=s.Ib,cn=s.Jb,Qt=s.Kb,dn=s.Lb,ln=s.Mb,P=s.Nb,Ke=s.Ob,pn=s.Pb,_=s.Qb,er=s.Rb,D=s.Sb,mn=s.Tb,tr=s.Ub,hn=s.Vb,wn=s.Wb,bn=s.Fb,g=f,Ie}var n,i=we();return t.instantiateWasm?new Promise(s=>{t.instantiateWasm(i,(f,p)=>{s(e(f,p))})}):o?e(new WebAssembly.Instance(g,we()),g):(Ne??=t.locateFile?t.locateFile?t.locateFile("ort-wasm-simd-threaded.wasm",m):m+"ort-wasm-simd-threaded.wasm":new URL("ort-wasm-simd-threaded.wasm",import.meta.url).href,n=await(async function(s){var f=Ne;if(!h&&!G(f))try{var p=fetch(f,{credentials:"same-origin"});return await WebAssembly.instantiateStreaming(p,s)}catch(E){R(`wasm streaming compile failed: ${E}`),R("falling back to ArrayBuffer instantiation")}return(async function(E,A){try{var B=await(async function(N){if(!h)try{var te=await d(N);return new Uint8Array(te)}catch{}if(N==Ne&&h)N=new Uint8Array(h);else{if(!w)throw"both async and sync fetching of the wasm failed";N=w(N)}return N})(E);return await WebAssembly.instantiate(B,A)}catch(N){R(`failed to asynchronously prepare wasm: ${N}`),oe(N)}})(f,s)})(i),e(n.instance,n.module))}class X{name="ExitStatus";constructor(n){this.message=`Program terminated with exit(${n})`,this.status=n}}var Gt=e=>{e.terminate(),e.onmessage=()=>{}},Fe=[],be=0,ve=null,at=e=>{ee.length==0&&(vr(),Sr(ee[0]));var n=ee.pop();if(!n)return 6;me.push(n),Ae[e.Xb]=n,n.Xb=e.Xb;var i={Yb:"run",lc:e.kc,bc:e.bc,Xb:e.Xb};return n.postMessage(i,e.fc),0},ae=0,F=(e,n,...i)=>{var s,f=16*i.length,p=D(),E=er(f),A=E>>>3;for(s of i)typeof s=="bigint"?((b(),j)[A++>>>0]=1n,(b(),j)[A++>>>0]=s):((b(),j)[A++>>>0]=0n,(b(),z)[A++>>>0]=s);return e=fn(e,0,f,E,n),_(p),e};function ye(e){if(o)return F(0,1,e);if(y=e,!(0<ae)){for(var n of me)Gt(n);for(n of ee)Gt(n);ee=[],me=[],Ae={},C=!0}c(0,new X(e))}function Z(e){if(o)return F(1,0,e);V(e)}var V=e=>{if(y=e,o)throw Z(e),"unwind";ye(e)},ee=[],me=[],Ze=[],Ae={},Er=e=>{var n=e.Xb;delete Ae[n],ee.push(e),me.splice(me.indexOf(e),1),e.Xb=0,cn(n)};function Tr(){Ze.forEach(e=>e())}var Sr=e=>new Promise(n=>{e.onmessage=f=>{var p=f.data;if(f=p.Yb,p.ac&&p.ac!=dt()){var E=Ae[p.ac];E?E.postMessage(p,p.fc):R(`Internal error! Worker sent a message "${f}" to target pthread ${p.ac}, but that thread no longer exists!`)}else f==="checkMailbox"?ut():f==="spawnThread"?at(p):f==="cleanupThread"?jt(()=>{Er(Ae[p.mc])}):f==="loaded"?(e.loaded=!0,n(e)):p.target==="setimmediate"?e.postMessage(p):f==="uncaughtException"?e.onerror(p.error):f==="callHandler"?t[p.hc](...p.args):f&&R(`worker sent an unknown command ${f}`)},e.onerror=f=>{throw R(`worker sent an error! ${f.filename}:${f.lineno}: ${f.message}`),f};var i,s=[];for(i of[])t.propertyIsEnumerable(i)&&s.push(i);e.postMessage({Yb:"load",ic:s,nc:Oe,oc:g})});function vr(){var e=new Worker((()=>{let n=URL;return import.meta.url>"file:"&&import.meta.url<"file;"?new n("ort.wasm.bundle.min.mjs",import.meta.url):new URL(import.meta.url)})(),{type:"module",workerData:"em-pthread",name:"em-pthread"});ee.push(e)}var Oe,Ar=[],x=e=>{var n=Ar[e];return n||(Ar[e]=n=bn.get(e)),n},$o=(e,n)=>{ae=0,e=x(e)(n),0<ae?y=e:Qt(e)},st=[],it=0;function Ho(e){var n=new $t(e>>>=0);return(b(),H)[n.Zb+12>>>0]==0&&(Or(n,!0),it--),Ir(n,!1),st.push(n),wn(e)}var ke=0,zo=()=>{P(0,0);var e=st.pop();mn(e.cc),ke=0};function Or(e,n){n=n?1:0,(b(),H)[e.Zb+12>>>0]=n}function Ir(e,n){n=n?1:0,(b(),H)[e.Zb+13>>>0]=n}class $t{constructor(n){this.cc=n,this.Zb=n-24}}var Ht=e=>{var n=ke;if(!n)return Ke(0),0;var i=new $t(n);(b(),J)[i.Zb+16>>>2>>>0]=n;var s=(b(),J)[i.Zb+4>>>2>>>0];if(!s)return Ke(0),n;for(var f of e){if(f===0||f===s)break;if(hn(f,s,i.Zb+16))return Ke(f),n}return Ke(s),n};function jo(){return Ht([])}function Vo(e){return Ht([e>>>0])}function Yo(e,n,i,s){return Ht([e>>>0,n>>>0,i>>>0,s>>>0])}var qo=()=>{var e=st.pop();e||oe("no exception to throw");var n=e.cc;throw(b(),H)[e.Zb+13>>>0]==0&&(st.push(e),Ir(e,!0),Or(e,!1),it++),tr(n),ke=n};function Jo(e,n,i){var s=new $t(e>>>=0);throw n>>>=0,i>>>=0,(b(),J)[s.Zb+16>>>2>>>0]=0,(b(),J)[s.Zb+4>>>2>>>0]=n,(b(),J)[s.Zb+8>>>2>>>0]=i,tr(e),it++,ke=e}var Zo=()=>it;function Lr(e,n,i,s){return o?F(2,1,e,n,i,s):Br(e,n,i,s)}function Br(e,n,i,s){if(e>>>=0,n>>>=0,i>>>=0,s>>>=0,!globalThis.SharedArrayBuffer)return 6;var f=[];return o&&f.length===0?Lr(e,n,i,s):(e={kc:i,Xb:e,bc:s,fc:f},o?(e.Yb="spawnThread",postMessage(e,f),0):at(e))}function Xo(e){throw ke||=e>>>0,ke}var _r=globalThis.TextDecoder&&new TextDecoder,Dr=(e,n=0,i,s)=>{var f=n>>>=0;if(i=f+i,s)s=i;else{for(;e[f]&&!(f>=i);)++f;s=f}if(16<s-n&&e.buffer&&_r)return _r.decode(e.buffer instanceof ArrayBuffer?e.subarray(n,s):e.slice(n,s));for(f="";n<s;)if(128&(i=e[n++])){var p=63&e[n++];if((224&i)==192)f+=String.fromCharCode((31&i)<<6|p);else{var E=63&e[n++];65536>(i=(240&i)==224?(15&i)<<12|p<<6|E:(7&i)<<18|p<<12|E<<6|63&e[n++])?f+=String.fromCharCode(i):(i-=65536,f+=String.fromCharCode(55296|i>>10,56320|1023&i))}}else f+=String.fromCharCode(i);return f},zt=(e,n,i)=>(e>>>=0)?Dr((b(),ue),e,n,i):"";function Pr(e,n,i){return o?F(3,1,e,n,i):0}function xr(e,n){if(o)return F(4,1,e,n)}function Ur(e,n){if(o)return F(5,1,e,n)}function Cr(e,n,i){if(o)return F(6,1,e,n,i)}function Mr(e,n,i){return o?F(7,1,e,n,i):0}function Rr(e,n){if(o)return F(8,1,e,n)}function Nr(e,n,i){if(o)return F(9,1,e,n,i)}function Fr(e,n,i,s){if(o)return F(10,1,e,n,i,s)}function kr(e,n,i,s){if(o)return F(11,1,e,n,i,s)}function Wr(e,n,i,s){if(o)return F(12,1,e,n,i,s)}function Gr(e){if(o)return F(13,1,e)}function $r(e,n){if(o)return F(14,1,e,n)}function Hr(e,n,i){if(o)return F(15,1,e,n,i)}var Ko=()=>oe("");function Qo(e){Kt(e>>>0,!u,1,!a,131072,!1),Tr()}var jt=e=>{if(!C)try{if(e(),!(0<ae))try{o?dt()&&Qt(y):V(y)}catch(n){n instanceof X||n=="unwind"||c(0,n)}}catch(n){n instanceof X||n=="unwind"||c(0,n)}},ea=!Atomics.waitAsync||globalThis.navigator?.userAgent&&91>Number((navigator.userAgent.match(/Chrom(e|ium)\/([0-9]+)\./)||[])[2]);function Vt(e){e>>>=0,ea||(Atomics.waitAsync((b(),I),e>>>2,e).value.then(ut),e+=128,Atomics.store((b(),I),e>>>2,1))}var ut=()=>jt(()=>{var e=dt();e&&(Vt(e),ln())});function ta(e,n){(e>>>=0)==n>>>0?setTimeout(ut):o?postMessage({ac:e,Yb:"checkMailbox"}):(e=Ae[e])&&e.postMessage({Yb:"checkMailbox"})}var Yt=[];function ra(e,n,i,s,f){for(n>>>=0,f>>>=0,Yt.length=0,i=f>>>3,s=f+s>>>3;i<s;){var p;p=(b(),j)[i++>>>0]?(b(),j)[i++>>>0]:(b(),z)[i++>>>0],Yt.push(p)}return(n?yn[n]:Oa[e])(...Yt)}var na=()=>{ae=0};function oa(e){e>>>=0,o?postMessage({Yb:"cleanupThread",mc:e}):Er(Ae[e])}function aa(e){}function sa(e,n){e=-9007199254740992>e||9007199254740992<e?NaN:Number(e),n>>>=0,e=new Date(1e3*e),(b(),I)[n>>>2>>>0]=e.getUTCSeconds(),(b(),I)[n+4>>>2>>>0]=e.getUTCMinutes(),(b(),I)[n+8>>>2>>>0]=e.getUTCHours(),(b(),I)[n+12>>>2>>>0]=e.getUTCDate(),(b(),I)[n+16>>>2>>>0]=e.getUTCMonth(),(b(),I)[n+20>>>2>>>0]=e.getUTCFullYear()-1900,(b(),I)[n+24>>>2>>>0]=e.getUTCDay(),e=(e.getTime()-Date.UTC(e.getUTCFullYear(),0,1,0,0,0,0))/864e5|0,(b(),I)[n+28>>>2>>>0]=e}var zr=e=>e%4==0&&(e%100!=0||e%400==0),jr=[0,31,60,91,121,152,182,213,244,274,305,335],Vr=[0,31,59,90,120,151,181,212,243,273,304,334];function ia(e,n){e=-9007199254740992>e||9007199254740992<e?NaN:Number(e),n>>>=0,e=new Date(1e3*e),(b(),I)[n>>>2>>>0]=e.getSeconds(),(b(),I)[n+4>>>2>>>0]=e.getMinutes(),(b(),I)[n+8>>>2>>>0]=e.getHours(),(b(),I)[n+12>>>2>>>0]=e.getDate(),(b(),I)[n+16>>>2>>>0]=e.getMonth(),(b(),I)[n+20>>>2>>>0]=e.getFullYear()-1900,(b(),I)[n+24>>>2>>>0]=e.getDay();var i=(zr(e.getFullYear())?jr:Vr)[e.getMonth()]+e.getDate()-1|0;(b(),I)[n+28>>>2>>>0]=i,(b(),I)[n+36>>>2>>>0]=-60*e.getTimezoneOffset(),i=new Date(e.getFullYear(),6,1).getTimezoneOffset();var s=new Date(e.getFullYear(),0,1).getTimezoneOffset();e=0|(i!=s&&e.getTimezoneOffset()==Math.min(s,i)),(b(),I)[n+32>>>2>>>0]=e}function ua(e){e>>>=0;var n=new Date((b(),I)[e+20>>>2>>>0]+1900,(b(),I)[e+16>>>2>>>0],(b(),I)[e+12>>>2>>>0],(b(),I)[e+8>>>2>>>0],(b(),I)[e+4>>>2>>>0],(b(),I)[e>>>2>>>0],0),i=(b(),I)[e+32>>>2>>>0],s=n.getTimezoneOffset(),f=new Date(n.getFullYear(),6,1).getTimezoneOffset(),p=new Date(n.getFullYear(),0,1).getTimezoneOffset(),E=Math.min(p,f);return 0>i?(b(),I)[e+32>>>2>>>0]=+(f!=p&&E==s):0<i!=(E==s)&&(f=Math.max(p,f),n.setTime(n.getTime()+6e4*((0<i?E:f)-s))),(b(),I)[e+24>>>2>>>0]=n.getDay(),i=(zr(n.getFullYear())?jr:Vr)[n.getMonth()]+n.getDate()-1|0,(b(),I)[e+28>>>2>>>0]=i,(b(),I)[e>>>2>>>0]=n.getSeconds(),(b(),I)[e+4>>>2>>>0]=n.getMinutes(),(b(),I)[e+8>>>2>>>0]=n.getHours(),(b(),I)[e+12>>>2>>>0]=n.getDate(),(b(),I)[e+16>>>2>>>0]=n.getMonth(),(b(),I)[e+20>>>2>>>0]=n.getYear(),e=n.getTime(),BigInt(isNaN(e)?-1:e/1e3)}function Yr(e,n,i,s,f,p,E){return o?F(16,1,e,n,i,s,f,p,E):-52}function qr(e,n,i,s,f,p){if(o)return F(17,1,e,n,i,s,f,p)}var Xe={},fa=()=>performance.timeOrigin+performance.now();function Jr(e,n){if(o)return F(18,1,e,n);if(Xe[e]&&(clearTimeout(Xe[e].id),delete Xe[e]),!n)return 0;var i=setTimeout(()=>{delete Xe[e],jt(()=>dn(e,performance.timeOrigin+performance.now()))},n);return Xe[e]={id:i,wc:n},0}var Be=(e,n,i)=>{var s=(b(),ue);if(n>>>=0,0<i){var f=n;i=n+i-1;for(var p=0;p<e.length;++p){var E=e.codePointAt(p);if(127>=E){if(n>=i)break;s[n++>>>0]=E}else if(2047>=E){if(n+1>=i)break;s[n++>>>0]=192|E>>6,s[n++>>>0]=128|63&E}else if(65535>=E){if(n+2>=i)break;s[n++>>>0]=224|E>>12,s[n++>>>0]=128|E>>6&63,s[n++>>>0]=128|63&E}else{if(n+3>=i)break;s[n++>>>0]=240|E>>18,s[n++>>>0]=128|E>>12&63,s[n++>>>0]=128|E>>6&63,s[n++>>>0]=128|63&E,p++}}s[n>>>0]=0,e=n-f}else e=0;return e};function ca(e,n,i,s){e>>>=0,n>>>=0,i>>>=0,s>>>=0;var f=new Date().getFullYear(),p=new Date(f,0,1).getTimezoneOffset();f=new Date(f,6,1).getTimezoneOffset();var E=Math.max(p,f);(b(),J)[e>>>2>>>0]=60*E,(b(),I)[n>>>2>>>0]=+(p!=f),e=(n=A=>{var B=Math.abs(A);return`UTC${0<=A?"-":"+"}${String(Math.floor(B/60)).padStart(2,"0")}${String(B%60).padStart(2,"0")}`})(p),n=n(f),f<p?(Be(e,i,17),Be(n,s,17)):(Be(e,s,17),Be(n,i,17))}var da=()=>Date.now(),la=1;function pa(e,n,i){if(i>>>=0,!(0<=e&&3>=e))return 28;if(e===0)e=Date.now();else{if(!la)return 52;e=performance.timeOrigin+performance.now()}return e=Math.round(1e6*e),(b(),j)[i>>>3>>>0]=BigInt(e),0}var qt=[];function ma(e,n,i){e>>>=0,n>>>=0,i>>>=0,qt.length=0;for(var s;s=(b(),ue)[n++>>>0];){var f=s!=105;i+=(f&=s!=112)&&i%8?4:0,qt.push(s==112?(b(),J)[i>>>2>>>0]:s==106?(b(),j)[i>>>3>>>0]:s==105?(b(),I)[i>>>2>>>0]:(b(),z)[i>>>3>>>0]),i+=f?8:4}return yn[e](...qt)}var ha=()=>{};function wa(e,n){return R(zt(e>>>0,n>>>0))}var ba=()=>{throw ae+=1,"unwind"};function ya(){return 4294901760}var ga=()=>navigator.hardwareConcurrency,_e={},Jt=e=>{for(var n=0,i=0;i<e.length;++i){var s=e.charCodeAt(i);127>=s?n++:2047>=s?n+=2:55296<=s&&57343>=s?(n+=4,++i):n+=3}return n},ft=e=>{var n;return(n=/\bwasm-function\[\d+\]:(0x[0-9a-f]+)/.exec(e))?+n[1]:(n=/:(\d+):\d+(?:\)|$)/.exec(e))?2147483648|+n[1]:0},Zr=e=>{for(var n of e)(e=ft(n))&&(_e[e]=n)};function Ea(){var e=Error().stack.toString().split(`
+`);return e[0]=="Error"&&e.shift(),Zr(e),_e.dc=ft(e[3]),_e.jc=e,_e.dc}function ct(e){if(!(e=_e[e>>>0]))return 0;var n;if(n=/^\s+at .*\.wasm\.(.*) \(.*\)$/.exec(e))e=n[1];else if(n=/^\s+at (.*) \(.*\)$/.exec(e))e=n[1];else{if(!(n=/^(.+?)@/.exec(e)))return 0;e=n[1]}an(ct.ec??0),n=Jt(e)+1;var i=sn(n);return i&&Be(e,i,n),ct.ec=i,ct.ec}function Ta(e){e>>>=0;var n=(b(),ue).length;if(e<=n||4294901760<e)return!1;for(var i=1;4>=i;i*=2){var s=n*(1+.2/i);s=Math.min(s,e+100663296);e:{s=(Math.min(4294901760,65536*Math.ceil(Math.max(e,s)/65536))-Oe.buffer.byteLength+65535)/65536|0;try{Oe.grow(s),ne();var f=1;break e}catch{}f=void 0}if(f)return!0}return!1}function Sa(e,n,i){if(e>>>=0,n>>>=0,_e.dc==e)var s=_e.jc;else(s=Error().stack.toString().split(`
+`))[0]=="Error"&&s.shift(),Zr(s);for(var f=3;s[f]&&ft(s[f])!=e;)++f;for(e=0;e<i&&s[e+f];++e)(b(),I)[n+4*e>>>2>>>0]=ft(s[e+f]);return e}var Zt,Xt={},Xr=()=>{if(!Zt){var e,n={USER:"web_user",LOGNAME:"web_user",PATH:"/",PWD:"/",HOME:"/home/web_user",LANG:(globalThis.navigator?.language??"C").replace("-","_")+".UTF-8",_:"./this.program"};for(e in Xt)Xt[e]===void 0?delete n[e]:n[e]=Xt[e];var i=[];for(e in n)i.push(`${e}=${n[e]}`);Zt=i}return Zt};function Kr(e,n){if(o)return F(19,1,e,n);e>>>=0,n>>>=0;var i,s=0,f=0;for(i of Xr()){var p=n+s;(b(),J)[e+f>>>2>>>0]=p,s+=Be(i,p,1/0)+1,f+=4}return 0}function Qr(e,n){if(o)return F(20,1,e,n);e>>>=0,n>>>=0;var i=Xr();for(var s of((b(),J)[e>>>2>>>0]=i.length,e=0,i))e+=Jt(s)+1;return(b(),J)[n>>>2>>>0]=e,0}function en(e){return o?F(21,1,e):52}function tn(e,n,i,s,f){return o?F(22,1,e,n,i,s,f):52}function rn(e,n,i,s){return o?F(23,1,e,n,i,s):52}function nn(e,n,i,s){return o?F(24,1,e,n,i,s):70}var va=[null,[],[]];function on(e,n,i,s){if(o)return F(25,1,e,n,i,s);n>>>=0,i>>>=0,s>>>=0;for(var f=0,p=0;p<i;p++){var E=(b(),J)[n>>>2>>>0],A=(b(),J)[n+4>>>2>>>0];n+=8;for(var B=0;B<A;B++){var N=e,te=(b(),ue)[E+B>>>0],ce=va[N];te===0||te===10?((N===1?O:R)(Dr(ce)),ce.length=0):ce.push(te)}f+=A}return(b(),J)[s>>>2>>>0]=f,0}function Aa(e){return e>>>0}o||(function(){for(var e=t.numThreads-1;e--;)vr();Fe.push(async()=>{var n=(async function(){if(!o)return Promise.all(ee.map(Sr))})();be++,await n,--be==0&&ve&&(n=ve,ve=null,n())})})(),o||(Oe=new WebAssembly.Memory({initial:256,maximum:65536,shared:!0}),ne()),t.wasmBinary&&(h=t.wasmBinary),t.stackSave=()=>D(),t.stackRestore=e=>_(e),t.stackAlloc=e=>er(e),t.setValue=function(e,n,i="i8"){switch(i.endsWith("*")&&(i="*"),i){case"i1":case"i8":(b(),H)[e>>>0]=n;break;case"i16":(b(),he)[e>>>1>>>0]=n;break;case"i32":(b(),I)[e>>>2>>>0]=n;break;case"i64":(b(),j)[e>>>3>>>0]=BigInt(n);break;case"float":(b(),Re)[e>>>2>>>0]=n;break;case"double":(b(),z)[e>>>3>>>0]=n;break;case"*":(b(),J)[e>>>2>>>0]=n;break;default:oe(`invalid type for setValue: ${i}`)}},t.getValue=function(e,n="i8"){switch(n.endsWith("*")&&(n="*"),n){case"i1":case"i8":return(b(),H)[e>>>0];case"i16":return(b(),he)[e>>>1>>>0];case"i32":return(b(),I)[e>>>2>>>0];case"i64":return(b(),j)[e>>>3>>>0];case"float":return(b(),Re)[e>>>2>>>0];case"double":return(b(),z)[e>>>3>>>0];case"*":return(b(),J)[e>>>2>>>0];default:oe(`invalid type for getValue: ${n}`)}},t.UTF8ToString=zt,t.stringToUTF8=Be,t.lengthBytesUTF8=Jt;var dt,an,sn,Kt,un,fn,cn,Qt,dn,ln,P,Ke,pn,_,er,D,mn,tr,hn,wn,bn,Ie,Oa=[ye,Z,Lr,Pr,xr,Ur,Cr,Mr,Rr,Nr,Fr,kr,Wr,Gr,$r,Hr,Yr,qr,Jr,Kr,Qr,en,tn,rn,nn,on],yn={1078380:(e,n,i,s,f)=>{if(t===void 0||!t.$b)return 1;if((e=zt(Number(e>>>0))).startsWith("./")&&(e=e.substring(2)),!(e=t.$b.get(e)))return 2;if(n=Number(n>>>0),i=Number(i>>>0),s=Number(s>>>0),n+i>e.byteLength)return 3;try{let p=e.subarray(n,n+i);switch(f){case 0:(b(),ue).set(p,s>>>0);break;case 1:t.pc?t.pc(s,p):t.sc(s,p);break;default:return 4}return 0}catch{return 4}},1079204:()=>typeof navigator<"u"&&navigator.qc?1:0,1079276:()=>typeof wasmOffsetConverter<"u"};function Ia(){return typeof wasmOffsetConverter<"u"}function La(e,n,i,s){var f=D();try{return x(e)(n,i,s)}catch(p){if(_(f),p!==p+0)throw p;P(1,0)}}function Ba(e,n,i){var s=D();try{return x(e)(n,i)}catch(f){if(_(s),f!==f+0)throw f;P(1,0)}}function _a(e){var n=D();try{x(e)()}catch(i){if(_(n),i!==i+0)throw i;P(1,0)}}function Da(e,n){var i=D();try{return x(e)(n)}catch(s){if(_(i),s!==s+0)throw s;P(1,0)}}function Pa(e,n,i){var s=D();try{x(e)(n,i)}catch(f){if(_(s),f!==f+0)throw f;P(1,0)}}function xa(e,n,i,s){var f=D();try{return x(e)(n,i,s)}catch(p){if(_(f),p!==p+0)throw p;P(1,0)}}function Ua(e,n){var i=D();try{x(e)(n)}catch(s){if(_(i),s!==s+0)throw s;P(1,0)}}function Ca(e,n,i,s,f,p,E){var A=D();try{return x(e)(n,i,s,f,p,E)}catch(B){if(_(A),B!==B+0)throw B;P(1,0)}}function Ma(e,n,i,s,f,p){var E=D();try{x(e)(n,i,s,f,p)}catch(A){if(_(E),A!==A+0)throw A;P(1,0)}}function Ra(e,n,i,s){var f=D();try{x(e)(n,i,s)}catch(p){if(_(f),p!==p+0)throw p;P(1,0)}}function Na(e,n,i,s,f){var p=D();try{x(e)(n,i,s,f)}catch(E){if(_(p),E!==E+0)throw E;P(1,0)}}function Fa(e,n,i,s,f,p,E){var A=D();try{x(e)(n,i,s,f,p,E)}catch(B){if(_(A),B!==B+0)throw B;P(1,0)}}function ka(e,n,i,s,f,p,E){var A=D();try{x(e)(n,i,s,f,p,E)}catch(B){if(_(A),B!==B+0)throw B;P(1,0)}}function Wa(e,n,i,s,f,p,E,A){var B=D();try{x(e)(n,i,s,f,p,E,A)}catch(N){if(_(B),N!==N+0)throw N;P(1,0)}}function Ga(e,n,i,s,f){var p=D();try{return x(e)(n,i,s,f)}catch(E){if(_(p),E!==E+0)throw E;P(1,0)}}function $a(e,n,i){var s=D();try{return x(e)(n,i)}catch(f){if(_(s),f!==f+0)throw f;P(1,0)}}function Ha(e,n,i,s,f,p,E,A){var B=D();try{x(e)(n,i,s,f,p,E,A)}catch(N){if(_(B),N!==N+0)throw N;P(1,0)}}function za(e,n,i,s,f,p,E,A,B,N,te,ce){var ge=D();try{x(e)(n,i,s,f,p,E,A,B,N,te,ce)}catch(Ee){if(_(ge),Ee!==Ee+0)throw Ee;P(1,0)}}function ja(e,n,i){var s=D();try{return x(e)(n,i)}catch(f){if(_(s),f!==f+0)throw f;return P(1,0),0n}}function Va(e,n,i,s,f,p,E,A,B){var N=D();try{x(e)(n,i,s,f,p,E,A,B)}catch(te){if(_(N),te!==te+0)throw te;P(1,0)}}function Ya(e){var n=D();try{return x(e)()}catch(i){if(_(n),i!==i+0)throw i;P(1,0)}}function qa(e,n){var i=D();try{return x(e)(n)}catch(s){if(_(i),s!==s+0)throw s;return P(1,0),0n}}function Ja(e,n,i,s){var f=D();try{return x(e)(n,i,s)}catch(p){if(_(f),p!==p+0)throw p;P(1,0)}}function Za(e,n,i,s,f,p,E){var A=D();try{x(e)(n,i,s,f,p,E)}catch(B){if(_(A),B!==B+0)throw B;P(1,0)}}function Xa(e){var n=D();try{return x(e)()}catch(i){if(_(n),i!==i+0)throw i;return P(1,0),0n}}function Ka(e,n,i,s,f){var p=D();try{return x(e)(n,i,s,f)}catch(E){if(_(p),E!==E+0)throw E;P(1,0)}}function Qa(e,n,i,s,f,p){var E=D();try{return x(e)(n,i,s,f,p)}catch(A){if(_(E),A!==A+0)throw A;P(1,0)}}function es(e,n,i,s,f,p){var E=D();try{return x(e)(n,i,s,f,p)}catch(A){if(_(E),A!==A+0)throw A;P(1,0)}}function ts(e,n,i,s,f,p){var E=D();try{return x(e)(n,i,s,f,p)}catch(A){if(_(E),A!==A+0)throw A;P(1,0)}}function rs(e,n,i,s,f,p,E,A){var B=D();try{return x(e)(n,i,s,f,p,E,A)}catch(N){if(_(B),N!==N+0)throw N;P(1,0)}}function ns(e,n,i,s,f){var p=D();try{return x(e)(n,i,s,f)}catch(E){if(_(p),E!==E+0)throw E;return P(1,0),0n}}function os(e,n,i,s){var f=D();try{return x(e)(n,i,s)}catch(p){if(_(f),p!==p+0)throw p;P(1,0)}}function as(e,n,i,s){var f=D();try{return x(e)(n,i,s)}catch(p){if(_(f),p!==p+0)throw p;P(1,0)}}function ss(e,n,i,s,f,p,E,A,B,N,te,ce){var ge=D();try{return x(e)(n,i,s,f,p,E,A,B,N,te,ce)}catch(Ee){if(_(ge),Ee!==Ee+0)throw Ee;P(1,0)}}function is(e,n,i,s,f,p,E,A,B,N,te){var ce=D();try{x(e)(n,i,s,f,p,E,A,B,N,te)}catch(ge){if(_(ce),ge!==ge+0)throw ge;P(1,0)}}function us(e,n,i,s,f,p,E,A,B,N,te,ce,ge,Ee,ls,ps){var ms=D();try{x(e)(n,i,s,f,p,E,A,B,N,te,ce,ge,Ee,ls,ps)}catch(rr){if(_(ms),rr!==rr+0)throw rr;P(1,0)}}function fs(e,n,i){var s=D();try{return x(e)(n,i)}catch(f){if(_(s),f!==f+0)throw f;P(1,0)}}function cs(e,n,i){var s=D();try{return x(e)(n,i)}catch(f){if(_(s),f!==f+0)throw f;P(1,0)}}function ds(e,n,i,s){var f=D();try{x(e)(n,i,s)}catch(p){if(_(f),p!==p+0)throw p;P(1,0)}}function lt(){if(0<be)ve=lt;else if(o)T?.(t),Je();else{for(var e=Fe;0<e.length;)e.shift()(t);0<be?ve=lt:(t.calledRun=!0,C||(Je(),T?.(t)))}}return o||(Ie=await q(),lt()),t.PTR_SIZE=4,L?t:new Promise((e,n)=>{T=e,S=n})}var Ss,vs,ao=M(()=>{"use strict";Ss=no,vs=globalThis.self?.name?.startsWith("em-pthread");vs&&no()});var uo,pr,As,se,fo,lr,Os,Is,co,Ls,so,lo,io,po,gt=M(()=>{"use strict";yt();uo=typeof location>"u"?void 0:location.origin,pr=import.meta.url>"file:"&&import.meta.url<"file;",As=()=>{if(!!1){if(pr){let r=URL;return new URL(new r("ort.wasm.bundle.min.mjs",import.meta.url).href,uo).href}return import.meta.url}},se=As(),fo=()=>{if(se&&!se.startsWith("blob:"))return se.substring(0,se.lastIndexOf("/")+1)},lr=(r,t)=>{try{let a=t??se;return(a?new URL(r,a):new URL(r)).origin===uo}catch{return!1}},Os=(r,t)=>{let a=t??se;try{return(a?new URL(r,a):new URL(r)).href}catch{return}},Is=(r,t)=>`${t??"./"}${r}`,co=async r=>{let a=await(await fetch(r,{credentials:"same-origin"})).blob();return URL.createObjectURL(a)},Ls=async r=>(await import(/*webpackIgnore:true*/ /*@vite-ignore*/r)).default,so=(ro(),ar(to)).default,lo=async()=>{if(!se)throw new Error("Failed to load proxy worker: cannot determine the script source URL.");if(lr(se))return[void 0,so()];let r=await co(se);return[r,so(r)]},io=(ao(),ar(oo)).default,po=async(r,t,a,u)=>{let o=io&&!(r||t);if(o)if(se)o=lr(se)||u&&!a;else if(u&&!a)o=!0;else throw new Error("cannot determine the script source URL.");if(o)return[void 0,io];{let d="ort-wasm-simd-threaded.mjs",w=r??Os(d,t),c=!!1&&a&&w&&!lr(w,t),l=c?await co(w):w??Is(d,t);return[c?l:void 0,await Ls(l)]}}});var mr,hr,Bt,mo,Bs,_s,Ds,Et,k,Ue=M(()=>{"use strict";gt();hr=!1,Bt=!1,mo=!1,Bs=()=>{if(typeof SharedArrayBuffer>"u")return!1;try{return typeof MessageChannel<"u"&&new MessageChannel().port1.postMessage(new SharedArrayBuffer(1)),WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,5,4,1,3,1,1,10,11,1,9,0,65,0,254,16,2,0,26,11]))}catch{return!1}},_s=()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,30,1,28,0,65,0,253,15,253,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253,186,1,26,11]))}catch{return!1}},Ds=()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,19,1,17,0,65,1,253,15,65,2,253,15,65,3,253,15,253,147,2,11]))}catch{return!1}},Et=async r=>{if(hr)return Promise.resolve();if(Bt)throw new Error("multiple calls to 'initializeWebAssembly()' detected.");if(mo)throw new Error("previous call to 'initializeWebAssembly()' failed.");Bt=!0;let t=r.initTimeout,a=r.numThreads;if(r.simd!==!1){if(r.simd==="relaxed"){if(!Ds())throw new Error("Relaxed WebAssembly SIMD is not supported in the current environment.")}else if(!_s())throw new Error("WebAssembly SIMD is not supported in the current environment.")}let u=Bs();a>1&&!u&&(typeof self<"u"&&!self.crossOriginIsolated&&console.warn("env.wasm.numThreads is set to "+a+", but this will not work unless you enable crossOriginIsolated mode. See https://web.dev/cross-origin-isolation-guide/ for more info."),console.warn("WebAssembly multi-threading is not supported in the current environment. Falling back to single-threading."),r.numThreads=a=1);let o=r.wasmPaths,d=typeof o=="string"?o:void 0,w=o?.mjs,c=w?.href??w,l=o?.wasm,m=l?.href??l,h=r.wasmBinary,[g,y]=await po(c,d,a>1,!!h||!!m),T=!1,S=[];if(t>0&&S.push(new Promise(U=>{setTimeout(()=>{T=!0,U()},t)})),S.push(new Promise((U,$)=>{let v={numThreads:a};if(h)v.wasmBinary=h,v.locateFile=O=>O;else if(m||d)v.locateFile=O=>m??d+O;else if(c&&c.indexOf("blob:")!==0)v.locateFile=O=>new URL(O,c).href;else if(g){let O=fo();O&&(v.locateFile=R=>O+R)}y(v).then(O=>{Bt=!1,hr=!0,mr=O,U(),g&&URL.revokeObjectURL(g)},O=>{Bt=!1,mo=!0,$(O)})})),await Promise.race(S),T)throw new Error(`WebAssembly backend initializing failed due to timeout: ${t}ms`)},k=()=>{if(hr&&mr)return mr;throw new Error("WebAssembly is not initialized yet.")}});var ie,nt,W,_t=M(()=>{"use strict";Ue();ie=(r,t)=>{let a=k(),u=a.lengthBytesUTF8(r)+1,o=a._malloc(u);return a.stringToUTF8(r,o,u),t.push(o),o},nt=(r,t,a,u)=>{if(typeof r=="object"&&r!==null){if(a.has(r))throw new Error("Circular reference in options");a.add(r)}Object.entries(r).forEach(([o,d])=>{let w=t?t+o:o;if(typeof d=="object")nt(d,w+".",a,u);else if(typeof d=="string"||typeof d=="number")u(w,d.toString());else if(typeof d=="boolean")u(w,d?"1":"0");else throw new Error(`Can't handle extra config type: ${typeof d}`)})},W=r=>{let t=k(),a=t.stackSave();try{let u=t.PTR_SIZE,o=t.stackAlloc(2*u);t._OrtGetLastError(o,o+u);let d=Number(t.getValue(o,u===4?"i32":"i64")),w=t.getValue(o+u,"*"),c=w?t.UTF8ToString(w):"";throw new Error(`${r} ERROR_CODE: ${d}, ERROR_MESSAGE: ${c}`)}finally{t.stackRestore(a)}}});var ho,wo=M(()=>{"use strict";Ue();_t();ho=(r,t)=>{let a=k(),u=0,o=[],d=r||{};try{if(r?.logSeverityLevel===void 0)d.logSeverityLevel=2;else if(typeof r.logSeverityLevel!="number"||!Number.isInteger(r.logSeverityLevel)||r.logSeverityLevel<0||r.logSeverityLevel>4)throw new Error(`log severity level is not valid: ${r.logSeverityLevel}`);if(r?.logVerbosityLevel===void 0)d.logVerbosityLevel=0;else if(typeof r.logVerbosityLevel!="number"||!Number.isInteger(r.logVerbosityLevel))throw new Error(`log verbosity level is not valid: ${r.logVerbosityLevel}`);r?.terminate===void 0&&(d.terminate=!1);let w=0;r?.tag!==void 0&&(w=ie(r.tag,o)),u=a._OrtCreateRunOptions(d.logSeverityLevel,d.logVerbosityLevel,!!d.terminate,w),u===0&&W("Can't create run options."),r?.extra!==void 0&&nt(r.extra,"",new WeakSet,(c,l)=>{let m=ie(c,o),h=ie(l,o);a._OrtAddRunConfigEntry(u,m,h)!==0&&W(`Can't set a run config entry: ${c} - ${l}.`)});for(let c of t)a._OrtRunOptionsAddActiveLoraAdapter(u,c)!==0&&W("Can't add an active LoRA adapter.");return[u,o]}catch(w){throw u!==0&&a._OrtReleaseRunOptions(u),o.forEach(c=>a._free(c)),w}}});var Ps,xs,Us,Ge,Cs,bo,yo=M(()=>{"use strict";Ue();_t();Ps=r=>{switch(r){case"disabled":return 0;case"basic":return 1;case"extended":return 2;case"layout":return 3;case"all":return 99;default:throw new Error(`unsupported graph optimization level: ${r}`)}},xs=r=>{switch(r){case"sequential":return 0;case"parallel":return 1;default:throw new Error(`unsupported execution mode: ${r}`)}},Us=r=>{r.extra||(r.extra={}),r.extra.session||(r.extra.session={});let t=r.extra.session;t.use_ort_model_bytes_directly||(t.use_ort_model_bytes_directly="1"),r.executionProviders&&r.executionProviders.some(a=>(typeof a=="string"?a:a.name)==="webgpu")&&(r.enableMemPattern=!1)},Ge=(r,t,a,u)=>{let o=ie(t,u),d=ie(a,u);k()._OrtAddSessionConfigEntry(r,o,d)!==0&&W(`Can't set a session config entry: ${t} - ${a}.`)},Cs=async(r,t,a)=>{let u=t.executionProviders;for(let o of u){let d=typeof o=="string"?o:o.name,w=[],c;switch(d){case"webnn":if(d="WEBNN",Ge(r,"session.disable_quant_qdq","1",a),Ge(r,"session.disable_qdq_constant_folding","1",a),typeof o!="string"){let T=o?.deviceType;T&&Ge(r,"deviceType",T,a)}break;case"webgpu":if(d="JS",typeof o!="string"){let y=o;if(y?.preferredLayout){if(y.preferredLayout!=="NCHW"&&y.preferredLayout!=="NHWC")throw new Error(`preferredLayout must be either 'NCHW' or 'NHWC': ${y.preferredLayout}`);Ge(r,"preferredLayout",y.preferredLayout,a)}}break;case"wasm":case"cpu":continue;default:throw new Error(`not supported execution provider: ${d}`)}let l=w.length,m=0,h=0;if(l>0){m=k()._malloc(l*k().PTR_SIZE),a.push(m),h=k()._malloc(l*k().PTR_SIZE),a.push(h);for(let y=0;y<l;y++)k().setValue(m+y*k().PTR_SIZE,w[y][0],"*"),k().setValue(h+y*k().PTR_SIZE,w[y][1],"*")}let g;if(c!==void 0){let y=k()._malloc(k().PTR_SIZE);a.push(y),k().setValue(y,c[0],"*"),g=await k()._OrtAppendExecutionProviderV2(r,y,1,m,h,l)}else{let y=ie(d,a);g=await k()._OrtAppendExecutionProvider(r,y,m,h,l)}g!==0&&W(`Can't append execution provider: ${d}.`)}},bo=async r=>{let t=k(),a=0,u=[],o=r||{};Us(o);try{let d=Ps(o.graphOptimizationLevel??"all"),w=xs(o.executionMode??"sequential"),c=typeof o.logId=="string"?ie(o.logId,u):0,l=o.logSeverityLevel??2;if(!Number.isInteger(l)||l<0||l>4)throw new Error(`log severity level is not valid: ${l}`);let m=o.logVerbosityLevel??0;if(!Number.isInteger(m)||m<0||m>4)throw new Error(`log verbosity level is not valid: ${m}`);let h=typeof o.optimizedModelFilePath=="string"?ie(o.optimizedModelFilePath,u):0;if(a=t._OrtCreateSessionOptions(d,!!o.enableCpuMemArena,!!o.enableMemPattern,w,!!o.enableProfiling,0,c,l,m,h),a===0&&W("Can't create session options."),o.executionProviders&&await Cs(a,o,u),o.enableGraphCapture!==void 0){if(typeof o.enableGraphCapture!="boolean")throw new Error(`enableGraphCapture must be a boolean value: ${o.enableGraphCapture}`);Ge(a,"enableGraphCapture",o.enableGraphCapture.toString(),u)}if(o.freeDimensionOverrides)for(let[g,y]of Object.entries(o.freeDimensionOverrides)){if(typeof g!="string")throw new Error(`free dimension override name must be a string: ${g}`);if(typeof y!="number"||!Number.isInteger(y)||y<0)throw new Error(`free dimension override value must be a non-negative integer: ${y}`);let T=ie(g,u);t._OrtAddFreeDimensionOverride(a,T,y)!==0&&W(`Can't set a free dimension override: ${g} - ${y}.`)}return o.extra!==void 0&&nt(o.extra,"",new WeakSet,(g,y)=>{Ge(a,g,y,u)}),[a,u]}catch(d){throw a!==0&&t._OrtReleaseSessionOptions(a)!==0&&W("Can't release session options."),u.forEach(w=>t._free(w)),d}}});var $e,Dt,He,go,Eo,Pt,xt,To,wr=M(()=>{"use strict";$e=r=>{switch(r){case"int8":return 3;case"uint8":return 2;case"bool":return 9;case"int16":return 5;case"uint16":return 4;case"int32":return 6;case"uint32":return 12;case"float16":return 10;case"float32":return 1;case"float64":return 11;case"string":return 8;case"int64":return 7;case"uint64":return 13;case"int4":return 22;case"uint4":return 21;default:throw new Error(`unsupported data type: ${r}`)}},Dt=r=>{switch(r){case 3:return"int8";case 2:return"uint8";case 9:return"bool";case 5:return"int16";case 4:return"uint16";case 6:return"int32";case 12:return"uint32";case 10:return"float16";case 1:return"float32";case 11:return"float64";case 8:return"string";case 7:return"int64";case 13:return"uint64";case 22:return"int4";case 21:return"uint4";default:throw new Error(`unsupported data type: ${r}`)}},He=(r,t)=>{let a=[-1,4,1,1,2,2,4,8,-1,1,2,8,4,8,-1,-1,-1,-1,-1,-1,-1,.5,.5][r],u=typeof t=="number"?t:t.reduce((o,d)=>o*d,1);return a>0?Math.ceil(u*a):void 0},go=r=>{switch(r){case"float16":return typeof Float16Array<"u"?Float16Array:Uint16Array;case"float32":return Float32Array;case"uint8":return Uint8Array;case"int8":return Int8Array;case"uint16":return Uint16Array;case"int16":return Int16Array;case"int32":return Int32Array;case"bool":return Uint8Array;case"float64":return Float64Array;case"uint32":return Uint32Array;case"int64":return BigInt64Array;case"uint64":return BigUint64Array;default:throw new Error(`unsupported type: ${r}`)}},Eo=r=>{switch(r){case"verbose":return 0;case"info":return 1;case"warning":return 2;case"error":return 3;case"fatal":return 4;default:throw new Error(`unsupported logging level: ${r}`)}},Pt=r=>r==="float32"||r==="float16"||r==="int32"||r==="int64"||r==="uint32"||r==="uint8"||r==="bool"||r==="uint4"||r==="int4",xt=r=>r==="float32"||r==="float16"||r==="int32"||r==="int64"||r==="uint32"||r==="uint64"||r==="int8"||r==="uint8"||r==="bool"||r==="uint4"||r==="int4",To=r=>{switch(r){case"none":return 0;case"cpu":return 1;case"cpu-pinned":return 2;case"texture":return 3;case"gpu-buffer":return 4;case"ml-tensor":return 5;default:throw new Error(`unsupported data location: ${r}`)}}});var Me,Ut=M(()=>{"use strict";yt();Me=async r=>{if(typeof r=="string")if(!1)try{let{readFile:t}=or("node:fs/promises");return new Uint8Array(await t(r))}catch(t){if(t.code==="ERR_FS_FILE_TOO_LARGE"){let{createReadStream:a}=or("node:fs"),u=a(r),o=[];for await(let d of u)o.push(d);return new Uint8Array(Buffer.concat(o))}throw t}else{let t=await fetch(r);if(!t.ok)throw new Error(`failed to load external data file: ${r}`);let a=t.headers.get("Content-Length"),u=a?parseInt(a,10):0;if(u<1073741824)return new Uint8Array(await t.arrayBuffer());{if(!t.body)throw new Error(`failed to load external data file: ${r}, no response body.`);let o=t.body.getReader(),d;try{d=new ArrayBuffer(u)}catch(c){if(c instanceof RangeError){let l=Math.ceil(u/65536);d=new WebAssembly.Memory({initial:l,maximum:l}).buffer}else throw c}let w=0;for(;;){let{done:c,value:l}=await o.read();if(c)break;let m=l.byteLength;new Uint8Array(d,w,m).set(l),w+=m}return new Uint8Array(d,0,u)}}else return r instanceof Blob?new Uint8Array(await r.arrayBuffer()):r instanceof Uint8Array?r:new Uint8Array(r)}});var Ms,Tt,St,je,Rs,So,rt,vt,At,Ct,Ns,ze,Ao,Oo,vo,Ot,It,Lt,dr=M(()=>{"use strict";Te();wo();yo();wr();Ue();_t();Ut();Ms=(r,t)=>{k()._OrtInit(r,t)!==0&&W("Can't initialize onnxruntime.")},Tt=async r=>{Ms(r.wasm.numThreads,Eo(r.logLevel))},St=async(r,t)=>{k().asyncInit?.();let a=r.webgpu.adapter;if(t==="webgpu"){if(typeof navigator>"u"||!navigator.gpu)throw new Error("WebGPU is not supported in current environment");if(a){if(typeof a.limits!="object"||typeof a.features!="object"||typeof a.requestDevice!="function")throw new Error("Invalid GPU adapter set in `env.webgpu.adapter`. It must be a GPUAdapter object.")}else{let u=r.webgpu.powerPreference;if(u!==void 0&&u!=="low-power"&&u!=="high-performance")throw new Error(`Invalid powerPreference setting: "${u}"`);let o=r.webgpu.forceFallbackAdapter;if(o!==void 0&&typeof o!="boolean")throw new Error(`Invalid forceFallbackAdapter setting: "${o}"`);if(a=await navigator.gpu.requestAdapter({powerPreference:u,forceFallbackAdapter:o}),!a)throw new Error('Failed to get GPU adapter. You may need to enable flag "--enable-unsafe-webgpu" if you are using Chrome.')}}if(t==="webnn"&&(typeof navigator>"u"||!navigator.ml))throw new Error("WebNN is not supported in current environment")},je=new Map,Rs=r=>{let t=k(),a=t.stackSave();try{let u=t.PTR_SIZE,o=t.stackAlloc(2*u);t._OrtGetInputOutputCount(r,o,o+u)!==0&&W("Can't get session input/output count.");let w=u===4?"i32":"i64";return[Number(t.getValue(o,w)),Number(t.getValue(o+u,w))]}finally{t.stackRestore(a)}},So=(r,t)=>{let a=k(),u=a.stackSave(),o=0;try{let d=a.PTR_SIZE,w=a.stackAlloc(2*d);a._OrtGetInputOutputMetadata(r,t,w,w+d)!==0&&W("Can't get session input/output metadata.");let l=Number(a.getValue(w,"*"));o=Number(a.getValue(w+d,"*"));let m=a.HEAP32[o/4];if(m===0)return[l,0];let h=a.HEAPU32[o/4+1],g=[];for(let y=0;y<h;y++){let T=Number(a.getValue(o+8+y*d,"*"));g.push(T!==0?a.UTF8ToString(T):Number(a.getValue(o+8+(y+h)*d,"*")))}return[l,m,g]}finally{a.stackRestore(u),o!==0&&a._OrtFree(o)}},rt=r=>{let t=k(),a=t._malloc(r.byteLength);if(a===0)throw new Error(`Can't create a session. failed to allocate a buffer of size ${r.byteLength}.`);return t.HEAPU8.set(r,a),[a,r.byteLength]},vt=async(r,t)=>{let a,u,o=k();Array.isArray(r)?[a,u]=r:r.buffer===o.HEAPU8.buffer?[a,u]=[r.byteOffset,r.byteLength]:[a,u]=rt(r);let d=0,w=0,c=0,l=[],m=[],h=[];try{if([w,l]=await bo(t),t?.externalData&&o.mountExternalData){let C=[];for(let G of t.externalData){let b=typeof G=="string"?G:G.path,Q=typeof G=="string"?G:G.data;C.push(Me(Q).then(H=>{o.mountExternalData(b,H)}))}await Promise.all(C)}for(let C of t?.executionProviders??[])if((typeof C=="string"?C:C.name)==="webnn"){if(o.shouldTransferToMLTensor=!1,typeof C!="string"){let b=C,Q=b?.context,H=b?.gpuDevice,ue=b?.deviceType,he=b?.powerPreference;Q?o.currentContext=Q:H?o.currentContext=await o.webnnCreateMLContext(H):o.currentContext=await o.webnnCreateMLContext({deviceType:ue,powerPreference:he})}else o.currentContext=await o.webnnCreateMLContext();break}d=await o._OrtCreateSession(a,u,w),o.webgpuOnCreateSession?.(d),d===0&&W("Can't create a session."),o.jsepOnCreateSession?.(),o.currentContext&&(o.webnnRegisterMLContext(d,o.currentContext),o.currentContext=void 0,o.shouldTransferToMLTensor=!0);let[g,y]=Rs(d),T=!!t?.enableGraphCapture,S=[],U=[],$=[],v=[],O=[];for(let C=0;C<g;C++){let[G,b,Q]=So(d,C);G===0&&W("Can't get an input name."),m.push(G);let H=o.UTF8ToString(G);S.push(H),$.push(b===0?{name:H,isTensor:!1}:{name:H,isTensor:!0,type:Dt(b),shape:Q})}for(let C=0;C<y;C++){let[G,b,Q]=So(d,C+g);G===0&&W("Can't get an output name."),h.push(G);let H=o.UTF8ToString(G);U.push(H),v.push(b===0?{name:H,isTensor:!1}:{name:H,isTensor:!0,type:Dt(b),shape:Q})}return je.set(d,[d,m,h,null,T,!1]),[d,S,U,$,v]}catch(g){throw m.forEach(y=>o._OrtFree(y)),h.forEach(y=>o._OrtFree(y)),c!==0&&o._OrtReleaseBinding(c)!==0&&W("Can't release IO binding."),d!==0&&o._OrtReleaseSession(d)!==0&&W("Can't release session."),g}finally{o._free(a),w!==0&&o._OrtReleaseSessionOptions(w)!==0&&W("Can't release session options."),l.forEach(g=>o._free(g)),o.unmountExternalData?.()}},At=r=>{let t=k(),a=je.get(r);if(!a)throw new Error(`cannot release session. invalid session id: ${r}`);let[u,o,d,w,c]=a;w&&(c&&t._OrtClearBoundOutputs(w.handle)!==0&&W("Can't clear bound outputs."),t._OrtReleaseBinding(w.handle)!==0&&W("Can't release IO binding.")),t.jsepOnReleaseSession?.(r),t.webnnOnReleaseSession?.(r),t.webgpuOnReleaseSession?.(r),o.forEach(l=>t._OrtFree(l)),d.forEach(l=>t._OrtFree(l)),t._OrtReleaseSession(u)!==0&&W("Can't release session."),je.delete(r)},Ct=new Map,Ns=1,ze=new Map,Ao=r=>{let t=k(),a=t._malloc(r.byteLength);if(a===0)throw new Error(`Can't create a LoRA adapter. failed to allocate a buffer of size ${r.byteLength}.`);try{t.HEAPU8.set(r,a);let u=t._OrtCreateLoraAdapter(a,r.byteLength);u===0&&W("Can't create a LoRA adapter.");let o=Ns++;return Ct.set(o,u),o}finally{t._free(a)}},Oo=r=>{let t=k(),a=Ct.get(r);if(a===void 0)throw new Error(`cannot release LoRA adapter. invalid adapter id: ${r}`);if(ze.has(r))throw new Error(`cannot release LoRA adapter. the adapter is used by a run in progress. adapter id: ${r}`);t._OrtReleaseLoraAdapter(a)!==0&&W("Can't release LoRA adapter."),Ct.delete(r)},vo=async(r,t,a,u,o,d,w=!1)=>{if(!r){t.push(0);return}let c=k(),l=c.PTR_SIZE,m=r[0],h=r[1],g=r[3],y=g,T,S;if(m==="string"&&(g==="gpu-buffer"||g==="ml-tensor"))throw new Error("String tensor is not supported on GPU.");if(w&&g!=="gpu-buffer")throw new Error(`External buffer must be provided for input/output index ${d} when enableGraphCapture is true.`);if(g==="gpu-buffer"){let v=r[2].gpuBuffer;S=He($e(m),h);{let O=c.jsepRegisterBuffer;if(!O)throw new Error('Tensor location "gpu-buffer" is not supported without using WebGPU.');T=O(u,d,v,S)}}else if(g==="ml-tensor"){let v=r[2].mlTensor;S=He($e(m),h);let O=c.webnnRegisterMLTensor;if(!O)throw new Error('Tensor location "ml-tensor" is not supported without using WebNN.');T=O(u,v,$e(m),h)}else{let v=r[2];if(Array.isArray(v)){S=l*v.length,T=c._malloc(S),a.push(T);for(let O=0;O<v.length;O++){if(typeof v[O]!="string")throw new TypeError(`tensor data at index ${O} is not a string`);c.setValue(T+O*l,ie(v[O],a),"*")}}else{let O=c.webnnIsGraphInput,R=c.webnnIsGraphOutput;if(m!=="string"&&O&&R){let C=c.UTF8ToString(o);if(O(u,C)||R(u,C)){let G=$e(m);S=He(G,h),y="ml-tensor";let b=c.webnnCreateTemporaryTensor,Q=c.webnnUploadTensor;if(!b||!Q)throw new Error('Tensor location "ml-tensor" is not supported without using WebNN.');let H=await b(u,G,h);Q(H,new Uint8Array(v.buffer,v.byteOffset,v.byteLength)),T=H}else S=v.byteLength,T=c._malloc(S),a.push(T),c.HEAPU8.set(new Uint8Array(v.buffer,v.byteOffset,S),T)}else S=v.byteLength,T=c._malloc(S),a.push(T),c.HEAPU8.set(new Uint8Array(v.buffer,v.byteOffset,S),T)}}let U=c.stackSave(),$=c.stackAlloc(4*h.length);try{h.forEach((O,R)=>c.setValue($+R*l,O,l===4?"i32":"i64"));let v=c._OrtCreateTensor($e(m),T,S,$,h.length,To(y));v===0&&W(`Can't create tensor for input/output. session=${u}, index=${d}.`),t.push(v)}finally{c.stackRestore(U)}},Ot=async(r,t,a,u,o,d,w=[])=>{let c=k(),l=c.PTR_SIZE,m=je.get(r);if(!m)throw new Error(`cannot run inference. invalid session id: ${r}`);let h=m[0],g=m[1],y=m[2],T=m[3],S=m[4],U=m[5],$=[];if(w.length>0){if(T)throw new Error("LoRA adapters are not supported for a session that uses IO binding, e.g. when an output is preferred to be on GPU, or when the WebNN execution provider produces an output.");for(let z of w){let j=Ct.get(z);if(j===void 0)throw new Error(`cannot run inference. invalid LoRA adapter id: ${z}`);$.push(j)}}let v=t.length,O=u.length,R=0,C=[],G=[],b=[],Q=[],H=[],ue=c.stackSave(),he=c.stackAlloc(v*l),I=c.stackAlloc(v*l),J=c.stackAlloc(O*l),Re=c.stackAlloc(O*l);try{for(let L of w)ze.set(L,(ze.get(L)??0)+1);[R,C]=ho(d,$),De("wasm prepareInputOutputTensor");for(let L=0;L<v;L++)await vo(a[L],G,Q,r,g[t[L]],t[L],S);for(let L=0;L<O;L++)await vo(o[L],b,Q,r,y[u[L]],v+u[L],S);Pe("wasm prepareInputOutputTensor");for(let L=0;L<v;L++)c.setValue(he+L*l,G[L],"*"),c.setValue(I+L*l,g[t[L]],"*");for(let L=0;L<O;L++)c.setValue(J+L*l,b[L],"*"),c.setValue(Re+L*l,y[u[L]],"*");c.jsepOnRunStart?.(h),c.webnnOnRunStart?.(h);let z;z=await c._OrtRun(h,I,he,v,Re,O,J,R),z!==0&&W("failed to call OrtRun().");let j=[],Ne=[];De("wasm ProcessOutputTensor");for(let L=0;L<O;L++){let ne=Number(c.getValue(J+L*l,"*"));if(ne===b[L]||H.includes(b[L])){j.push(o[L]),ne!==b[L]&&c._OrtReleaseTensor(ne)!==0&&W("Can't release tensor.");continue}let Je=c.stackSave(),oe=c.stackAlloc(4*l),we=!1,q,X=0;try{c._OrtGetTensorData(ne,oe,oe+l,oe+2*l,oe+3*l)!==0&&W(`Can't access output tensor data on index ${L}.`);let Fe=l===4?"i32":"i64",be=Number(c.getValue(oe,Fe));X=c.getValue(oe+l,"*");let ve=c.getValue(oe+l*2,"*"),at=Number(c.getValue(oe+l*3,Fe)),ae=[];for(let Z=0;Z<at;Z++)ae.push(Number(c.getValue(ve+Z*l,Fe)));c._OrtFree(ve)!==0&&W("Can't free memory for tensor dims.");let F=ae.reduce((Z,V)=>Z*V,1);q=Dt(be);let ye=T?.outputPreferredLocations[u[L]];if(q==="string"){if(ye==="gpu-buffer"||ye==="ml-tensor")throw new Error("String tensor is not supported on GPU.");let Z=[];for(let V=0;V<F;V++){let ee=c.getValue(X+V*l,"*"),me=c.getValue(X+(V+1)*l,"*"),Ze=V===F-1?void 0:me-ee;Z.push(c.UTF8ToString(ee,Ze))}j.push([q,ae,Z,"cpu"])}else if(ye==="gpu-buffer"&&F>0){let Z=c.jsepGetBuffer;if(!Z)throw new Error('preferredLocation "gpu-buffer" is not supported without using WebGPU.');let V=Z(X),ee=He(be,F);if(ee===void 0||!Pt(q))throw new Error(`Unsupported data type: ${q}`);we=!0,j.push([q,ae,{gpuBuffer:V,download:c.jsepCreateDownloader(V,ee,q),dispose:()=>{c._OrtReleaseTensor(ne)!==0&&W("Can't release tensor.")}},"gpu-buffer"])}else if(ye==="ml-tensor"&&F>0){let Z=c.webnnEnsureTensor,V=c.webnnIsGraphInputOutputTypeSupported;if(!Z||!V)throw new Error('preferredLocation "ml-tensor" is not supported without using WebNN.');if(He(be,F)===void 0||!xt(q))throw new Error(`Unsupported data type: ${q}`);if(!V(r,q,!1))throw new Error(`preferredLocation "ml-tensor" for ${q} output is not supported by current WebNN Context.`);let me=await Z(r,X,be,ae,!1);we=!0,j.push([q,ae,{mlTensor:me,download:c.webnnCreateMLTensorDownloader(X,q),dispose:()=>{c.webnnReleaseTensorId(X),c._OrtReleaseTensor(ne)}},"ml-tensor"])}else if(ye==="ml-tensor-cpu-output"&&F>0){let Z=c.webnnCreateMLTensorDownloader(X,q)(),V=j.length;we=!0,Ne.push((async()=>{let ee=[V,await Z];return c.webnnReleaseTensorId(X),c._OrtReleaseTensor(ne),ee})()),j.push([q,ae,[],"cpu"])}else{let Z=go(q),V=new Z(F);new Uint8Array(V.buffer,V.byteOffset,V.byteLength).set(c.HEAPU8.subarray(X,X+V.byteLength)),j.push([q,ae,V,"cpu"])}}finally{c.stackRestore(Je),q==="string"&&X&&c._free(X),we||c._OrtReleaseTensor(ne)}}T&&!S&&(c._OrtClearBoundOutputs(T.handle)!==0&&W("Can't clear bound outputs."),je.set(r,[h,g,y,T,S,!1]));for(let[L,ne]of await Promise.all(Ne))j[L][2]=ne;return Pe("wasm ProcessOutputTensor"),j}finally{c.webnnOnRunEnd?.(h),c.stackRestore(ue),G.forEach(z=>c._OrtReleaseTensor(z)),b.forEach(z=>c._OrtReleaseTensor(z)),Q.forEach(z=>c._free(z)),R!==0&&c._OrtReleaseRunOptions(R),C.forEach(z=>c._free(z));for(let z of w){let j=ze.get(z)-1;j===0?ze.delete(z):ze.set(z,j)}}},It=r=>{let t=k(),a=je.get(r);if(!a)throw new Error("invalid session id");let u=a[0],o=t._OrtEndProfiling(u);o===0&&W("Can't get an profile file name."),t._OrtFree(o)},Lt=r=>{let t=[];for(let a of r){let u=a[2];!Array.isArray(u)&&"buffer"in u&&t.push(u.buffer)}return t}});var Se,fe,ot,Rt,Nt,Mt,br,yr,Ve,Ye,ks,Io,Lo,Bo,_o,Do,Po,xo,Uo,Co,Ft=M(()=>{"use strict";Te();dr();Ue();gt();Ut();Se=()=>!!Y.wasm.proxy&&typeof document<"u",ot=!1,Rt=!1,Nt=!1,yr=new Map,Ve=(r,t)=>{let a=yr.get(r);a?a.push(t):yr.set(r,[t])},Ye=()=>{if(ot||!Rt||Nt||!fe)throw new Error("worker not ready")},ks=r=>{switch(r.data.type){case"init-wasm":ot=!1,r.data.err?(Nt=!0,br[1](r.data.err)):(Rt=!0,br[0]()),Mt&&(URL.revokeObjectURL(Mt),Mt=void 0);break;case"init-ep":case"copy-from":case"create":case"release":case"run":case"end-profiling":{let t=yr.get(r.data.type);r.data.err?t.shift()[1](r.data.err):t.shift()[0](r.data.out);break}default:}},Io=async()=>{if(!Rt){if(ot)throw new Error("multiple calls to 'initWasm()' detected.");if(Nt)throw new Error("previous call to 'initWasm()' failed.");if(ot=!0,Se())return new Promise((r,t)=>{fe?.terminate(),lo().then(([a,u])=>{try{fe=u,fe.onerror=d=>t(d),fe.onmessage=ks,br=[r,t];let o={type:"init-wasm",in:Y};!o.in.wasm.wasmPaths&&(a||pr)&&(o.in.wasm.wasmPaths={wasm:new URL("ort-wasm-simd-threaded.wasm",import.meta.url).href}),fe.postMessage(o),Mt=a}catch(o){t(o)}},t)});try{await Et(Y.wasm),await Tt(Y),Rt=!0}catch(r){throw Nt=!0,r}finally{ot=!1}}},Lo=async r=>{if(Se())return Ye(),new Promise((t,a)=>{Ve("init-ep",[t,a]);let u={type:"init-ep",in:{epName:r,env:Y}};fe.postMessage(u)});await St(Y,r)},Bo=async r=>Se()?(Ye(),new Promise((t,a)=>{Ve("copy-from",[t,a]);let u={type:"copy-from",in:{buffer:r}};fe.postMessage(u,[r.buffer])})):rt(r),_o=async(r,t)=>{if(Se()){if(t?.preferredOutputLocation)throw new Error('session option "preferredOutputLocation" is not supported for proxy.');return Ye(),new Promise((a,u)=>{Ve("create",[a,u]);let o={type:"create",in:{model:r,options:{...t}}},d=[];r instanceof Uint8Array&&d.push(r.buffer),fe.postMessage(o,d)})}else return vt(r,t)},Do=async r=>{if(Se())return Ye(),new Promise((t,a)=>{Ve("release",[t,a]);let u={type:"release",in:r};fe.postMessage(u)});At(r)},Po=async r=>{if(Se())throw new Error("LoRA adapter is not supported for proxy.");let t=typeof r=="string"?await Me(r):r;return Ao(t)},xo=async r=>{if(Se())throw new Error("LoRA adapter is not supported for proxy.");Oo(r)},Uo=async(r,t,a,u,o,d,w)=>{if(Se()){if(w.length>0)throw new Error("LoRA adapter is not supported for proxy.");if(a.some(c=>c[3]!=="cpu"))throw new Error("input tensor on GPU is not supported for proxy.");if(o.some(c=>c))throw new Error("pre-allocated output tensor is not supported for proxy.");return Ye(),new Promise((c,l)=>{Ve("run",[c,l]);let m=a,h={type:"run",in:{sessionId:r,inputIndices:t,inputs:m,outputIndices:u,options:d}};fe.postMessage(h,Lt(m))})}else return Ot(r,t,a,u,o,d,w)},Co=async r=>{if(Se())return Ye(),new Promise((t,a)=>{Ve("end-profiling",[t,a]);let u={type:"end-profiling",in:r};fe.postMessage(u)});It(r)}});var qe,gr=M(()=>{"use strict";Te();Ft();qe=class{async loadAdapter(t){de(),this.adapterId=await Po(t),le()}async dispose(){return xo(this.adapterId)}}});var Mo,Ws,kt,Ro=M(()=>{"use strict";Te();gr();Ft();wr();yt();Ut();Mo=(r,t)=>{switch(r.location){case"cpu":return[r.type,r.dims,r.data,"cpu"];case"gpu-buffer":return[r.type,r.dims,{gpuBuffer:r.gpuBuffer},"gpu-buffer"];case"ml-tensor":return[r.type,r.dims,{mlTensor:r.mlTensor},"ml-tensor"];default:throw new Error(`invalid data location: ${r.location} for ${t()}`)}},Ws=r=>{switch(r[3]){case"cpu":return new pe(r[0],r[2],r[1]);case"gpu-buffer":{let t=r[0];if(!Pt(t))throw new Error(`not supported data type: ${t} for deserializing GPU tensor`);let{gpuBuffer:a,download:u,dispose:o}=r[2];return pe.fromGpuBuffer(a,{dataType:t,dims:r[1],download:u,dispose:o})}case"ml-tensor":{let t=r[0];if(!xt(t))throw new Error(`not supported data type: ${t} for deserializing MLTensor tensor`);let{mlTensor:a,download:u,dispose:o}=r[2];return pe.fromMLTensor(a,{dataType:t,dims:r[1],download:u,dispose:o})}default:throw new Error(`invalid data location: ${r[3]}`)}},kt=class{async fetchModelAndCopyToWasmMemory(t){return Bo(await Me(t))}async loadModel(t,a){de();let u;typeof t=="string"?u=await this.fetchModelAndCopyToWasmMemory(t):u=t,[this.sessionId,this.inputNames,this.outputNames,this.inputMetadata,this.outputMetadata]=await _o(u,a),le()}async dispose(){return Do(this.sessionId)}async run(t,a,u,o=[]){de();let d=o.map(S=>{if(!(S instanceof qe))throw new Error("LoRA adapter was not created by the WebAssembly backend.");return S.adapterId}),w=[],c=[];Object.entries(t).forEach(S=>{let U=S[0],$=S[1],v=this.inputNames.indexOf(U);if(v===-1)throw new Error(`invalid input '${U}'`);w.push($),c.push(v)});let l=[],m=[];Object.entries(a).forEach(S=>{let U=S[0],$=S[1],v=this.outputNames.indexOf(U);if(v===-1)throw new Error(`invalid output '${U}'`);l.push($),m.push(v)});let h=w.map((S,U)=>Mo(S,()=>`input "${this.inputNames[c[U]]}"`)),g=l.map((S,U)=>S?Mo(S,()=>`output "${this.outputNames[m[U]]}"`):null),y=await Uo(this.sessionId,c,h,m,g,u,d),T={};for(let S=0;S<y.length;S++)T[this.outputNames[m[S]]]=l[S]??Ws(y[S]);return le(),T}startProfiling(){}endProfiling(){Co(this.sessionId)}}});var No,Fo=M(()=>{"use strict";No=r=>{if(r?.epContextDataRead)throw new Error('session option "epContextDataRead" is not supported by ONNX Runtime Web')}});var Wo={};pt(Wo,{OnnxruntimeWebAssemblyBackend:()=>Wt,initializeFlags:()=>ko,wasmBackend:()=>Gs});var ko,Wt,Gs,Go=M(()=>{"use strict";Te();gr();Ft();Ro();Fo();ko=()=>{(typeof Y.wasm.initTimeout!="number"||Y.wasm.initTimeout<0)&&(Y.wasm.initTimeout=0);let r=Y.wasm.simd;if(typeof r!="boolean"&&r!==void 0&&r!=="fixed"&&r!=="relaxed"&&(console.warn(`Property "env.wasm.simd" is set to unknown value "${r}". Reset it to \`false\` and ignore SIMD feature checking.`),Y.wasm.simd=!1),typeof Y.wasm.proxy!="boolean"&&(Y.wasm.proxy=!1),typeof Y.wasm.trace!="boolean"&&(Y.wasm.trace=!1),typeof Y.wasm.numThreads!="number"||!Number.isInteger(Y.wasm.numThreads)||Y.wasm.numThreads<=0)if(typeof self<"u"&&!self.crossOriginIsolated)Y.wasm.numThreads=1;else{let t=typeof navigator>"u"?or("node:os").cpus().length:navigator.hardwareConcurrency;Y.wasm.numThreads=Math.min(4,Math.ceil((t||1)/2))}},Wt=class{async init(t){ko(),await Io(),await Lo(t)}async createInferenceSessionHandler(t,a){No(a);let u=new kt;return await u.loadModel(t,a),u}async createLoraAdapterHandler(t){let a=new qe;return await a.loadAdapter(t),a}},Gs=new Wt});Te();Te();Te();var Kn="1.31.1";var Hu=cr;{let r=(Go(),ar(Wo)).wasmBackend;et("cpu",r,10),et("wasm",r,10)}Object.defineProperty(Y.versions,"web",{value:Kn,enumerable:!0});return {InferenceSession:gs,Tensor:pe,env:Y};
+})();
+
+// ---- preprocess.js ----
+// Суретті модельге дайындау: сұр түске айналдыру, ортасынан шаршы етіп кесу, 224×224 өлшемге келтіру.
+// Python-дағы PIL кітапханасының (convert('L'), crop, resize BICUBIC) дәл көшірмесі.
+
+const PREC = 22; // PIL: PRECISION_BITS = 32 - 8 - 2
+
+function bicubic(x) {
+  const a = -0.5;
+  if (x < 0) x = -x;
+  if (x < 1) return ((a + 2) * x - (a + 3)) * x * x + 1;
+  if (x < 2) return (((x - 5) * x + 8) * x - 4) * a;
+  return 0;
+}
+
+function coeffs(inSize, outSize) {
+  const scale = inSize / outSize;
+  const fscale = Math.max(scale, 1);
+  const support = 2 * fscale;
+  const ksize = Math.ceil(support) * 2 + 1;
+  const bounds = new Int32Array(outSize * 2), kk = new Int32Array(outSize * ksize);
+  for (let xx = 0; xx < outSize; xx++) {
+    const center = (xx + 0.5) * scale, ss = 1 / fscale;
+    let xmin = Math.trunc(center - support + 0.5); if (xmin < 0) xmin = 0;
+    let xmax = Math.trunc(center + support + 0.5); if (xmax > inSize) xmax = inSize;
+    xmax -= xmin;
+    const k = new Float64Array(xmax); let ww = 0;
+    for (let x = 0; x < xmax; x++) { k[x] = bicubic((x + xmin - center + 0.5) * ss); ww += k[x]; }
+    for (let x = 0; x < xmax; x++) {
+      const v = ww !== 0 ? k[x] / ww : k[x];
+      kk[xx * ksize + x] = v < 0 ? Math.trunc(-0.5 + v * (1 << PREC)) : Math.trunc(0.5 + v * (1 << PREC));
+    }
+    bounds[xx * 2] = xmin; bounds[xx * 2 + 1] = xmax;
+  }
+  return { ksize, bounds, kk };
+}
+
+const clip8 = v => (v <= 0 ? 0 : v >= 255 ? 255 : v);
+
+// src: Uint8Array (inW*inH, сұр). Нәтиже: Uint8Array (outW*outH)
+function resizeBicubic(src, inW, inH, outW, outH) {
+  let cur = src, cw = inW;
+  if (outW !== inW) { // көлденең өту
+    const { ksize, bounds, kk } = coeffs(inW, outW);
+    const out = new Uint8Array(outW * inH);
+    for (let y = 0; y < inH; y++) for (let xx = 0; xx < outW; xx++) {
+      const xmin = bounds[xx * 2], xmax = bounds[xx * 2 + 1];
+      let ss = 1 << (PREC - 1);
+      for (let x = 0; x < xmax; x++) ss += cur[y * cw + x + xmin] * kk[xx * ksize + x];
+      out[y * outW + xx] = clip8(Math.floor(ss / (1 << PREC)));
+    }
+    cur = out; cw = outW;
+  }
+  if (outH !== inH) { // тік өту
+    const { ksize, bounds, kk } = coeffs(inH, outH);
+    const out = new Uint8Array(cw * outH);
+    for (let yy = 0; yy < outH; yy++) {
+      const ymin = bounds[yy * 2], ymax = bounds[yy * 2 + 1];
+      for (let x = 0; x < cw; x++) {
+        let ss = 1 << (PREC - 1);
+        for (let y = 0; y < ymax; y++) ss += cur[(y + ymin) * cw + x] * kk[yy * ksize + y];
+        out[yy * cw + x] = clip8(Math.floor(ss / (1 << PREC)));
+      }
+    }
+    cur = out;
+  }
+  return cur;
+}
+
+// RGBA (ImageData.data) → сұр (PIL 'L': L = (19595 R + 38470 G + 7471 B + 0x8000) >> 16)
+function toGray(rgba, n) {
+  const g = new Uint8Array(n);
+  for (let i = 0; i < n; i++) g[i] = (rgba[4 * i] * 19595 + rgba[4 * i + 1] * 38470 + rgba[4 * i + 2] * 7471 + 0x8000) >>> 16;
+  return g;
+}
+
+function centerCropResize(gray, w, h, size) {
+  const s = Math.min(w, h), l = Math.floor((w - s) / 2), t = Math.floor((h - s) / 2);
+  const crop = new Uint8Array(s * s);
+  for (let y = 0; y < s; y++) crop.set(gray.subarray((y + t) * w + l, (y + t) * w + l + s), y * s);
+  return s === size ? crop : resizeBicubic(crop, s, s, size, size);
+}
+
+// ---- layers.js ----
+// Тор қабықтың шекараларын табу және жылу картасын гистологиялық аймақтарға бөлу.
+// 2-кезеңнің 2-нұсқасындағы Python кодының (scipy.ndimage) дәл көшірмесі.
+
+const reflect = (i, n) => {
+  // scipy 'reflect' режимі: d c b a | a b c d | d c b a
+  const p = 2 * n;
+  i = ((i % p) + p) % p;
+  return i < n ? i : p - 1 - i;
+};
+
+function gaussKernel(sigma, order) {
+  const r = Math.floor(4.0 * sigma + 0.5);
+  const k = new Float64Array(2 * r + 1);
+  let s = 0;
+  for (let x = -r; x <= r; x++) { k[x + r] = Math.exp(-0.5 * x * x / (sigma * sigma)); s += k[x + r]; }
+  for (let i = 0; i < k.length; i++) k[i] /= s;
+  if (order === 1) for (let x = -r; x <= r; x++) k[x + r] *= x / (sigma * sigma); // корреляция түрінде: оң мән — төмен қарай жарықтың өсуі
+  return { k, r };
+}
+
+// Бір ось бойынша корреляция. a: Float64Array H*W, axis 0 — жол (y), 1 — баған (x)
+function corr1d(a, H, W, k, r, axis) {
+  const out = new Float64Array(H * W);
+  if (axis === 0) {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let s = 0;
+      for (let j = -r; j <= r; j++) s += k[j + r] * a[reflect(y + j, H) * W + x];
+      out[y * W + x] = s;
+    }
+  } else {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let s = 0;
+      for (let j = -r; j <= r; j++) s += k[j + r] * a[y * W + reflect(x + j, W)];
+      out[y * W + x] = s;
+    }
+  }
+  return out;
+}
+
+function gaussian(a, H, W, sy, sx, orderY = 0) {
+  const ky = gaussKernel(sy, orderY), kx = gaussKernel(sx, 0);
+  return corr1d(corr1d(a, H, W, ky.k, ky.r, 0), H, W, kx.k, kx.r, 1);
+}
+
+function uniform5(a, H, W) {
+  const k = new Float64Array(5).fill(1 / 5);
+  return corr1d(corr1d(a, H, W, k, 2, 0), H, W, k, 2, 1);
+}
+
+function percentile(vals, q) {
+  const v = Float64Array.from(vals).sort();
+  if (!v.length) return NaN;
+  const pos = (v.length - 1) * q / 100, lo = Math.floor(pos), hi = Math.ceil(pos);
+  return v[lo] + (v[hi] - v[lo]) * (pos - lo);
+}
+
+// 4 көршілі дилатация (scipy-дің әдепкі құрылымы), шекарадан тыс — 0
+function dilate(m, H, W, it) {
+  let cur = m;
+  for (let t = 0; t < it; t++) {
+    const nx = new Uint8Array(H * W);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      nx[i] = cur[i] || (y > 0 && cur[i - W]) || (y < H - 1 && cur[i + W]) || (x > 0 && cur[i - 1]) || (x < W - 1 && cur[i + 1]) ? 1 : 0;
+    }
+    cur = nx;
+  }
+  return cur;
+}
+
+// 4 көршілі байланысқан аймақтар
+function label(m, H, W) {
+  const lab = new Int32Array(H * W); let n = 0;
+  const st = new Int32Array(H * W);
+  for (let i = 0; i < H * W; i++) {
+    if (!m[i] || lab[i]) continue;
+    n++; let sp = 0; st[sp++] = i; lab[i] = n;
+    while (sp) {
+      const p = st[--sp], y = (p / W) | 0, x = p - y * W;
+      const nb = [y > 0 ? p - W : -1, y < H - 1 ? p + W : -1, x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1];
+      for (const q of nb) if (q >= 0 && m[q] && !lab[q]) { lab[q] = n; st[sp++] = q; }
+    }
+  }
+  return { lab, n };
+}
+
+function fillHoles(m, H, W) {
+  // Шекараға тиетін фонмен байланыспаған фон — тесік
+  const bg = new Uint8Array(H * W); for (let i = 0; i < H * W; i++) bg[i] = m[i] ? 0 : 1;
+  const { lab, n } = label(bg, H, W);
+  const edge = new Uint8Array(n + 1);
+  for (let x = 0; x < W; x++) { edge[lab[x]] = 1; edge[lab[(H - 1) * W + x]] = 1; }
+  for (let y = 0; y < H; y++) { edge[lab[y * W]] = 1; edge[lab[y * W + W - 1]] = 1; }
+  const out = new Uint8Array(H * W);
+  for (let i = 0; i < H * W; i++) out[i] = m[i] || (lab[i] && !edge[lab[i]]) ? 1 : 0;
+  return out;
+}
+
+function paddingMask(img, H, W) {
+  const f = Float64Array.from(img);
+  const mu = uniform5(f, H, W), f2 = uniform5(f.map(v => v * v), H, W);
+  const cand = new Uint8Array(H * W);
+  for (let i = 0; i < H * W; i++) {
+    const sd = Math.sqrt(Math.max(f2[i] - mu[i] * mu[i], 0));
+    cand[i] = (f[i] >= 200 && sd < 15) || f[i] >= 250 ? 1 : 0;
+  }
+  const { lab, n } = label(cand, H, W);
+  const tb = new Int32Array(n + 1), lr = new Int32Array(n + 1);
+  for (let x = 0; x < W; x++) { tb[lab[x]]++; tb[lab[(H - 1) * W + x]]++; }
+  for (let y = 0; y < H; y++) { lr[lab[y * W]]++; lr[lab[y * W + W - 1]]++; }
+  let mask = new Uint8Array(H * W), any = false;
+  for (let i = 0; i < H * W; i++) { const k = lab[i]; if (k && (tb[k] >= 3 || lr[k] >= 0.1 * H)) { mask[i] = 1; any = true; } }
+  if (any) mask = dilate(fillHoles(mask, H, W), H, W, Math.max(2, Math.round(3 * H / 224)));
+  return mask;
+}
+
+function bestPath(score, H, W, J) {
+  let acc = new Float64Array(H); for (let y = 0; y < H; y++) acc[y] = score[y * W];
+  const back = new Int16Array(H * W);
+  for (let x = 1; x < W; x++) {
+    const nacc = new Float64Array(H);
+    for (let y = 0; y < H; y++) {
+      let best = -Infinity, arg = 0;
+      for (let d = -J; d <= J; d++) {
+        const yp = y - d; const v = yp >= 0 && yp < H ? acc[yp] : -Infinity;
+        if (v > best) { best = v; arg = d; }
+      }
+      nacc[y] = best + score[y * W + x]; back[y * W + x] = arg;
+    }
+    acc = nacc;
+  }
+  const path = new Int32Array(W); let bi = 0;
+  for (let y = 1; y < H; y++) if (acc[y] > acc[bi]) bi = y;
+  path[W - 1] = bi;
+  for (let x = W - 1; x > 0; x--) path[x - 1] = path[x] - back[path[x] * W + x];
+  return path;
+}
+
+// img: Uint8Array H*W. Қайтарады: ilm, rpe (Float64Array, сенімсіз бағанда NaN), valid, inv
+function detectLayers(img, H, W) {
+  const s = H / 224;
+  const inv = paddingMask(img, H, W);
+  const ok = new Float64Array(H * W), f = new Float64Array(H * W);
+  for (let i = 0; i < H * W; i++) { ok[i] = inv[i] ? 0 : 1; f[i] = img[i] * ok[i]; }
+  // scipy float32 кірісті float32 нәтижеге айналдырады
+  const f32 = a => Float64Array.from(Float32Array.from(a));
+  const num = f32(gaussian(f32(f), H, W, 2 * s, 2 * s)), den = f32(gaussian(f32(ok), H, W, 2 * s, 2 * s));
+  let I = new Float64Array(H * W);
+  for (let i = 0; i < H * W; i++) I[i] = Math.fround(num[i] / Math.max(den[i], 1e-3));
+  for (let i = 0; i < H * W; i++) if (inv[i]) I[i] = 0;
+  const free = []; for (let i = 0; i < H * W; i++) if (!inv[i]) free.push(I[i]);
+  const ref = free.length ? Math.fround(percentile(free, 99.5)) : 1;
+  for (let i = 0; i < H * W; i++) I[i] = Math.fround(Math.min(Math.max(Math.fround(I[i] / Math.max(ref, 1e-3)), 0), 1.5));
+  const edge = Math.max(2, Math.round(3 * s));
+  const forb = dilate(inv, H, W, edge);
+  for (let x = 0; x < W; x++) for (let k = 0; k < edge; k++) { forb[k * W + x] = 1; forb[(H - 1 - k) * W + x] = 1; }
+  const full = new Uint8Array(W);
+  for (let x = 0; x < W; x++) { let a = 1; for (let y = 0; y < H; y++) if (!forb[y * W + x]) { a = 0; break; } full[x] = a; }
+  const BIG = -1e6;
+
+  // 1) Пигментті эпителий
+  const band = f32(gaussian(I, H, W, 1.0 * s, 3 * s));
+  const sc = new Float64Array(H * W);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    sc[i] = full[x] ? 0 : forb[i] ? BIG : band[i] + 0.15 * (y / H);
+  }
+  const rpeP = bestPath(sc, H, W, Math.max(1, Math.round(2 * s)));
+
+  // 2) Ішкі шектеуші мембрана
+  const gy = f32(gaussian(I, H, W, 2 * s, 3 * s, 1));
+  const gfree = []; for (let i = 0; i < H * W; i++) if (!forb[i]) gfree.push(gy[i]);
+  const gmax = Math.max(gfree.length ? Math.fround(percentile(gfree, 99.5)) : 1e-3, 1e-3);
+  const g = new Float64Array(H * W); for (let i = 0; i < H * W; i++) g[i] = Math.fround(gy[i] / gmax);
+  const sc2 = new Float64Array(H * W);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    sc2[i] = full[x] ? 0 : (y >= rpeP[x] - 0.07 * H || forb[i]) ? BIG : g[i] - 0.25 * (y / H);
+  }
+  const ilmP = bestPath(sc2, H, W, Math.max(1, Math.round(3 * s)));
+
+  // 3) Сенімділік
+  const L = Math.max(4, Math.round(0.05 * H));
+  let valid = new Uint8Array(W);
+  for (let x = 0; x < W; x++) {
+    const ri = rpeP[x], ii = ilmP[x], th = ri - ii;
+    let v = !full[x] && th >= 0.06 * H && th <= 0.7 * H && !forb[ri * W + x] && !forb[ii * W + x]
+      && band[ri * W + x] >= 0.45 && g[ii * W + x] >= 0.12;
+    if (v) {
+      let su = 0, nu = 0, sd = 0, nd = 0;
+      for (let y = Math.max(ii - L, 0); y < Math.max(ii - 1, 1); y++) { su += I[y * W + x]; nu++; }
+      for (let y = ii + 1; y < Math.min(ii + L, H); y++) { sd += I[y * W + x]; nd++; }
+      v = nu > 0 && nd > 0 && (sd / nd - su / nu) >= 0.12;
+    }
+    if (v) for (let y = Math.max(ii - edge, 0); y < Math.min(ri + edge, H); y++) if (inv[y * W + x]) { v = false; break; }
+    valid[x] = v ? 1 : 0;
+  }
+  // ұзындығы 5-тен қысқа жарамды тізбектерді алып тастау (binary_opening)
+  const op = new Uint8Array(W);
+  for (let x = 0; x < W;) {
+    if (!valid[x]) { x++; continue; }
+    let e = x; while (e < W && valid[e]) e++;
+    if (e - x >= 5) for (let k = x; k < e; k++) op[k] = 1;
+    x = e;
+  }
+  valid = op;
+  const ilm = new Float64Array(W), rpe = new Float64Array(W);
+  for (let x = 0; x < W; x++) { ilm[x] = valid[x] ? ilmP[x] : NaN; rpe[x] = valid[x] ? rpeP[x] : NaN; }
+  return { ilm, rpe, valid, inv };
+}
+
+const ZONES = ['Шыны тәрізді дене', 'Ішкі тор қабық', 'Сыртқы тор қабық және пигментті эпителий', 'Тамырлы қабық'];
+
+function zoneShares(cam, H, W, lay, hot = 0.3) {
+  const KU = Math.max(2, Math.round(4 * H / 64)), KD = Math.max(2, Math.round(H / 56)), M = Math.max(1, Math.round(2 * H / 64));
+  const cnt = [0, 0, 0, 0]; let art = 0, nh = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    if (cam[i] < hot) continue;
+    nh++;
+    if (!lay.valid[x] || lay.inv[i]) { art++; continue; }
+    const il = lay.ilm[x], rp = lay.rpe[x];
+    if (y < il - M) cnt[0]++;
+    else if (y < rp - KU) cnt[1]++;
+    else if (y <= rp + KD) cnt[2]++;
+    else cnt[3]++;
+  }
+  const d = Math.max(nh, 1);
+  return { shares: cnt.map(c => c / d), artefact: art / d };
+}
+
+// ---- model.js ----
+// Модельді жүктеу, іске қосу, ықтималдықтар мен жылу картасын есептеу.
+
+// Соңғы блоктың белгі карталарынан (2048×h×w) c класы үшін жылу картасы.
+// Соңғы блоктан кейін орташалау және бір сызықтық қабат қана болғандықтан, Grad-CAM салмақтары сол қабаттың салмақтарына тең.
+function camFromFeatures(feat, C, h, w, weights) {
+  const cam = new Float32Array(h * w), hw = h * w;
+  for (let k = 0; k < C; k++) {
+    const wk = weights[k]; if (!wk) continue;
+    const off = k * hw;
+    for (let i = 0; i < hw; i++) cam[i] += wk * feat[off + i];
+  }
+  for (let i = 0; i < hw; i++) if (cam[i] < 0) cam[i] = 0;
+  return cam;
+}
+
+// PyTorch F.interpolate(mode='bilinear', align_corners=False) және ең үлкен мәнге бөлу
+function upsampleNorm(cam, h, w, H, W) {
+  const out = new Float32Array(H * W);
+  const sy = h / H, sx = w / W;
+  for (let y = 0; y < H; y++) {
+    let fy = (y + 0.5) * sy - 0.5; if (fy < 0) fy = 0;
+    const y0 = Math.min(Math.floor(fy), h - 1), y1 = Math.min(y0 + 1, h - 1), ly = fy - y0;
+    for (let x = 0; x < W; x++) {
+      let fx = (x + 0.5) * sx - 0.5; if (fx < 0) fx = 0;
+      const x0 = Math.min(Math.floor(fx), w - 1), x1 = Math.min(x0 + 1, w - 1), lx = fx - x0;
+      out[y * W + x] = (1 - ly) * ((1 - lx) * cam[y0 * w + x0] + lx * cam[y0 * w + x1]) + ly * ((1 - lx) * cam[y1 * w + x0] + lx * cam[y1 * w + x1]);
+    }
+  }
+  let m = 0; for (const v of out) if (v > m) m = v;
+  const d = Math.max(m, 1e-8);
+  for (let i = 0; i < out.length; i++) out[i] /= d;
+  return out;
+}
+
+// Логиттер (2×K: түпнұсқа және айнадай көшірме) → калибрленген ықтималдықтар
+function probsFromLogits(lg, K, T) {
+  const z = new Float64Array(K);
+  for (let k = 0; k < K; k++) z[k] = (lg[k] + lg[K + k]) / 2 / T;
+  const m = Math.max(...z); let s = 0;
+  const p = Array.from(z, v => { const e = Math.exp(v - m); s += e; return e; });
+  return p.map(v => v / s);
+}
+
+// Модель WAV контейнерінде сақталған (сайт хостингі .bin файлдарын қабылдамайды): «data» бөлігін алып шығамыз
+function wavData(buf) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const tag = o => String.fromCharCode(buf[o], buf[o + 1], buf[o + 2], buf[o + 3]);
+  if (tag(0) !== 'RIFF' || tag(8) !== 'WAVE') throw new Error('модель контейнері дұрыс емес');
+  let o = 12;
+  while (o + 8 <= buf.length) {
+    const id = tag(o), n = dv.getUint32(o + 4, true);
+    if (id === 'data') return buf.subarray(o + 8, o + 8 + n);
+    o += 8 + n + (n & 1);
+  }
+  throw new Error('модель контейнерінде деректер жоқ');
+}
+
+async function loadModel(ort, cfg, base, onProgress) {
+  const total = cfg.download_bytes || cfg.bytes; let got = 0;
+  const pieces = [];
+  for (const part of cfg.parts) {
+    const r = await fetch(base + part);
+    if (!r.ok) throw new Error('Модель файлы жүктелмеді: ' + part);
+    const reader = r.body.getReader(); const chunks = []; let n = 0;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      chunks.push(value); n += value.length; got += value.length; onProgress && onProgress(Math.min(got / total, 1));
+    }
+    let buf = new Uint8Array(n), o = 0;
+    for (const c of chunks) { buf.set(c, o); o += c.length; }
+    if (cfg.container === 'wav') buf = wavData(buf);
+    pieces.push(buf);
+  }
+  const size = pieces.reduce((a, b) => a + b.length, 0);
+  if (size !== cfg.bytes) throw new Error(`Модель файлы толық емес: ${size} / ${cfg.bytes} байт`);
+  const all = new Uint8Array(size); let o = 0;
+  for (const b of pieces) { all.set(b, o); o += b.length; }
+  return ort.InferenceSession.create(all, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+}
+
+async function runModel(ort, sess, img224, cfg) {
+  const S = cfg.size, K = cfg.classes.length;
+  const x = new Float32Array(S * S); for (let i = 0; i < S * S; i++) x[i] = img224[i];
+  const out = await sess.run({ image: new ort.Tensor('float32', x, [1, 1, S, S]) });
+  const probs = probsFromLogits(out.logits.data, K, cfg.temperature);
+  const [, C, h, w] = out.features.dims;
+  const feat = out.features.data.subarray(0, C * h * w); // тек түпнұсқа сурет (2-кезеңдегідей)
+  return { probs, feat: new Float32Array(feat), C, h, w };
+}
+
+// ---- Сайттың негізгі логикасы (3-нұсқа) ----
+const $ = id => document.getElementById(id);
+const S = 224;
+const pct = v => (v * 100 >= 10 || v === 0 ? String(Math.round(v * 100)) : (v * 100).toFixed(1).replace('.', ',')) + '%';
+const pct1 = v => (v * 100).toFixed(1).replace('.', ',') + '%';
+const FONT = '"Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+const ZONE_COL = ['#8fb3d9', '#2f6db3', '#c8287e', '#6b3fa0'];
+// Әр диагноз: күтілетін аймақтар (z), гистологиялық негіз (t), томограммадағы белгі (sign), жобада өлшенген назар (meas)
+const HIST = {
+  CNV: { z: [2, 3], t: 'тамырлы қабықтан өскен жаңа тамырлар Брух мембранасын тесіп өтіп, пигментті эпителийдің астына (кейде үстіне) енеді; эпителий ажырайды, тор қабық астында сұйықтық жиналады',
+    sign: 'пигментті эпителийдің астындағы немесе үстіндегі ашық (жарықты көп шағылдыратын) тін, тор қабық астындағы және ішіндегі сұйықтық, эпителийдің ажырауы',
+    meas: 'Пигментті эпителийден төмен — 53% (қалыптыда 33%), ішкі тор қабық — 11% (27%). Болжам расталды.' },
+  DME: { z: [1], t: 'сыртқы торлы және ішкі ядролық қабаттарда сұйықтық жиналып, кисталар түзіледі; тор қабық қалыңдайды',
+    sign: 'тор қабық ішіндегі қараңғы дөңгелек кисталар (әсіресе ішкі ядролық және сыртқы торлы қабаттарда), тор қабықтың қалыңдауы, ашық нүктелер (қатты экссудаттар)',
+    meas: 'Ішкі тор қабық — 57% (қалыптыда 30%, OCTDL). Kermany жинағында 33% (27%): ауыр ісінулі суреттер талдаудан шығып қалды. Расталды.' },
+  DRUSEN: { z: [2, 3], t: 'пигментті эпителий мен Брух мембранасының арасында шөгінділер жиналады; эпителий жолағы толқын тәрізді көтеріледі',
+    sign: 'пигментті эпителийдің астындағы күмбез тәрізді көтерілулер, эпителий жолағының толқынды болуы',
+    meas: 'Сыртқы тор қабық және эпителий — 48% (41%), эпителийден төмен — 43% (33%), ішкі тор қабық — 9% (27%). Расталды.' },
+  NORMAL: { z: [], t: 'ашық (талшықтар мен синапстар) және қараңғы (ядролар) жолақтар қалыпты кезектеседі, сары дақ шұңқыры сақталған',
+    sign: 'сары дақ шұңқыры сақталған, қабаттар анық ажыратылады, сұйықтық пен пигментті эпителийдің көтерілуі жоқ',
+    meas: 'Сары дақ шұңқыры мен пигментті эпителий жолағына қарайды: ішкі тор қабық 27%, сыртқы тор қабық және эпителий 41%, тамырлы қабық 33% (Kermany).' },
+  ERM: { z: [0, 1], t: 'ішкі шектеуші мембрананың бетінде глиялық-фиброзды тін түзіліп, тор қабықтың беті қатпарланады, шұңқыр тегістеледі',
+    sign: 'тор қабық бетіндегі жұқа ашық сызық, беттің қатпарлануы, сары дақ шұңқырының тегістелуі, тор қабықтың қалыңдауы',
+    meas: 'Ішкі тор қабық — 64% (қалыптыда 30%). Расталды.' },
+  RVO: { z: [1], t: 'ішкі қабаттарда сұйықтық пен қан құйылу пайда болады, кисталық ісіну дамиды',
+    sign: 'тор қабық ішіндегі кисталық ісіну, ішкі қабаттардың қалыңдауы; бір кесіндіде диабеттік ісінуге өте ұқсас',
+    meas: 'Тест суреттері аз (13) — өлшенбеді. Көбіне диабеттік макулалық ісінумен шатастырылады.' },
+  VID: { z: [0, 1], t: 'шыны тәрізді дене тор қабықтың бетін тартады; сары дақ шұңқыры деформацияланады немесе жартылай тесік пайда болады',
+    sign: 'шыны тәрізді дененің артқы мембранасы тор қабыққа жабысып тартады, шұңқыр пішіні бұзылады, жартылай (ламеллярлы) тесік',
+    meas: 'Ішкі тор қабық — 32% (30%), сандармен расталмады: шұңқыр үстіндегі бағандар сенімсіз деп алынып тасталады. Көзбен қарағанда назар тарту орнында.' },
+  MH: { z: [1, 2], t: 'сары дақ шұңқырында тор қабықтың барлық нейросенсорлы қабаттары (ішкі шектеуші мембранадан фоторецепторларға дейін) үзіледі; тесіктің шеттері көтеріліп, ішінде кисталар болады; түбінде пигментті эпителий ашық қалады',
+    sign: 'шұңқырдағы тор қабықтың толық қалыңдықтағы ақауы, шеттері көтерілген, шеттерінде кисталар',
+    meas: 'Тесіктің өзі мен шетіндегі кисталарда және тесік түбіндегі пигментті эпителийде (5-кезең, көзбен бағалау).' },
+  CSR: { z: [1, 2], t: 'нейросенсорлы тор қабық пен пигментті эпителийдің арасына (тор қабық астындағы кеңістікке) сұйықтық жиналып, тор қабық күмбез тәрізді көтеріледі; эпителийдің кішкене ажырауы болуы мүмкін',
+    sign: 'тор қабық астындағы қараңғы күмбез тәрізді сұйықтық (серозды ажырау), оның астында тегіс пигментті эпителий',
+    meas: 'Тор қабық астындағы сұйықтықта және пигментті эпителийдің ажырауында (5-кезең, көзбен бағалау).' },
+};
+
+let ortReady = null, sess = null, cfg = null;
+let items = [], cur = null, running = false, nextId = 1;
+
+function jet(v) {
+  const c = x => Math.max(0, Math.min(1, x));
+  return [c(1.5 - Math.abs(4 * v - 3)), c(1.5 - Math.abs(4 * v - 2)), c(1.5 - Math.abs(4 * v - 1))].map(x => Math.round(255 * x));
+}
+function setStatus(t, kind = '') { const s = $('status'); s.textContent = t; s.dataset.kind = kind; }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const nm = c => cfg.names[cfg.classes[c]];
+const validFracOf = it => it.lay.valid.reduce((a, b) => a + b, 0) / S;
+
+let cfgReady = null, heatInit = false;
+async function boot() {
+  renderLayers();
+  cfgReady = fetch('config.json').then(r => r.json());
+  try { cfg = await cfgReady; }
+  catch (e) { setStatus('Баптаулар файлы жүктелмеді: ' + e.message, 'err'); return; }
+  renderSamples(); renderAbout(); renderWhyTable();
+  route();
+}
+
+// Модель тек талдау беті ашылғанда жүктеледі (түсіндірме беттерінде 38 МБ жүктелмейді)
+function startModel() {
+  if (ortReady) return ortReady;
+  ort.env.wasm.numThreads = 1;
+  ortReady = (async () => {
+    const wr = await fetch('ort-wasm-simd-threaded.wasm');
+    if (!wr.ok) throw new Error('есептеу модулі жүктелмеді');
+    ort.env.wasm.wasmBinary = await wr.arrayBuffer();
+    sess = await loadModel(ort, cfg, '', f => { $('loadbar').style.width = pct(f); setStatus(`Модель жүктелуде: ${Math.round(f * 100)}% (${(cfg.bytes / 1048576).toFixed(0)} МБ, келесі жолы тезірек)`); });
+    $('load').hidden = true;
+    if (!items.length) setStatus('Модель дайын. Томограммаларды жүктеңіз немесе мысалды таңдаңыз.', 'ok');
+  })();
+  ortReady.catch(e => setStatus('Модель жүктелмеді: ' + e.message, 'err'));
+  return ortReady;
+}
+
+// ---- Беттер: #oct және #heatmap — түсіндірме беті (екі бөлім бірге), қалғаны — модельдің (талдау) беті ----
+const INFO = { oct: 1, heatmap: 1 };
+const BASE_TITLE = 'Томограмманы оқуға көмекші';
+let curView = null;
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const view = INFO[h] ? 'info' : 'main';
+  const changed = view !== curView; curView = view;
+  for (const sec of document.querySelectorAll('[data-view]')) sec.classList.toggle('offview', sec.dataset.view !== view);
+  for (const a of document.querySelectorAll('nav.toc a')) {
+    const t = a.getAttribute('href').slice(1);
+    if (t === h) a.setAttribute('aria-current', view === 'info' ? 'page' : 'location'); else a.removeAttribute('aria-current');
+  }
+  document.title = view === 'main' ? BASE_TITLE : `Түсіндірме · ${BASE_TITLE}`;
+  if (view === 'main' && cfg) startModel();
+  if (view === 'info' && cfg && !heatInit) { heatInit = true; initHeat(); }
+  const target = h && document.getElementById(h);
+  if (target && !(view === 'info' && h === 'oct' && changed)) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+  else if (changed) window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+function renderSamples() {
+  const box = $('samples'); box.innerHTML = '';
+  for (const s of cfg.samples || []) {
+    const b = el('button', 'thumb'); b.type = 'button';
+    const im = document.createElement('img'); im.alt = ''; b.appendChild(im);
+    b.appendChild(el('span', '', s.label || cfg.names[s.true]));
+    fetch(s.file).then(r => r.blob()).then(bl => { im.src = URL.createObjectURL(bl); });
+    b.onclick = async () => { const bl = await (await fetch(s.file)).blob(); addFiles([{ blob: bl, name: 'Мысал: ' + (s.label || cfg.names[s.true]), sample: s }]); };
+    box.appendChild(b);
+  }
+}
+
+async function decode(blob) {
+  const bmp = await createImageBitmap(blob);
+  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height);
+  return { gray: toGray(d.data, c.width * c.height), w: c.width, h: c.height };
+}
+
+// ---- Бірнеше сурет: кезек ----
+function addFiles(list) {
+  const fresh = [];
+  for (const f of list) {
+    const blob = f.blob || f, name = f.name || 'сурет';
+    if (blob.type && !blob.type.startsWith('image/')) continue;
+    const it = { id: nextId++, name, blob, sample: f.sample || null, status: 'wait', url: URL.createObjectURL(blob) };
+    items.push(it); fresh.push(it);
+  }
+  if (!fresh.length) { setStatus('Сурет файлы табылмады (PNG немесе JPEG қажет).', 'err'); return; }
+  $('empty').hidden = true; $('qbox').hidden = false;
+  select(fresh[0]);
+  renderQueue(); processQueue();
+}
+
+async function processQueue() {
+  if (running) return; running = true;
+  try {
+    if (!sess) { setStatus('Модель жүктеліп болғанын күтудеміз…'); await startModel(); }
+    for (;;) {
+      const it = items.find(i => i.status === 'wait'); if (!it) break;
+      it.status = 'busy'; renderQueue();
+      const left = items.filter(i => i.status === 'wait').length;
+      setStatus(`Талдануда: ${it.name}${left ? ` (тағы ${left} сурет күтуде)` : ''}…`);
+      if (it === cur) $('report').dataset.state = 'busy';
+      await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+      try { await analyseItem(it); it.status = 'done'; }
+      catch (e) { console.error(e); it.status = 'err'; it.error = e.message; }
+      renderQueue();
+      if (it === cur) showCurrent();
+    }
+    const done = items.filter(i => i.status === 'done').length, err = items.filter(i => i.status === 'err').length;
+    setStatus(`Талдау аяқталды: ${done} сурет${err ? `, ${err} сурет оқылмады` : ''}. Суреттер компьютеріңізден шыққан жоқ.`, err ? 'err' : 'ok');
+  } catch (e) { setStatus('Модель жүктелмеді: ' + e.message, 'err'); }
+  finally { running = false; renderSummary(); }
+}
+
+async function analyseItem(it) {
+  const { gray, w, h } = await decode(it.blob);
+  it.img = centerCropResize(gray, w, h, S); it.w = w; it.h = h;
+  const t0 = performance.now();
+  const r = await runModel(ort, sess, it.img, cfg);
+  const lay = detectLayers(it.img, S, S);
+  const order = r.probs.map((p, i) => i).sort((a, b) => r.probs[b] - r.probs[a]);
+  const cams = {};
+  for (const c of order.slice(0, 3)) cams[c] = upsampleNorm(camFromFeatures(r.feat, r.C, r.h, r.w, cfg.fc_weight[c]), r.h, r.w, S, S);
+  Object.assign(it, { probs: r.probs, order, cams, lay, mapClass: order[0], ms: performance.now() - t0 });
+  it.zones = {}; for (const c of order.slice(0, 3)) it.zones[c] = zoneShares(cams[c], S, S, lay);
+  it.draft = draftText(it);
+}
+
+function select(it) {
+  cur = it; renderQueue(); showCurrent();
+}
+
+function showCurrent() {
+  if (!cur) return;
+  $('stage').hidden = false; $('fname').textContent = cur.name;
+  if (cur.status === 'done') {
+    drawView(); renderReport();
+  } else {
+    if (cur.img) drawView(); else drawPlaceholder();
+    $('report').dataset.state = cur.status === 'err' ? '' : 'busy';
+    if (cur.status === 'err') setStatus(`«${cur.name}» суретін талдау мүмкін болмады: ${cur.error}`, 'err');
+  }
+}
+
+function drawPlaceholder() {
+  const cv = $('view'), x = cv.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, cv.height);
+  x.fillStyle = '#aab4ba'; x.font = `28px ${FONT}`; x.textAlign = 'center';
+  x.fillText('Кезекте күтуде…', cv.width / 2, cv.height / 2); x.textAlign = 'start';
+}
+
+function renderQueue() {
+  const q = $('queue'); q.innerHTML = '';
+  $('qtitle').textContent = `Жүктелген суреттер (${items.length})`;
+  for (const it of items) {
+    const b = el('button', 'qi'); b.type = 'button'; b.setAttribute('role', 'listitem');
+    b.setAttribute('aria-current', it === cur ? 'true' : 'false');
+    const im = document.createElement('img'); im.alt = ''; im.src = it.url; b.appendChild(im);
+    b.appendChild(el('span', 'qn', it.name));
+    let r = 'күтуде…';
+    if (it.status === 'busy') r = 'талдануда…';
+    else if (it.status === 'err') r = 'оқылмады';
+    else if (it.status === 'done') r = `${nm(it.order[0])} · ${pct(it.probs[it.order[0]])}`;
+    b.appendChild(el('span', 'qr', r));
+    if (it.status === 'done' && it.probs[it.order[0]] < cfg.uncertain_threshold) { const f = el('span', 'qf', '!'); f.title = 'Мұқият қараңыз'; b.appendChild(f); }
+    b.onclick = () => select(it);
+    q.appendChild(b);
+  }
+  const nd = items.filter(i => i.status === 'done').length;
+  $('pdfall').hidden = nd < 2; $('pdfall').textContent = `Барлық суреттің PDF есебі (${nd})`;
+}
+
+function renderSummary() {
+  const done = items.filter(i => i.status === 'done');
+  $('summary').hidden = done.length < 2;
+  const tb = $('sumtab'); tb.innerHTML = '';
+  done.forEach((it, k) => {
+    const tr = document.createElement('tr'); if (it === cur) tr.className = 'sel';
+    const top = it.order[0], sec = it.order[1];
+    tr.append(el('td', 'num', String(k + 1)), el('td', '', it.name), el('td', '', nm(top)), el('td', 'num', pct(it.probs[top])),
+      el('td', '', it.probs[sec] >= 0.05 ? `${nm(sec)} — ${pct(it.probs[sec])}` : '—'), el('td', '', flagsOf(it).join('; ') || '—'));
+    tr.tabIndex = 0;
+    tr.onclick = tr.onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter') return; select(it); $('tool').scrollIntoView({ block: 'start' }); renderSummary(); };
+    tb.appendChild(tr);
+  });
+}
+
+function flagsOf(it) {
+  const f = [];
+  if (it.probs[it.order[0]] < cfg.uncertain_threshold) f.push('Мұқият қараңыз');
+  if (validFracOf(it) < 0.6) f.push('Шекаралар сенімсіз');
+  return f;
+}
+
+// ---- Сурет салу ----
+function paintItem(x, it, F, o) {
+  const base = new ImageData(S, S);
+  for (let i = 0; i < S * S; i++) { const v = it.img[i]; base.data.set([v, v, v, 255], 4 * i); }
+  const tmp = document.createElement('canvas'); tmp.width = S; tmp.height = S;
+  const tx = tmp.getContext('2d');
+  tx.putImageData(base, 0, 0); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(tmp, 0, 0, S * F, S * F);
+  if (!it.lay) return;
+  if (o.zones) {
+    x.globalAlpha = 0.28;
+    for (let c = 0; c < S; c++) {
+      if (!it.lay.valid[c]) continue;
+      const il = it.lay.ilm[c], rp = it.lay.rpe[c], KU = 14, KD = 4, M = 7;
+      const seg = [[0, il - M, 0], [il - M, rp - KU, 1], [rp - KU, rp + KD + 1, 2], [rp + KD + 1, S, 3]];
+      for (const [y0, y1, z] of seg) { if (y1 <= y0) continue; x.fillStyle = ZONE_COL[z]; x.fillRect(c * F, Math.max(0, y0) * F, F, (Math.min(S, y1) - Math.max(0, y0)) * F); }
+    }
+    x.globalAlpha = 1;
+  }
+  if (o.heat && it.cams[o.cls]) {
+    const cam = it.cams[o.cls], hm = new ImageData(S, S);
+    for (let i = 0; i < S * S; i++) { const [r, g, b] = jet(cam[i]); hm.data.set([r, g, b, Math.round(255 * o.alpha)], 4 * i); }
+    tx.putImageData(hm, 0, 0); x.drawImage(tmp, 0, 0, S * F, S * F);
+  }
+  if (o.lines) {
+    const line = (arr, col, dash) => {
+      x.strokeStyle = col; x.lineWidth = Math.max(1.5, F * 0.62); x.setLineDash(dash.map(d => d * F / 4)); x.beginPath(); let on = false;
+      for (let c = 0; c < S; c++) {
+        const v = arr[c];
+        if (Number.isNaN(v)) { on = false; continue; }
+        const px = (c + 0.5) * F, py = (v + 0.5) * F;
+        on ? x.lineTo(px, py) : x.moveTo(px, py); on = true;
+      }
+      x.stroke(); x.setLineDash([]);
+    };
+    line(it.lay.ilm, '#7dff4a', []); line(it.lay.rpe, '#ff4fb8', [10, 6]);
+  }
+}
+
+function drawView() {
+  const cv = $('view'), F = 4;
+  cv.width = S * F; cv.height = S * F;
+  paintItem(cv.getContext('2d'), cur, F, { heat: $('t-heat').checked, lines: $('t-lines').checked, zones: $('t-zones').checked, alpha: +$('alpha').value, cls: cur.mapClass });
+}
+
+// ---- Есеп ----
+function renderReport() {
+  const R = $('report'); R.dataset.state = 'done';
+  const top = cur.order[0], pmax = cur.probs[top], unsure = pmax < cfg.uncertain_threshold;
+  const flag = $('flag'); flag.hidden = !unsure;
+  flag.textContent = `Мұқият қараңыз: модель сенімсіз (ең жоғары ықтималдық ${pct1(pmax)}, шегі ${pct(cfg.uncertain_threshold)}).`;
+  const dl = $('dx'); dl.innerHTML = '';
+  cur.order.slice(0, 3).forEach((c, k) => {
+    const li = el('li', k === 0 ? 'dx top' : 'dx');
+    const bar = el('span', 'bar'); const fill = el('i'); fill.style.width = (cur.probs[c] * 100).toFixed(1) + '%'; bar.appendChild(fill);
+    li.append(el('span', 'nm', nm(c)), el('span', 'pv', pct(cur.probs[c])), bar); dl.appendChild(li);
+  });
+  const truth = $('truth');
+  truth.hidden = !cur.sample;
+  if (cur.sample) truth.textContent = `Бұл мысал тест жинағынан алынған (${cur.sample.source}). Дәрігер қойған белгі: ${cfg.names[cur.sample.true]}.`;
+  const wb = $('whybox'); wb.innerHTML = '';
+  for (const [dt, dd, v] of whyParts(cur)) {
+    wb.appendChild(el('dt', '', dt));
+    const d = el('dd', v ? 'verdict' : '', dd); if (v) d.dataset.v = v; wb.appendChild(d);
+  }
+  const ch = $('mapcls'); ch.innerHTML = '';
+  cur.order.slice(0, 3).forEach(c => {
+    const b = el('button', 'chip', nm(c)); b.type = 'button';
+    b.setAttribute('aria-pressed', c === cur.mapClass);
+    b.onclick = () => { cur.mapClass = c; renderReport(); drawView(); };
+    ch.appendChild(b);
+  });
+  renderZones();
+  $('draft').value = cur.draft;
+  $('pdfout').textContent = '';
+}
+
+function zoneRows(it, cls) {
+  const zs = it.zones[cls];
+  return ZONES.map((z, i) => [z, zs.shares[i], ZONE_COL[i]]).concat([['Шекарасы сенімсіз бөлік', zs.artefact, '#9a9a9a']]);
+}
+
+function renderZones() {
+  const vf = validFracOf(cur);
+  $('zcap').textContent = `«${nm(cur.mapClass)}» жылу картасының ыстық бөлігі (ең жоғары мәннің 30%-ынан жоғары) қай аймаққа түседі:`;
+  const box = $('zones'); box.innerHTML = '';
+  for (const [n, v, col] of zoneRows(cur, cur.mapClass)) {
+    const r = el('div', 'zr'); const sw = el('i', 'sw'); sw.style.background = col;
+    const bar = el('span', 'bar'); const f = el('i'); f.style.width = (v * 100).toFixed(1) + '%'; f.style.background = col; bar.appendChild(f);
+    r.append(sw, el('span', 'nm', n), el('span', 'pv', pct(v)), bar); box.appendChild(r);
+  }
+  $('zwarn').hidden = vf >= 0.6;
+  $('zwarn').textContent = `Тор қабықтың шекаралары суреттің тек ${pct(vf)} бөлігінде сенімді табылды, сондықтан аймақтар бойынша бөліну шамамен ғана.`;
+}
+
+// Шекаралары сенімді бөлікке түскен назардың ішіндегі күтілетін аймақтардың үлесі
+const relShare = (zs, z) => z.reduce((s, k) => s + zs.shares[k], 0) / Math.max(1 - zs.artefact, 1e-6);
+
+// «Модель неге сүйенді»: [тақырып, мәтін, баға (ok | part | bad | undefined)]
+function whyParts(it) {
+  const top = it.order[0], code = cfg.classes[top], h = HIST[code] || { z: [], t: '', sign: '' };
+  const zs = it.zones[top], vf = validFracOf(it), p = it.probs[top];
+  const out = [];
+  out.push(['Дәрігер осы диагнозда іздейтін белгі', h.sign[0].toUpperCase() + h.sign.slice(1) + '.']);
+  out.push(['Гистологиялық негіз', (code === 'NORMAL' ? 'Қалыпты тор қабықта ' : 'Бұл ауруда ') + h.t + '.']);
+  const main = zs.shares.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).filter(([v]) => v >= 0.05).map(([v, i]) => `${ZONES[i].toLowerCase()} — ${pct(v)}`);
+  out.push(['Модель назары (жылу картасы)', main.length ? main.join(', ') + '.' : 'Назар шекаралары сенімсіз бөлікке түсті.']);
+  let v, t;
+  if (vf < 0.6) { v = 'part'; t = `Бағалау шамамен: тор қабық шекаралары суреттің тек ${pct(vf)} бөлігінде табылды. Жылу картасын суреттен көзбен тексеріңіз.`; }
+  else if (code === 'NORMAL') {
+    if (zs.shares[3] > 0.6) { v = 'bad'; t = `Назардың ${pct(zs.shares[3])} бөлігі тамырлы қабықта — модель тор қабықтан тыс белгіге сүйенуі мүмкін (2-кезеңде OCTDL аппаратының қате суреттерінде байқалған). Тор қабықты өзіңіз қараңыз.`; }
+    else { v = 'ok'; t = `Назар тор қабық пен пигментті эпителийде (тамырлы қабықта ${pct(zs.shares[3])}). Қалыпты деп тану үшін модель әдетте сары дақ шұңқыры мен эпителий жолағына қарайды.`; }
+  } else {
+    const share = relShare(zs, h.z), zn = h.z.map(z => ZONES[z].toLowerCase()).join(', ');
+    const tail = zs.artefact >= 0.05 ? ` (шекарасы сенімсіз бөлікке түскен ${pct(zs.artefact)} есептелмейді)` : '';
+    if (zs.artefact >= 0.5) { v = 'part'; t = `Бағалау шамамен: назардың ${pct(zs.artefact)} бөлігі шекарасы сенімсіз бөлікке түсті (тесік, ауыр ісіну немесе сурет шеті). Қалған бөлігінің ${pct(share)} күтілетін аймақта (${zn}). Жылу картасын көзбен тексеріңіз.`; }
+    else if (share >= 0.5) { v = 'ok'; t = `Сәйкес: назардың ${pct(share)} бөлігі осы ауру зақымдайтын аймақта (${zn})${tail}.`; }
+    else if (share >= 0.3) { v = 'part'; t = `Ішінара сәйкес: күтілетін аймақта (${zn}) назардың ${pct(share)} бөлігі${tail}.`; }
+    else { v = 'bad'; t = `Сәйкес емес: күтілетін аймақта (${zn}) назардың тек ${pct(share)} бөлігі${tail}. Тор қабық шекаралары қате табылуы (ауыр ісінуде эпителий сызығы ісінген тіннің бойымен кетуі мүмкін) немесе модель басқа белгіге сүйенуі мүмкін — сызықтарды тексеріңіз.`; }
+  }
+  out.push(['Гистологиялық сәйкестік', t, v]);
+  if (p < cfg.uncertain_threshold) out.push(['Сенімділік', `Төмен: ең жоғары ықтималдық ${pct1(p)} (шегі ${pct(cfg.uncertain_threshold)}). Суретті мұқият қарау керек.`, 'bad']);
+  else out.push(['Сенімділік', `Ықтималдық ${pct(p)}. Бірақ жоғары ықтималдық кепіл емес: модель өзіне белгісіз ауруға да жоғары ықтималдық бере алады.`]);
+  return out;
+}
+
+function draftText(it) {
+  const top = it.order[0], code = cfg.classes[top], h = HIST[code] || { z: [], t: '' };
+  const zs = it.zones[top], vf = validFracOf(it);
+  const L = [];
+  L.push('Зерттеу: оптикалық когеренттік томограмма, бір кесінді.');
+  L.push('Автоматты талдау (ғылыми прототип; нәтижені дәрігер тексеруі керек).');
+  L.push(`Ең ықтимал диагноз: ${nm(top)} — ${pct(it.probs[top])}.`);
+  const oth = it.order.slice(1, 3).filter(c => it.probs[c] >= 0.05);
+  if (oth.length) L.push('Сонымен қатар ескеру керек: ' + oth.map(c => `${nm(c)} — ${pct(it.probs[c])}`).join('; ') + '.');
+  if (it.probs[top] < cfg.uncertain_threshold) L.push('Модель сенімсіз: суретті мұқият қарау ұсынылады.');
+  if (code === 'NORMAL') L.push(`Қалыпты тор қабықта ${h.t}.`);
+  else {
+    L.push(`Гистологиялық негіз: бұл ауруда ${h.t}.`);
+    if (vf >= 0.6 && h.z.length) {
+      const share = relShare(zs, h.z);
+      const main = zs.shares.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).filter(([v]) => v >= 0.05).map(([v, i]) => `${ZONES[i].toLowerCase()} ${pct(v)}`);
+      L.push(`Модель назары: ${main.join(', ')}. Шекаралары сенімді бөліктегі назардың күтілетін аймақтардағы (${h.z.map(z => ZONES[z].toLowerCase()).join(', ')}) үлесі: ${pct(share)}.`);
+      if (share < 0.3 && zs.artefact < 0.5) L.push('Назардың аз бөлігі ғана күтілетін аймақта: тор қабық шекараларының қате табылуы немесе модельдің басқа белгіге сүйенуі мүмкін, суреттегі сызықтарды тексеріңіз.');
+    }
+  }
+  if (vf < 0.6) L.push(`Тор қабық шекаралары суреттің тек ${pct(vf)} бөлігінде сенімді табылды, аймақтар бойынша талдау шамамен.`);
+  L.push('Қорытынды шешімді дәрігер қабылдайды.');
+  return L.join('\n');
+}
+
+function renderAbout() {
+  const a = cfg.accuracy; if (!a) return;
+  $('tval').textContent = String(cfg.temperature.toFixed(3)).replace('.', ',');
+  $('acc').textContent = `${pct(a.torch)} (${a.n} тест суреті)`;
+  const tb = $('acctab'); tb.innerHTML = '';
+  for (const c of cfg.classes) {
+    if (a.per_class[c] == null) continue;
+    const tr = document.createElement('tr');
+    tr.append(el('td', '', cfg.names[c]), el('td', 'num', String(a.n_per_class[c])), el('td', 'num', pct(a.per_class[c])));
+    tb.appendChild(tr);
+  }
+  $('accnote').textContent = a.note || '';
+}
+
+function renderWhyTable() {
+  const tb = $('whytab'); tb.innerHTML = '';
+  for (const c of cfg.classes) {
+    const h = HIST[c]; if (!h) continue;
+    const tr = document.createElement('tr');
+    const s = el('td'); s.append(el('span', '', h.sign[0].toUpperCase() + h.sign.slice(1) + '. '), el('span', 'cap', '(' + h.t + ')'));
+    tr.append(el('td', '', cfg.names[c]), s, el('td', '', h.meas));
+    tb.appendChild(tr);
+  }
+}
+
+// ---- Қалыпты тор қабық қабаттарының сызбасы ----
+// t — шетіндегі қалыңдық (сызба бірлігі), f — сары дақ шұңқырындағы көбейткіш, g — сұр түс, z — сайттағы аймақ
+const LAYERS = [
+  { n: 'Шыны тәрізді дене', r: 'қараңғы', z: 0, g: 14, d: 'Мөлдір гель тәрізді зат: жасушалары аз, жарықты шағылдырмайды, сондықтан томограммада қара болады. Жасы ұлғайғанда артқы мембранасы ажырап, жұқа сызық болып көрінуі мүмкін.' },
+  { n: 'Ішкі шектеуші мембрана', t: 1.6, f: 1, g: 238, r: 'жұқа ашық сызық', z: 1, d: 'Мюллер глиялық жасушалары өсінділерінің табанды мембранасы — тор қабық пен шыны тәрізді дененің шекарасы. Сайт бұл шекараны автоматты табады (жасыл сызық).' },
+  { n: 'Жүйке талшықтары қабаты', t: 13, f: 0, g: 214, r: 'ашық', z: 1, d: 'Ганглийлік жасушалардың миелинсіз аксондары көру жүйкесіне қарай көлденең жүреді, сондықтан жарықты көп шағылдырады. Көру жүйкесіне жақын жақта қалыңырақ, шұңқырда жоқ. Глаукомада жұқарады.' },
+  { n: 'Ганглийлік жасушалар қабаты', t: 15, f: 0, g: 96, r: 'сұр-қараңғы', z: 1, d: 'Ганглийлік жасушалардың денелері мен ядролары. Сары дақтың айналасында бірнеше қатар, шұңқырда жоқ.' },
+  { n: 'Ішкі торлы қабат', t: 13, f: 0, g: 176, r: 'ашық', z: 1, d: 'Биполяр, амакрин және ганглийлік жасушалардың синапстары мен өсінділері — талшықтар көп болғандықтан ашық.' },
+  { n: 'Ішкі ядролық қабат', t: 14, f: 0.06, g: 74, r: 'қараңғы', z: 1, d: 'Биполяр, горизонталь, амакрин жасушалары мен Мюллер жасушаларының ядролары. Диабеттік ісінуде кисталар көбіне осы қабатта және сыртқы торлы қабатта түзіледі.' },
+  { n: 'Сыртқы торлы қабат', t: 8, f: 0.12, g: 168, r: 'ашық', z: 1, d: 'Фоторецепторлар мен биполяр жасушалардың синапстары. Шұңқыр маңында фоторецептор аксондары қиғаш жүріп, Генле талшықтарын түзеді.' },
+  { n: 'Сыртқы ядролық қабат', t: 24, f: 1.9, g: 52, r: 'қараңғы', z: 1, d: 'Таяқшалар мен колбочкалардың ядролары. Шұңқырда ең қалың — мұнда тек колбочкалар тығыз орналасқан.' },
+  { n: 'Сыртқы шектеуші мембрана', t: 1.4, f: 1, g: 160, r: 'жұқа ашық сызық', z: 2, d: 'Мембрана емес: Мюллер жасушалары мен фоторецепторлардың арасындағы жабысу байланыстарының қатары.' },
+  { n: 'Миоид аймағы', t: 6, f: 1.1, g: 66, r: 'қараңғы', z: 2, d: 'Фоторецепторлардың ішкі сегментінің ақуыз синтезделетін бөлігі.' },
+  { n: 'Эллипсоид аймағы', t: 4, f: 1, g: 222, r: 'ашық', z: 2, d: 'Ішкі сегменттің митохондрияларға бай бөлігі — жарықты қатты шағылдырады. Бұрын ішкі мен сыртқы сегменттің түйісуі деп аталған. Үзілуі фоторецепторлардың зақымдалуын көрсетеді.' },
+  { n: 'Фоторецепторлардың сыртқы сегменттері', t: 7, f: 1.35, g: 84, r: 'қараңғы', z: 2, d: 'Көру пигменті бар мембраналық дискілер. Шұңқырда колбочкалардың сыртқы сегменттері ұзарады.' },
+  { n: 'Түйісу аймағы', t: 3, f: 1, g: 178, r: 'ашық', z: 2, d: 'Пигментті эпителийдің өсінділері колбочкалардың сыртқы сегменттерін қоршайтын жер.' },
+  { n: 'Пигментті эпителий және Брух мембранасы', t: 8, f: 1, g: 248, r: 'ең ашық жолақ', z: 2, d: 'Меланинге бай бір қатар эпителий жасушалары және олардың табанды мембранасы. Ең жарық жолақ, сайт оны автоматты табады (қызғылт сызық). Друзалар осы жолақтың астына, неоваскуляризация оны тесіп өтеді.' },
+  { n: 'Тамырлы қабық', t: 62, f: 1, g: 118, r: 'ашық строма, қараңғы тамырлар', z: 3, d: 'Хориокапиллярлар және үлкен тамырлар: тамыр жарығы қараңғы, стромасы ашық. Фоторецепторлар мен пигментті эпителийді қоректендіреді. Неоваскуляризацияда жаңа тамырлар осы жерден өседі.' },
+];
+
+function renderLayers() {
+  const svg = $('layers-svg'), list = $('lyrlist'), NS = 'http://www.w3.org/2000/svg';
+  const W = 640, X0 = 44, X1 = 630, cx = (X0 + X1) / 2, sig = 70, NX = 120;
+  const xs = Array.from({ length: NX + 1 }, (_, i) => X0 + (X1 - X0) * i / NX);
+  const dip = x => Math.exp(-(((x - cx) / sig) ** 2));
+  const K = 2; // сызба масштабы
+  const th = L => Math.max(L.t * K, L.t < 2 ? 3 : 0);
+  const rpeTop = 300; // пигментті эпителийдің жоғарғы шекарасы
+  // Жоғарғы шекараларды төменнен жоғары есептеу
+  const bounds = {}; // i -> [top[], bottom[]]
+  const rpeBot = rpeTop + th(LAYERS[13]), chBot = rpeBot + 64;
+  let below = xs.map(() => rpeBot);
+  for (let i = 13; i >= 1; i--) {
+    const L = LAYERS[i];
+    const top = xs.map((x, k) => below[k] - th(L) * (1 - dip(x) * (1 - L.f)));
+    bounds[i] = [top, below]; below = top;
+  }
+  bounds[0] = [xs.map(() => 6), below];
+  bounds[14] = [xs.map(() => rpeBot), xs.map(() => chBot)];
+  const path = (top, bot) => 'M' + xs.map((x, k) => `${x.toFixed(1)} ${top[k].toFixed(1)}`).join('L') + 'L' + xs.slice().reverse().map((x, k) => `${x.toFixed(1)} ${bot[NX - k].toFixed(1)}`).join('L') + 'Z';
+  svg.innerHTML = '';
+  const g = document.createElementNS(NS, 'g');
+  const shapes = [];
+  LAYERS.forEach((L, i) => {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', path(...bounds[i])); p.setAttribute('fill', `rgb(${L.g},${L.g},${L.g})`);
+    p.setAttribute('class', 'band-p'); p.setAttribute('stroke', 'none');
+    const t = document.createElementNS(NS, 'title'); t.textContent = L.n; p.appendChild(t);
+    p.addEventListener('click', () => pick(i));
+    g.appendChild(p); shapes.push(p);
+  });
+  svg.appendChild(g);
+  // Тамырлы қабықтағы тамырлар және склера
+  const ch = document.createElementNS(NS, 'g'); ch.setAttribute('pointer-events', 'none');
+  const y0 = rpeBot;
+  for (let k = 0; k < 16; k++) {
+    const e = document.createElementNS(NS, 'ellipse');
+    const x = X0 + 18 + k * 37 + (k % 2) * 9, y = y0 + 16 + (k % 3) * 15;
+    e.setAttribute('cx', x); e.setAttribute('cy', y); e.setAttribute('rx', 6 + (k % 3) * 4); e.setAttribute('ry', 4 + (k % 3) * 2.5); e.setAttribute('fill', '#2a2a2a');
+    ch.appendChild(e);
+  }
+  const sc = document.createElementNS(NS, 'rect'); sc.setAttribute('x', X0); sc.setAttribute('y', chBot); sc.setAttribute('width', X1 - X0); sc.setAttribute('height', 400 - chBot); sc.setAttribute('fill', '#5c5c5c');
+  ch.appendChild(sc);
+  const st = document.createElementNS(NS, 'text'); st.setAttribute('x', X1 - 6); st.setAttribute('y', 394); st.setAttribute('text-anchor', 'end'); st.setAttribute('fill', '#d0d0d0'); st.setAttribute('font-size', '12'); st.setAttribute('font-family', 'Noto Sans, sans-serif'); st.textContent = 'склера';
+  ch.appendChild(st);
+  const fv = document.createElementNS(NS, 'text'); fv.setAttribute('x', cx); fv.setAttribute('y', 30); fv.setAttribute('text-anchor', 'middle'); fv.setAttribute('fill', '#d0d0d0'); fv.setAttribute('font-size', '13'); fv.setAttribute('font-family', 'Noto Sans, sans-serif'); fv.textContent = 'сары дақ шұңқыры ↓';
+  ch.appendChild(fv);
+  svg.appendChild(ch);
+  // Сол жақтағы аймақ жолағы (шеттегі қалыңдық бойынша)
+  const zb = document.createElementNS(NS, 'g');
+  const zy = [6, bounds[1][0][0], bounds[8][0][0], bounds[14][0][0], chBot];
+  for (let z = 0; z < 4; z++) {
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', 8); r.setAttribute('y', zy[z]); r.setAttribute('width', 22); r.setAttribute('height', zy[z + 1] - zy[z]); r.setAttribute('fill', ZONE_COL[z]);
+    const t = document.createElementNS(NS, 'title'); t.textContent = ZONES[z]; r.appendChild(t);
+    zb.appendChild(r);
+  }
+  svg.appendChild(zb);
+  // Тізім
+  list.innerHTML = '';
+  const btns = LAYERS.map((L, i) => {
+    const li = document.createElement('li');
+    const b = el('button', 'lyr'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+    const sw = el('span', 'sw'); sw.style.background = `rgb(${L.g},${L.g},${L.g})`;
+    const tx = el('span'); tx.append(el('span', 'ln', L.n), document.createTextNode(' '), el('span', 'lr', `· ${L.r} · аймақ: ${ZONES[L.z].toLowerCase()}`));
+    b.append(sw, tx, el('span', 'ld', L.d));
+    b.onclick = () => pick(i);
+    li.appendChild(b); list.appendChild(li); return b;
+  });
+  function pick(i) {
+    shapes.forEach((s, k) => s.classList.toggle('on', k === i));
+    g.appendChild(shapes[i]); // таңдалған қабаттың жиегі көрінсін
+    btns.forEach((b, k) => b.setAttribute('aria-expanded', k === i ? 'true' : 'false'));
+    btns[i].scrollIntoView({ block: 'nearest' });
+  }
+}
+
+// ---- PDF есебі ----
+// Әр бет канваста салынып, JPEG ретінде PDF-ке салынады (қаріптерді енгізу қажет емес, қазақ әріптері дұрыс шығады).
+const PW = 1240, PH = 1754, PM = 96;
+
+function pdfBytes(pages, title) {
+  const enc = new TextEncoder(), parts = [], off = [];
+  let pos = 0;
+  const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); pos += b.length; };
+  const hex16 = s => { let h = 'FEFF'; for (const ch of s) { const c = ch.codePointAt(0); if (c > 0xffff) continue; h += c.toString(16).padStart(4, '0').toUpperCase(); } return `<${h}>`; };
+  const n = pages.length, total = 3 + 3 * n;
+  push('%PDF-1.4\n%âãÏÓ\n');
+  const obj = (k, body) => { off[k] = pos; push(`${k} 0 obj\n`); for (const b of [].concat(body)) push(b); push('\nendobj\n'); };
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, `<< /Type /Pages /Count ${n} /Kids [${pages.map((_, i) => `${4 + 3 * i} 0 R`).join(' ')}] >>`);
+  obj(3, `<< /Title ${hex16(title)} /Producer (OCT helper) /CreationDate (D:${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}Z) >>`);
+  pages.forEach((p, i) => {
+    const pg = 4 + 3 * i, ct = pg + 1, im = pg + 2;
+    const content = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+    obj(pg, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>`);
+    obj(ct, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+    obj(im, [`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>\nstream\n`, p.jpeg, '\nendstream']);
+  });
+  const xref = pos;
+  let x = `xref\n0 ${total + 1}\n0000000000 65535 f \n`;
+  for (let k = 1; k <= total; k++) x += String(off[k]).padStart(10, '0') + ' 00000 n \n';
+  push(x + `trailer\n<< /Size ${total + 1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+class Doc {
+  constructor() { this.pages = []; this.add(); }
+  add() {
+    const cv = document.createElement('canvas'); cv.width = PW; cv.height = PH;
+    const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, PW, PH);
+    x.textBaseline = 'alphabetic';
+    this.pages.push(cv); this.x = x; this.y = PM;
+    x.fillStyle = '#5b6369'; x.font = `600 17px ${FONT}`;
+    x.fillText('Томограмманы оқуға көмекші · 3-нұсқа (9 класс) · автоматты талдау есебі', PM, PM - 34);
+    x.fillStyle = '#b01f6c'; x.fillRect(PM, PM - 22, PW - 2 * PM, 3);
+    this.y = PM + 12;
+  }
+  room(h) { if (this.y + h > PH - PM - 40) this.add(); }
+  lines(str, size, weight, maxW) {
+    const x = this.x; x.font = `${weight} ${size}px ${FONT}`;
+    const out = [];
+    for (const para of String(str).split('\n')) {
+      let line = '';
+      for (const w of para.split(' ')) {
+        const t = line ? line + ' ' + w : w;
+        if (x.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
+      }
+      out.push(line);
+    }
+    return out;
+  }
+  text(str, { size = 22, weight = 400, color = '#15191c', indent = 0, gap = 8, lh = 1.42, maxW = PW - 2 * PM - indent } = {}) {
+    const L = this.lines(str, size, weight, maxW);
+    for (const l of L) {
+      this.room(size * lh);
+      this.x.font = `${weight} ${size}px ${FONT}`; this.x.fillStyle = color;
+      this.y += size * lh; this.x.fillText(l, PM + indent, this.y - size * (lh - 1) * 0.5 - size * 0.18);
+    }
+    this.y += gap;
+  }
+  head(str) { this.room(70); this.y += 14; this.text(str, { size: 27, weight: 700, gap: 4 }); }
+  bar(frac, col, h = 12, indent = 0) {
+    this.room(h + 6);
+    const w = PW - 2 * PM - indent;
+    this.x.fillStyle = '#eef1f3'; this.x.fillRect(PM + indent, this.y, w, h);
+    this.x.fillStyle = col; this.x.fillRect(PM + indent, this.y, Math.max(1, w * frac), h);
+    this.y += h + 8;
+  }
+  kv(label, val, bold = false, col = '#15191c') {
+    this.room(40);
+    const x = this.x; x.font = `${bold ? 700 : 600} 24px ${FONT}`; x.fillStyle = col;
+    const vw = (x.font = `700 24px ${FONT}`, x.measureText(val).width);
+    const L = this.lines(label, 24, bold ? 700 : 600, PW - 2 * PM - vw - 30);
+    L.forEach((l, i) => { this.y += 34; x.font = `${bold ? 700 : 600} 24px ${FONT}`; x.fillStyle = col; x.fillText(l, PM, this.y - 8); if (i === 0) { x.font = `700 24px ${FONT}`; x.textAlign = 'right'; x.fillText(val, PW - PM, this.y - 8); x.textAlign = 'left'; } });
+    this.y += 4;
+  }
+  finish() {
+    const n = this.pages.length;
+    this.pages.forEach((cv, i) => {
+      const x = cv.getContext('2d');
+      x.fillStyle = '#dfe3e6'; x.fillRect(PM, PH - PM + 4, PW - 2 * PM, 2);
+      x.fillStyle = '#5b6369'; x.font = `16px ${FONT}`;
+      x.fillText('Ғылыми прототип, медициналық құрал емес. Соңғы шешімді дәрігер қабылдайды. Сурет браузерде талданды, ешқайда жіберілмеді.', PM, PH - PM + 34);
+      x.textAlign = 'right'; x.fillText(`${i + 1} / ${n}`, PW - PM, PH - PM + 58); x.textAlign = 'left';
+    });
+  }
+}
+
+const MONTHS = ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'];
+const today = () => { const d = new Date(); return `${d.getFullYear()} жылғы ${d.getDate()} ${MONTHS[d.getMonth()]}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+
+function pdfItem(D, it, k, n) {
+  if (D.y > PM + 20) D.add();
+  D.text(n > 1 ? `Сурет ${k} / ${n}` : 'Талданған сурет', { size: 18, weight: 600, color: '#5b6369', gap: 0 });
+  D.text(it.name, { size: 32, weight: 700, gap: 2 });
+  D.text(`Талдау уақыты: ${today()}. Түпнұсқа өлшемі: ${it.w}×${it.h} пиксель.`, { size: 18, color: '#5b6369', gap: 14 });
+  // Екі сурет
+  const side = 512, gapx = PW - 2 * PM - 2 * side, top = D.y;
+  const F = side / S;
+  const draw = (ox, o) => {
+    const c = document.createElement('canvas'); c.width = side; c.height = side;
+    paintItem(c.getContext('2d'), it, F, o); D.x.drawImage(c, PM + ox, top);
+  };
+  draw(0, { heat: false, lines: false, zones: false });
+  draw(side + gapx, { heat: true, lines: true, zones: false, alpha: 0.4, cls: it.order[0] });
+  D.y = top + side;
+  D.x.fillStyle = '#5b6369'; D.x.font = `17px ${FONT}`;
+  D.x.fillText('Модель көретін 224×224 шаршы', PM, D.y + 26);
+  D.x.fillText(`Жылу картасы («${nm(it.order[0])}») және шекаралар`, PM + side + gapx, D.y + 26);
+  D.x.font = `15px ${FONT}`;
+  D.x.fillStyle = '#2e9e1f'; D.x.fillRect(PM + side + gapx, D.y + 40, 26, 4); D.x.fillStyle = '#5b6369'; D.x.fillText('ішкі шектеуші мембрана', PM + side + gapx + 34, D.y + 46);
+  D.x.fillStyle = '#ff4fb8'; D.x.fillRect(PM + side + gapx + 230, D.y + 40, 26, 4); D.x.fillStyle = '#5b6369'; D.x.fillText('пигментті эпителий', PM + side + gapx + 264, D.y + 46);
+  D.y += 64;
+  const top1 = it.order[0];
+  if (it.probs[top1] < cfg.uncertain_threshold) {
+    D.room(60); D.x.fillStyle = '#fff3e8'; D.x.fillRect(PM, D.y, PW - 2 * PM, 52); D.x.fillStyle = '#9a3412'; D.x.fillRect(PM, D.y, 6, 52);
+    D.x.font = `700 21px ${FONT}`; D.x.fillText(`Мұқият қараңыз: модель сенімсіз (ең жоғары ықтималдық ${pct1(it.probs[top1])}, шегі ${pct(cfg.uncertain_threshold)}).`, PM + 18, D.y + 34);
+    D.y += 66;
+  }
+  if (it.sample) D.text(`Мысал тест жинағынан (${it.sample.source}). Дәрігер қойған белгі: ${cfg.names[it.sample.true]}.`, { size: 19, color: '#5b6369' });
+  D.head('Ықтимал диагноздар');
+  it.order.slice(0, 3).forEach((c, k2) => { D.kv(nm(c), pct(it.probs[c]), k2 === 0); D.bar(it.probs[c], k2 === 0 ? '#b01f6c' : '#15191c'); });
+  D.head('Модель неге сүйенді');
+  const vcol = { ok: '#2e7d32', part: '#15191c', bad: '#9a3412' };
+  for (const [dt, dd, v] of whyParts(it)) {
+    D.text(dt, { size: 18, weight: 600, color: '#5b6369', gap: 0 });
+    D.text(dd, { size: 21, weight: v ? 600 : 400, color: v ? vcol[v] : '#15191c', gap: 10 });
+  }
+  D.head(`Назардың гистологиялық аймақтарға бөлінуі («${nm(top1)}»)`);
+  for (const [n2, v, col] of zoneRows(it, top1)) { D.kv(n2, pct(v), false); D.bar(v, col, 10); }
+  D.text('Жылу картасының ыстық бөлігі (ең жоғары мәннің 30%-ынан жоғары). Аймақтар автоматты табылған екі сызыққа сүйенеді.', { size: 17, color: '#5b6369' });
+  D.head('Сипаттама жобасы');
+  D.text(it.draft, { size: 21 });
+}
+
+async function makePdf(list) {
+  if (document.fonts) { try { await Promise.all(['400', '600', '700'].map(w => document.fonts.load(`${w} 20px "Noto Sans"`, 'Қазақ әріптері'))); } catch { /* жүйелік қаріп */ } }
+  const D = new Doc();
+  if (list.length > 1) {
+    D.text('Томограммаларды автоматты талдау: қорытынды', { size: 34, weight: 700, gap: 4 });
+    D.text(`${today()} · ${list.length} сурет`, { size: 19, color: '#5b6369', gap: 16 });
+    const cols = [PM, PM + 60, PM + 420, PM + 830];
+    D.room(40); D.x.font = `700 19px ${FONT}`; D.x.fillStyle = '#15191c';
+    ['№', 'Файл', 'Ең ықтимал диагноз', 'Ықтималдық · белгі'].forEach((h, i) => D.x.fillText(h, cols[i], D.y + 26));
+    D.y += 38; D.x.fillStyle = '#15191c'; D.x.fillRect(PM, D.y, PW - 2 * PM, 2); D.y += 4;
+    list.forEach((it, k) => {
+      const nl = D.lines(it.name, 19, 400, 340), dl = D.lines(nm(it.order[0]), 19, 600, 390);
+      const fl = flagsOf(it), rows = Math.max(nl.length, dl.length, fl.length ? 2 : 1), h = rows * 28 + 14;
+      D.room(h);
+      D.x.font = `19px ${FONT}`; D.x.fillStyle = '#15191c'; D.x.fillText(String(k + 1), cols[0], D.y + 30);
+      nl.forEach((l, i) => D.x.fillText(l, cols[1], D.y + 30 + 28 * i));
+      D.x.font = `600 19px ${FONT}`; dl.forEach((l, i) => D.x.fillText(l, cols[2], D.y + 30 + 28 * i));
+      D.x.font = `700 19px ${FONT}`; D.x.fillText(pct(it.probs[it.order[0]]), cols[3], D.y + 30);
+      if (fl.length) { D.x.font = `600 17px ${FONT}`; D.x.fillStyle = '#9a3412'; D.x.fillText(fl.join('; '), cols[3], D.y + 58); }
+      D.y += h; D.x.fillStyle = '#dfe3e6'; D.x.fillRect(PM, D.y, PW - 2 * PM, 1);
+    });
+    D.y += 20;
+    D.text('Әр суреттің толық талдауы келесі беттерде.', { size: 19, color: '#5b6369' });
+  }
+  list.forEach((it, k) => pdfItem(D, it, k + 1, list.length));
+  D.finish();
+  const pages = [];
+  for (const cv of D.pages) {
+    const bl = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
+    pages.push({ jpeg: new Uint8Array(await bl.arrayBuffer()), w: cv.width, h: cv.height });
+  }
+  return pdfBytes(pages, list.length > 1 ? 'Томограммаларды талдау есебі' : 'Томограмманы талдау есебі: ' + list[0].name);
+}
+
+async function downloadPdf(list, btn) {
+  const out = $('pdfout'); const old = btn.textContent;
+  btn.disabled = true; btn.textContent = 'PDF дайындалуда…'; out.textContent = '';
+  try {
+    const blob = await makePdf(list);
+    const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const base = list.length > 1 ? `томограммалар-есебі-${stamp}` : `томограмма-есебі-${list[0].name.replace(/\.[a-z0-9]+$/i, '').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60)}`;
+    const size = `${list.length} сурет, ${(blob.size / 1048576).toFixed(1).replace('.', ',')} МБ`;
+    // Claude артефактісінің ішінде жүктеу платформа арқылы ғана рұқсат етілген
+    const dl = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('downloads') : null;
+    if (dl) {
+      try { await dl.save({ filename: base + '.pdf', data: blob }); out.textContent = `PDF сақталды: ${size}.`; }
+      catch (e) { out.textContent = e && e.code === 'declined' ? 'PDF сақтау тоқтатылды.' : 'Бұл жерде файлды сақтау мүмкін емес. Сайтты браузерде ашып көріңіз.'; }
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = base + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    out.textContent = `PDF дайын: ${size}. Жүктелмесе, браузердің жүктеу рұқсатын тексеріңіз.`;
+  } catch (e) { console.error(e); out.textContent = 'PDF жасау мүмкін болмады: ' + e.message; }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+
+async function selfTest() {
+  const out = $('selftest-out'); out.textContent = 'Тексерілуде…';
+  try {
+    if (!sess) await startModel();
+    let dp = 0, dc = 0, n = 0;
+    for (const v of cfg.vectors) {
+      const { gray, w, h } = await decode(await (await fetch(v.file)).blob());
+      const img = centerCropResize(gray, w, h, S);
+      const r = await runModel(ort, sess, img, cfg);
+      const c = v.probs.indexOf(Math.max(...v.probs));
+      const cam = camFromFeatures(r.feat, r.C, r.h, r.w, cfg.fc_weight[c]);
+      const mc = Math.max(...v.cam);
+      r.probs.forEach((p, i) => dp = Math.max(dp, Math.abs(p - v.probs[i])));
+      cam.forEach((x, i) => dc = Math.max(dc, Math.abs(x - v.cam[i]) / mc));
+      n++;
+    }
+    const ok = dp < 1e-3 && dc < 1e-2;
+    out.textContent = `${n} сурет: ықтималдықтардың ең үлкен айырмашылығы ${dp.toExponential(1)}, жылу картасының ${dc.toExponential(1)}. ${ok ? 'Сайт Python нәтижесімен сәйкес.' : 'Айырмашылық бар!'}`;
+    out.dataset.kind = ok ? 'ok' : 'err';
+  } catch (e) { out.textContent = 'Тексеру сәтсіз: ' + e.message; out.dataset.kind = 'err'; }
+}
+
+
+// ---- «Жылу картасы деген не» бөлімі: тест суретінде картаның құрылуы (модельсіз, сақталған 7×7 картадан) ----
+const HX = { list: [], cur: null };
+async function initHeat() {
+  const want = [3, 1, 8, 0];
+  const pick = $('hx-pick'); pick.innerHTML = '';
+  for (const k of want) {
+    const v = cfg.vectors[k]; if (!v) continue;
+    const c = v.probs.indexOf(Math.max(...v.probs));
+    const e = { v, c, img: null, lay: null };
+    HX.list.push(e);
+    const b = el('button', 'chip', cfg.names[cfg.classes[c]]); b.type = 'button';
+    b.onclick = () => showHeat(e);
+    e.btn = b; pick.appendChild(b);
+  }
+  $('hx-thr').addEventListener('input', () => HX.cur && drawHeat());
+  if (HX.list.length) showHeat(HX.list[0]);
+}
+
+async function showHeat(e) {
+  HX.cur = e;
+  HX.list.forEach(x => x.btn.setAttribute('aria-pressed', x === e));
+  if (!e.img) {
+    const { gray, w, h } = await decode(await (await fetch(e.v.file)).blob());
+    e.img = centerCropResize(gray, w, h, S);
+    e.lay = detectLayers(e.img, S, S);
+    e.up = upsampleNorm(e.v.cam, 7, 7, S, S);
+  }
+  if (HX.cur === e) drawHeat();
+}
+
+function drawHeat() {
+  const e = HX.cur, thr = +$('hx-thr').value;
+  $('hx-thrv').textContent = Math.round(thr * 100) + '%';
+  const gimg = new ImageData(S, S);
+  for (let i = 0; i < S * S; i++) { const g = e.img[i]; gimg.data.set([g, g, g, 255], 4 * i); }
+  const tmp = document.createElement('canvas'); tmp.width = S; tmp.height = S; const tx = tmp.getContext('2d');
+  // 1. сурет
+  $('hx-1').getContext('2d').putImageData(gimg, 0, 0);
+  // 2. 7×7 тор
+  const c2 = $('hx-2'), x2 = c2.getContext('2d'), N = 7, cs = c2.width / N;
+  const mx = Math.max(...e.v.cam, 1e-8);
+  x2.font = `600 ${Math.round(cs * 0.34)}px ${FONT}`; x2.textAlign = 'center'; x2.textBaseline = 'middle';
+  for (let r = 0; r < N; r++) for (let q = 0; q < N; q++) {
+    const val = e.v.cam[r * N + q] / mx, [R, G, B] = jet(val);
+    x2.fillStyle = `rgb(${R},${G},${B})`; x2.fillRect(q * cs, r * cs, cs, cs);
+    x2.strokeStyle = 'rgba(0,0,0,.35)'; x2.lineWidth = 1; x2.strokeRect(q * cs + .5, r * cs + .5, cs - 1, cs - 1);
+    x2.fillStyle = (0.299 * R + 0.587 * G + 0.114 * B) > 140 ? '#111' : '#fff';
+    x2.fillText(String(Math.round(val * 100)), q * cs + cs / 2, r * cs + cs / 2 + 1);
+  }
+  // 3. тегістелген карта
+  const hm = new ImageData(S, S);
+  for (let i = 0; i < S * S; i++) { const [R, G, B] = jet(e.up[i]); hm.data.set([R, G, B, 255], 4 * i); }
+  $('hx-3').getContext('2d').putImageData(hm, 0, 0);
+  // 4. суретке салынған карта және ыстық бөліктің шекарасы
+  const c4 = $('hx-4'), x4 = c4.getContext('2d'), F = c4.width / S;
+  tx.putImageData(gimg, 0, 0); x4.imageSmoothingEnabled = true; x4.drawImage(tmp, 0, 0, c4.width, c4.height);
+  const ov = new ImageData(S, S);
+  for (let i = 0; i < S * S; i++) { const [R, G, B] = jet(e.up[i]); ov.data.set([R, G, B, 115], 4 * i); }
+  tx.putImageData(ov, 0, 0); x4.drawImage(tmp, 0, 0, c4.width, c4.height);
+  x4.fillStyle = '#fff'; let hot = 0;
+  for (let y = 0; y < S; y++) for (let q = 0; q < S; q++) {
+    const i = y * S + q, on = e.up[i] >= thr; if (on) hot++;
+    if (!on) continue;
+    const edge = q === 0 || q === S - 1 || y === 0 || y === S - 1 || e.up[i - 1] < thr || e.up[i + 1] < thr || e.up[i - S] < thr || e.up[i + S] < thr;
+    if (edge) x4.fillRect(q * F, y * F, F, F);
+  }
+  $('hx-hot').textContent = `ыстық бөлік — суреттің ${pct(hot / (S * S))} пикселі`;
+  // аймақтар
+  const zs = zoneShares(e.up, S, S, e.lay, thr), box = $('hx-zones'); box.innerHTML = '';
+  const rows = ZONES.map((z, i) => [z, zs.shares[i], ZONE_COL[i]]).concat([['Шекарасы сенімсіз бөлік', zs.artefact, '#9a9a9a']]);
+  for (const [n, v, col] of rows) {
+    const r = el('div', 'zr'); const sw = el('i', 'sw'); sw.style.background = col;
+    const bar = el('span', 'bar'); const f = el('i'); f.style.width = (v * 100).toFixed(1) + '%'; f.style.background = col; bar.appendChild(f);
+    r.append(sw, el('span', 'nm', n), el('span', 'pv', pct(v)), bar); box.appendChild(r);
+  }
+  const code = cfg.classes[e.c], h = HIST[code], p = e.v.probs[e.c];
+  let note = `Мысал тест жинағынан: модель «${cfg.names[code]}» деді (${pct(p)}). Жоғарыдағы жолақтар — ыстық бөліктің гистологиялық аймақтарға бөлінуі.`;
+  if (h && h.z.length) note += ` Бұл ауру зақымдайтын аймақтарға (${h.z.map(z => ZONES[z].toLowerCase()).join(', ')}) шекарасы сенімді бөліктегі назардың ${pct(relShare(zs, h.z))} бөлігі түседі.`;
+  else if (code === 'NORMAL') note += ' Қалыпты суретте де қызыл жер бар: бұл ауру емес, «қалыпты» деген шешімге ең көп әсер еткен жер (сары дақ шұңқыры мен пигментті эпителий жолағы).';
+  note += ' Шекті өзгертсеңіз, ыстық бөлік пен аймақтардағы үлес қалай өзгеретінін көресіз; сайт 30% шекті қолданады.';
+  $('hx-note').textContent = note;
+}
+
+// Оқиғалар
+$('file').addEventListener('change', e => { const f = [...e.target.files]; if (f.length) addFiles(f); e.target.value = ''; });
+const drop = $('viewer');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const f = [...e.dataTransfer.files]; if (f.length) addFiles(f); });
+for (const id of ['t-heat', 't-lines', 't-zones', 'alpha']) $(id).addEventListener('input', () => cur && cur.status === 'done' && drawView());
+$('draft').addEventListener('input', () => { if (cur) cur.draft = $('draft').value; });
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('draft').value); $('copy').textContent = 'Көшірілді'; }
+  catch { $('draft').select(); $('copy').textContent = 'Мәтінді белгіледім, Ctrl+C басыңыз'; }
+  setTimeout(() => { $('copy').textContent = 'Көшіру'; }, 2500);
+});
+$('pdf1').addEventListener('click', () => cur && cur.status === 'done' && downloadPdf([cur], $('pdf1')));
+$('pdfall').addEventListener('click', () => downloadPdf(items.filter(i => i.status === 'done'), $('pdfall')));
+$('qclear').addEventListener('click', () => {
+  if (running) { setStatus('Талдау аяқталғанша күтіңіз.', 'err'); return; }
+  items.forEach(i => URL.revokeObjectURL(i.url)); items = []; cur = null;
+  $('qbox').hidden = true; $('stage').hidden = true; $('empty').hidden = false; $('summary').hidden = true;
+  $('report').dataset.state = ''; $('fname').textContent = '';
+  setStatus('Тізім тазаланды.', 'ok');
+});
+$('loadnormal').addEventListener('click', async () => {
+  const s = (cfg && cfg.samples || []).find(x => x.file === 'sample_normal.png'); if (!s) return;
+  const bl = await (await fetch(s.file)).blob();
+  addFiles([{ blob: bl, name: 'Мысал: ' + cfg.names[s.true], sample: s }]);
+  $('tool').scrollIntoView({ block: 'start' });
+});
+$('selftest').addEventListener('click', selfTest);
+boot();
+
+</script>
+</body>
+</html>
