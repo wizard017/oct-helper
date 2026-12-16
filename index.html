@@ -4,187 +4,239 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Томограмманы оқуға көмекші</title>
-<meta name="claude:search" content="A browser tool that analyzes a retinal optical coherence tomography scan and shows likely diagnoses, a heat map and histological zones, with a PDF report. It has explainer pages on how the scan works and how heat maps are built. The interface switches between Kazakh, Russian and English. Dark viewer panel beside a white report sheet.">
+<meta name="claude:search" content="A browser tool that analyzes a retinal optical coherence tomography scan and shows likely diagnoses, a heat map and histological zones, with a PDF report. It has explainer pages on how the scan works and how heat maps are built. The interface switches between Kazakh, Russian and English. It also has a one-minute video about the method. Pale and violet pages with a dark viewer panel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: клиникалық, сабырлы, дәл — дәрігердің оқу бөлмесіндегі құрал.
-   IDEA: томограмма оқитын станция: қараңғы көру панелі және оның жанындағы есеп парағы; астында оқулық бөлімдері.
-   PICTURE: томограмманың өзі, үстінде жылу картасы, шекаралар мен гистологиялық аймақтар; тор қабық қабаттарының сызбасы.
-   COLOUR and TYPE: ақ парақ пен графит панель; екпін — пигментті эпителий сызығының қызғылт түсі; Noto Sans.
-   LAYOUT: үстінде құрал (панель + есеп), астында түсіндірме бөлімдері, модель туралы және шектеулер. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111416);--ink:light-dark(#15191c,#e8eaec);--mut:light-dark(#5b6369,#9aa3a9);
---line:light-dark(#dfe3e6,#2a3034);--pane:#0b0e10;--acc:light-dark(#b01f6c,#ff5fb5);--warn:light-dark(#9a3412,#fdba74);--warnbg:light-dark(#fff3e8,#2b1a10);--soft:light-dark(#f4f6f7,#191d20);--okc:light-dark(#2e7d32,#9be58f)}
+/* IDEA: гистологиялық препарат. Әйнектің ақшылы, гематоксилиннің күлгін-көгі, эозиннің қызғылты.
+   PICTURE: басты беттегі томограмма нақты суреттен тік сызықтармен салынады — әр сызық бір нүктенің тереңдік профилі.
+   COLOUR: мәтін мен батырма — гематоксилин; эозин тек белгіге (сәуле, таңдалған нәрсе, ең ықтимал диагноз); көру панелі мен видео — қараңғы.
+   TYPE: Geologica (PDF есебі — Noto Sans).
+   LAYOUT: бес бет: талдау, видео, әдіс, жылу картасы, модель. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfafd,#171128);--ink:light-dark(#2a1b54,#ebe6f7);--mut:light-dark(#645a80,#aca2c6);
+--line:light-dark(#dcd6e9,#362c52);--soft:light-dark(#f1eef8,#201837);--pane:#110c20;
+--acc:light-dark(#b8256b,#ff86bd);--btn:light-dark(#3a2377,#d3c8f6);--btnt:light-dark(#ffffff,#1d1436);
+--hx:light-dark(#3a2377,#b6a6ee);--eo:light-dark(#cf2f7c,#ff6fb0);
+--warn:light-dark(#93380f,#fdba74);--warnbg:light-dark(#fff1e6,#33201b);--okc:light-dark(#24703a,#9be58f);
+--f:"Geologica","Noto Sans",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3.2vw,44px) max(4vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1{font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:700}
-h2{font-size:clamp(21px,2.2vw,26px);line-height:1.2;margin:0 0 10px;text-wrap:balance}
-h3{font-size:16px;margin:18px 0 8px}
-p{margin:0 0 10px}
-.sub{color:var(--mut);margin:0}
-.top{padding-bottom:6px}
-.toprow{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
-.ver{display:inline-block;font-size:13px;font-weight:600;color:var(--acc);border:1.5px solid currentColor;border-radius:12px;padding:1px 9px;margin-left:6px;vertical-align:4px}
-.priv{font-size:14px;color:var(--mut);max-width:34em}
-nav.toc{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
-nav.toc a{color:inherit;text-decoration:none;min-height:36px;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
-nav.toc a:hover{border-bottom-color:var(--acc)}
-.work{padding-top:8px}
-.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start}
-#viewer{background:var(--pane);color:#e9eef1;border-radius:14px;padding:14px;position:relative}
-#viewer.over{outline:3px dashed var(--acc);outline-offset:-6px}
-#empty{aspect-ratio:1;display:grid;place-items:center;text-align:center;border:1.5px dashed #3a444b;border-radius:10px;padding:20px}
-#empty p{color:#aab4ba;max-width:28em;margin:8px auto}
-canvas#view{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:#000}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:0;font:600 16px "Noto Sans",sans-serif;cursor:pointer;background:var(--acc);color:#fff;text-align:center}
-.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+[hidden],.offview{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 var(--f);overflow-x:clip}
+.band{padding:clamp(28px,4.4vw,64px) max(4vw,16px)}
+.wrap{max-width:1280px;margin:0 auto}
+h1,h2,h3{text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,4.6vw,60px);line-height:1.06;font-weight:400;letter-spacing:-.022em;max-width:18em}
+h2{font-size:clamp(24px,2.5vw,32px);line-height:1.18;font-weight:500;letter-spacing:-.012em;margin-bottom:12px}
+h3{font-size:17px;line-height:1.35;font-weight:600;margin:26px 0 8px}
+p{margin:0 0 12px}
+a{color:var(--acc);text-underline-offset:3px;text-decoration-thickness:1px}
+b,strong{font-weight:500}
+.lead{font-size:18px;line-height:1.6;max-width:42em;margin:16px 0 0}
+.cap{font-size:14px;color:var(--mut)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:4px}
+
+/* Жоғарғы жол */
+.site{padding:0 max(4vw,16px);border-bottom:1px solid var(--line)}
+.site .wrap{display:flex;align-items:center;gap:0 28px;min-height:64px}
+.brand{color:inherit;text-decoration:none;font-weight:600;white-space:nowrap}
+.nav{display:flex;gap:26px;flex:1;overflow-x:auto;scrollbar-width:none;align-self:stretch}
+.nav a{flex:none;color:var(--mut);text-decoration:none;white-space:nowrap;display:flex;align-items:center;min-height:48px;border-bottom:3px solid transparent;border-top:3px solid transparent}
+.nav a:hover{color:var(--ink)}
+.nav a:focus-visible{outline-offset:-3px}
+.nav a[aria-current]{color:var(--ink);border-bottom-color:var(--acc)}
+.langbar{display:flex}
+.langbar button{font:500 14px var(--f);min-width:44px;min-height:44px;border:0;background:none;color:var(--mut);cursor:pointer}
+.langbar button:hover{color:var(--ink)}
+.langbar button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:6px}
+
+/* Басты бет: нақты томограммадан салынған гравюра */
+.hero{padding:clamp(30px,4.6vw,68px) 0 0}
+.hero .wrap{padding:0 max(4vw,16px);max-width:calc(1280px + 8vw);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px clamp(24px,5vw,80px);align-items:end}
+.hero h1{font-size:clamp(40px,6.6vw,96px);line-height:1;letter-spacing:-.035em;font-weight:300}
+.hero .say p{font-size:18px;max-width:30em;margin-bottom:18px}
+.acts{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+#scan{display:block;width:100%;height:clamp(210px,30vw,430px);margin-top:clamp(14px,2vw,30px);touch-action:pan-y;cursor:crosshair}
+.hero .cap{padding:0 max(4vw,16px);max-width:calc(1280px + 8vw);margin:4px auto 0}
+.hero .cap span{display:block;max-width:46em}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 22px;border-radius:6px;border:0;font:500 16px/1.3 var(--f);cursor:pointer;background:var(--btn);color:var(--btnt);text-align:center;text-decoration:none}
+.btn:hover{background:color-mix(in srgb,var(--btn) 86%,var(--acc))}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.ghost:hover{color:var(--acc)}
 .btn[disabled]{opacity:.45;cursor:default}
-.btn:focus-visible,.chip:focus-visible,.thumb:focus-visible,.qi:focus-visible,input:focus-visible,textarea:focus-visible,nav a:focus-visible,.lyr:focus-visible{outline:3px solid #7dff4a;outline-offset:2px}
-.ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;font-size:15px}
-.ctl label{display:inline-flex;gap:7px;align-items:center;min-height:44px;cursor:pointer}
-.ctl input[type=checkbox]{width:20px;height:20px;accent-color:#ff4fb8}
-.ctl input[type=range]{width:120px;accent-color:#ff4fb8}
-.key{display:inline-flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#aab4ba;margin-top:4px}
+#viewer .btn:not(.ghost){background:#e4dcfb;color:#1d1436}
+#viewer .btn.ghost:hover{color:#ff9cca}
+
+/* Талдау */
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(22px,3.4vw,52px);align-items:start}
+#viewer{background:var(--pane);color:#ebe6f7;border-radius:8px;padding:clamp(12px,1.4vw,20px);--acc:#ff86bd}
+#viewer.over{outline:3px dashed var(--acc);outline-offset:-8px}
+#empty{min-height:clamp(260px,30vw,400px);display:grid;place-items:center;text-align:center;padding:24px}
+#empty strong{font-size:22px;font-weight:500;line-height:1.3;display:block}
+#empty p{color:#b5abcf;max-width:30em;margin:10px auto 20px}
+canvas#view{width:100%;aspect-ratio:1;display:block;border-radius:4px;background:#000}
+.ctl{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;margin-top:10px;font-size:15px}
+.ctl label{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.ctl input[type=checkbox]{width:20px;height:20px;accent-color:#ff86bd}
+.ctl input[type=range]{width:120px;accent-color:#ff86bd}
+.key{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:13px;color:#b5abcf;margin-top:4px}
 .key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
-.queue{margin-top:12px;border-top:1px solid #263036;padding-top:10px}
-.qhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}
-.qhead h3{margin:0;font-size:14px;color:#aab4ba;font-weight:600}
-.qhead .btn{min-height:36px;font-size:14px;padding:0 12px}
-#queue{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
-.qi{flex:none;width:108px;background:#151b1f;border:1.5px solid #2b353b;border-radius:8px;padding:4px;color:#d5dde1;font:12px/1.25 "Noto Sans",sans-serif;cursor:pointer;text-align:left;position:relative}
-.qi[aria-current=true]{border-color:#ff4fb8}
-.qi img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:5px;background:#000}
-.qi .qn{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8f9aa1}
-.qi .qr{display:block;min-height:30px;font-weight:600}
-.qi .qf{position:absolute;top:7px;right:7px;background:#fdba74;color:#2b1a10;border-radius:9px;font-size:11px;font-weight:700;padding:0 6px}
-.samples{margin-top:12px;border-top:1px solid #263036;padding-top:10px}
-.samples h3{margin:0 0 8px;font-size:14px;color:#aab4ba;font-weight:600}
-#samples{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.thumb{flex:none;width:96px;background:#151b1f;border:1px solid #2b353b;border-radius:8px;padding:4px;color:#d5dde1;font:12px/1.25 "Noto Sans",sans-serif;cursor:pointer;text-align:left}
-.thumb img{width:100%;aspect-ratio:1;display:block;border-radius:5px;background:#000}
-.thumb span{display:block;margin-top:4px;min-height:30px}
-#status{font-size:14px;margin:10px 0 0;color:#aab4ba}
+.queue,.samples{margin-top:16px;border-top:1px solid #33284f;padding-top:14px}
+.qhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.qhead h3,.samples h3{margin:0;font-size:14px;color:#b5abcf;font-weight:500}
+.samples h3{margin-bottom:10px}
+.qhead>span{display:flex;flex-wrap:wrap;gap:8px}
+.qhead .btn{min-height:44px;font-size:14px;padding:0 14px}
+#queue{display:flex;gap:10px;overflow-x:auto;padding:3px 3px 8px}
+#samples{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 10px}
+.qi,.thumb{background:none;border:0;padding:0;color:#ebe6f7;font:13px/1.35 var(--f);cursor:pointer;text-align:left;position:relative;display:flex;flex-direction:column;justify-content:flex-start}
+.qi{flex:none;width:112px}
+.qi img,.thumb img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:4px;background:#000}
+.thumb:hover img,.qi:hover img{box-shadow:0 0 0 2px #8b7bb8}
+.qi[aria-current=true] img{box-shadow:0 0 0 3px #ff86bd}
+.qi .qn{display:block;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b5abcf}
+.qi .qr{display:block;font-weight:500}
+.qi .qf{position:absolute;top:6px;right:6px;background:#fdba74;color:#2b1a10;border-radius:4px;font-weight:700;padding:0 7px}
+.thumb span{display:block;margin-top:6px}
+.thumb span,.qr{hyphens:auto;overflow-wrap:anywhere}
+#status{font-size:14px;margin:12px 0 0;color:#b5abcf}
 #status[data-kind=err]{color:#ffb4a1}#status[data-kind=ok]{color:#b8f5a0}
-#load{height:4px;background:#263036;border-radius:2px;margin-top:8px;overflow:hidden}#loadbar{display:block;height:100%;width:0;background:#ff4fb8;transition:width .2s}
-#report{border-top:3px solid var(--ink);padding-top:12px}
+#load{height:4px;background:#33284f;margin-top:8px;overflow:hidden}#loadbar{display:block;height:100%;width:0;background:#ff86bd;transition:width .2s}
 #report[data-state=""] .res,#report:not([data-state]) .res{display:none}
 #report[data-state=busy] .res{opacity:.35}
-.idle{color:var(--mut)}#report[data-state=done] .idle,#report[data-state=busy] .idle{display:none}
+.idle{font-size:17px}#report[data-state=done] .idle,#report[data-state=busy] .idle{display:none}
 .rhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.res>h3:first-of-type{margin-top:8px}
 #fname{font-size:14px;color:var(--mut);margin:0}
-.flag{background:var(--warnbg);color:var(--warn);border-left:4px solid currentColor;padding:10px 12px;border-radius:6px;font-weight:600;margin:0 0 12px}
-ol.dxl{list-style:none;margin:0 0 6px;padding:0}
-.dx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
-.dx .nm{font-weight:600}.dx.top .nm{font-size:19px}.dx .pv{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;text-align:right}
-.bar{grid-column:1/-1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden;display:block}.bar i{display:block;height:100%;background:var(--ink);border-radius:4px}
-.dx.top .bar i{background:var(--acc)}
+.flag{background:var(--warnbg);color:var(--warn);padding:12px 16px;border-radius:6px;font-weight:500;margin:0 0 14px}
+ol.dxl{list-style:none;margin:0 0 8px;padding:0}
+.dx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:10px 0;align-items:baseline}
+.dx.top .nm{font-size:24px;line-height:1.2;font-weight:500;letter-spacing:-.01em}
+.dx .pv{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right}.dx.top .pv{font-size:24px;color:var(--acc)}
+.bar{grid-column:1/-1;height:6px;background:var(--soft);overflow:hidden;display:block}.bar i{display:block;height:100%;background:var(--hx)}
+.dx.top .bar{height:10px}.dx.top .bar i{background:var(--eo)}
 #truth{font-size:14px;color:var(--mut)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
-.chip{min-height:36px;padding:4px 12px;border-radius:18px;border:1.5px solid var(--line);background:transparent;color:inherit;font:14px "Noto Sans",sans-serif;cursor:pointer}
-.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
-.zr{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:5px 0;font-size:15px}
-.zr .sw{width:14px;height:14px;border-radius:3px}.zr .pv{font-variant-numeric:tabular-nums;white-space:nowrap}.zr .bar{height:6px}
-.cap{font-size:14px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chip{min-height:44px;padding:6px 14px;border-radius:6px;border:1.5px solid var(--line);background:transparent;color:inherit;font:15px/1.3 var(--f);cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--mut)}
+.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:500}
+.zr{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:6px 0;font-size:15px}
+.zr .sw{width:14px;height:14px;border-radius:2px}.zr .pv{font-variant-numeric:tabular-nums;white-space:nowrap}
 .note{font-size:14px;color:var(--warn);margin-top:6px}
-.why{background:var(--soft);border-radius:10px;padding:12px 14px;margin:6px 0 4px}
-.why dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.why dt{font-size:13px;color:var(--mut);font-weight:600;text-transform:none}
-.why dd{margin:0;font-size:15px}
+.why{background:var(--soft);border-radius:6px;padding:16px 18px;margin:6px 0 4px}
+.why dl{margin:0}
+.why dt{font-size:14px;color:var(--mut)}
+.why dd{margin:0 0 12px}.why dd:last-child{margin:0}
 .verdict{font-weight:600}.verdict[data-v=ok]{color:var(--okc)}.verdict[data-v=part]{color:var(--ink)}.verdict[data-v=bad]{color:var(--warn)}
-textarea{width:100%;min-height:210px;font:15px/1.5 "Noto Sans",sans-serif;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);resize:vertical}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.disc{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px;margin-top:16px}
-#pdfout{font-size:14px;margin:6px 0 0}
-#summary h2{margin-bottom:6px}
+textarea{width:100%;min-height:220px;font:15px/1.55 var(--f);padding:12px 14px;border-radius:6px;border:1.5px solid var(--line);background:transparent;color:var(--ink);resize:vertical}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.disc{font-size:14px;color:var(--mut);margin:22px 0 0}
+#pdfout{margin:8px 0 0}
 .tscroll{overflow-x:auto}
-.lower{background:var(--soft)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
-.lead{font-size:18px;max-width:46em}
-table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.sel td{background:color-mix(in srgb,var(--acc) 10%,transparent)}
-#sumtab tr{cursor:pointer}
-.zk{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
-ul.lim{padding-left:20px;margin:0}ul.lim li{margin-bottom:6px}
-#selftest-out{font-size:14px;margin-top:8px}#selftest-out[data-kind=ok]{color:var(--okc)}#selftest-out[data-kind=err]{color:var(--warn)}
-/* Түсіндірме бөлімдері */
-.sect{border-top:1px solid var(--line)}
-.kicker{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 6px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mut)}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.sel td{color:var(--acc)}
+#sumtab tr{cursor:pointer}#sumtab tr:hover td{background:var(--soft)}
+.zk{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px;vertical-align:-1px}
+ul.lim{padding-left:1.1em;margin:0}ul.lim li{margin-bottom:8px}ul.lim li::marker{color:var(--eo)}
+#selftest-out{margin-top:10px}#selftest-out[data-kind=ok]{color:var(--okc)}#selftest-out[data-kind=err]{color:var(--warn)}
+
+/* Видео */
+.tease{background:var(--soft)}
+.tease .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(22px,4vw,64px);align-items:center}
+.poster{position:relative;display:block;border-radius:8px;overflow:hidden;background:var(--pane)}
+.poster img{display:block;width:100%;height:auto}
+.poster svg{position:absolute;right:20px;bottom:20px;width:72px;height:72px}
+.poster:hover circle{fill:#ff86bd}
+#video{background:var(--pane);color:#ebe6f7;--acc:#ff86bd;--mut:#b5abcf;--line:#33284f;--btn:#e4dcfb;--btnt:#1d1436}
+.vgrid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:clamp(20px,2.6vw,40px);margin-top:28px;align-items:start}
+#film{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:4px}
+.vtext h2{font-size:18px;margin-bottom:8px}
+#vlines{list-style:none;margin:0;padding:0}
+#vlines button{display:grid;grid-template-columns:3.2em minmax(0,1fr);width:100%;padding:7px 0;background:none;border:0;color:var(--mut);font:15px/1.45 var(--f);text-align:left;cursor:pointer}
+#vlines button:hover{color:#fff}
+#vlines button[aria-current]{color:#fff}
+#vlines time{font-variant-numeric:tabular-nums}
+#vlines button[aria-current] time{color:var(--acc);font-weight:600}
+.vgrid .pager{margin-top:22px}.vcred{max-width:46em;margin:20px 0 0}
+
+/* Түсіндірме беттері */
 figure{margin:0}
-.fig{background:var(--soft);border-radius:14px;padding:14px}
+.fig{background:var(--soft);border-radius:8px;padding:clamp(12px,1.6vw,22px)}
 .fig svg{display:block;width:100%;height:auto}
-figcaption{font-size:14px;color:var(--mut);margin-top:8px}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:18px}
-.fact{border-top:3px solid var(--ink);padding-top:8px}
-.fact b{display:block;font-size:22px;line-height:1.15;margin-bottom:4px;font-variant-numeric:tabular-nums}
-.fact p{font-size:15px;margin:0;color:var(--mut)}
-.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:14px}
+figcaption{font-size:14px;color:var(--mut);margin-top:10px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px clamp(20px,3vw,44px);margin-top:44px}
+.fact b{display:block;font-size:25px;line-height:1.2;font-weight:400;letter-spacing:-.015em;color:var(--acc);margin-bottom:6px}
+.fact p{font-size:15px;margin:0}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(22px,3.6vw,56px);align-items:start;margin-top:28px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,64px)}
+.lower{background:var(--soft)}
 #layers-svg .band-p{cursor:pointer}
 #layers-svg .band-p:hover{filter:brightness(1.25)}
-#layers-svg .band-p.on{stroke:#ff4fb8;stroke-width:2.5}
-.lyrlist{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto;border-top:1px solid var(--line)}
-.lyr{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 10px;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:transparent;border-left:0;border-right:0;border-top:0;color:inherit;text-align:left;font:inherit}
-.lyr .sw{width:18px;height:18px;border-radius:4px;border:1px solid var(--line);margin-top:2px}
-.lyr .ln{font-weight:600}.lyr .lr{font-size:13px;color:var(--mut)}
-.lyr .ld{grid-column:2;font-size:14px;display:none}
-.lyr[aria-expanded=true]{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+#layers-svg .band-p.on{stroke:#ff6fb0;stroke-width:2.5}
+.lyrlist{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto}
+.lyr{display:grid;grid-template-columns:20px minmax(0,1fr);gap:2px 12px;padding:10px 12px;cursor:pointer;width:100%;background:transparent;border:0;color:inherit;text-align:left;font:inherit;border-radius:6px}
+.lyr:hover{background:color-mix(in srgb,var(--hx) 8%,transparent)}
+.lyr:focus-visible{outline-offset:-3px}
+.lyr .sw{width:20px;height:20px;border-radius:2px;box-shadow:0 0 0 1px var(--line);margin-top:2px}
+.lyr .ln{font-weight:500}.lyr .lr{font-size:14px;color:var(--mut);display:block}
+.lyr .ld{grid-column:2;font-size:15px;display:none;margin-top:4px}
+.lyr[aria-expanded=true]{background:var(--bg)}
 .lyr[aria-expanded=true] .ld{display:block}
-.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;counter-reset:st}
-.steps li{counter-increment:st;border-top:3px solid var(--ink);padding-top:8px;font-size:15px}
-.steps li::before{content:counter(st);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:13px;background:var(--acc);color:#fff;font-weight:700;font-size:14px;margin-bottom:6px}
-.steps b{display:block;font-size:16px;margin-bottom:2px}
-.hx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:10px}
-.hx-grid canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:#000}
-.hx-grid figcaption{font-size:14px}
-.hx-ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:14px;font-size:15px}
-.hx-ctl input{width:200px;accent-color:#ff4fb8;min-height:44px}
-.hx-scale{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin-top:4px;max-width:520px}
-.hx-scale i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#00007f,#0000ff,#007fff,#00ffff,#7fff7f,#ffff00,#ff7f00,#ff0000,#7f0000)}
-.hx-zones{max-width:620px;margin-top:10px}
-@media(max-width:900px){.hx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.offview{display:none!important}
-.tocsep{flex-basis:1px;width:1px;align-self:stretch;background:var(--line);margin:6px 2px}
-nav.toc a.pg::after{content:" →";color:var(--acc)}
-.toclbl{color:var(--mut);display:inline-flex;align-items:center;min-height:36px}
-nav.toc a[aria-current=page]{border-bottom-color:var(--acc);font-weight:600}
-.page{min-height:70vh;padding-top:clamp(14px,2vw,26px)}
-.pager{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
-.pager .btn{text-decoration:none}
-@media(max-width:900px){.grid,.cols,.split{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.ctl input[type=range]{width:90px}.dx.top .nm{font-size:17px}.qi{width:96px}}
-@media(prefers-reduced-motion:reduce){#loadbar{transition:none}html{scroll-behavior:auto}}
-.langbar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-bottom:4px}
-.langbar button{font:600 14px "Noto Sans",sans-serif;min-height:34px;padding:0 13px;border-radius:17px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-.langbar button:hover{border-color:var(--acc)}
-.langbar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.thumb span,.qr{hyphens:auto;overflow-wrap:anywhere}
+.steps{list-style:none;padding:0;margin:34px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:26px clamp(18px,2.4vw,34px);counter-reset:st}
+.steps li{counter-increment:st;font-size:15px}
+.steps li::before{content:counter(st);display:block;font-size:34px;line-height:1;font-weight:300;color:var(--acc);margin-bottom:10px;font-variant-numeric:tabular-nums}
+.steps b{display:block;font-size:17px;margin-bottom:4px}
+.hx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:14px}
+.hx-grid canvas{width:100%;aspect-ratio:1;display:block;border-radius:4px;background:#000}
+#heatmap>.wrap>.chips{margin-top:26px}
+.hx-ctl{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:18px}
+.hx-ctl input{width:220px;accent-color:var(--acc);min-height:44px}
+.hx-scale{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);margin-top:4px;max-width:560px}
+.hx-scale i{flex:1;height:10px;background:linear-gradient(90deg,#00007f,#0000ff,#007fff,#00ffff,#7fff7f,#ffff00,#ff7f00,#ff0000,#7f0000)}
+.hx-zones{max-width:620px;margin-top:14px}
+.pager{display:flex;flex-wrap:wrap;gap:12px;margin-top:44px}
+.foot{border-top:1px solid var(--line);padding-top:26px;padding-bottom:34px;color:var(--mut);font-size:14px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:6px 40px;justify-content:space-between}
+.foot p{margin:0;max-width:52em}
+
+@media(max-width:1000px){.site .wrap{flex-wrap:wrap;padding-top:6px}.brand{flex:1}.nav{order:3;flex-basis:100%;gap:22px}}
+@media(max-width:900px){.grid,.cols,.split,.tease .wrap,.vgrid,.hero .wrap{grid-template-columns:minmax(0,1fr)}.hx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#about table{font-size:14px;hyphens:auto}#about th,#about td{padding-right:9px}.ctl input[type=range]{width:100px}#samples{grid-template-columns:repeat(3,minmax(0,1fr))}.lead,.hero .say p{font-size:17px}.dx.top .nm,.dx.top .pv{font-size:21px}.poster svg{width:56px;height:56px;right:12px;bottom:12px}}
+@media(prefers-reduced-motion:reduce){#loadbar{transition:none}}
 </style>
 </head>
 <body>
-<header class="band top"><div class="wrap">
-  <div id="langbar" class="langbar" role="group" aria-label="Тіл · Язык · Language"><button type="button" data-lang="kk" lang="kk" aria-pressed="true">Қазақша</button><button type="button" data-lang="ru" lang="ru" aria-pressed="false">Русский</button><button type="button" data-lang="en" lang="en" aria-pressed="false">English</button></div>
-  <div class="toprow">
-    <div><h1 data-i18n="top.1">Томограмманы оқуға көмекші <span class="ver">3-нұсқа · 9 класс</span></h1>
-    <p class="sub" data-i18n="top.2">Оптикалық когеренттік томограмма: ықтимал диагноздар, жылу картасы және гистологиялық аймақтар</p></div>
-    <p class="priv" data-i18n="top.3">Модель браузеріңіздің ішінде жұмыс істейді: суреттер ешқайда жіберілмейді, компьютеріңізден шықпайды. Ғылыми прототип, медициналық құрал емес.</p>
-  </div>
-  <nav class="toc" aria-label="Бөлімдер" data-i18n-attr="aria-label:top.4" data-i18n="top.5">
-    <a href="#tool">Талдау</a><a href="#layers">Қалыпты тор қабық қабаттары</a><a href="#why">Модель неге сүйенеді</a><a href="#about">Модель туралы</a>
-    <span class="tocsep" aria-hidden="true"></span>
-    <span class="toclbl">Түсіндірме беті:</span><a href="#oct" class="pg">Оптикалық когеренттік томография деген не</a><a href="#heatmap" class="pg">Жылу картасы деген не</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="#start" data-i18n="nav.0">ОКТ көмекшісі</a>
+  <nav class="nav" aria-label="Бөлімдер" data-i18n-attr="aria-label:top.4">
+    <a href="#tool" data-v="tool" data-i18n="nav.1">Талдау</a><a href="#video" data-v="video" data-i18n="nav.2">Видео</a><a href="#oct" data-v="learn" data-i18n="nav.3">ОКТ деген не</a><a href="#heatmap" data-v="heat" data-i18n="nav.4">Жылу картасы</a><a href="#why" data-v="model" data-i18n="nav.5">Модель туралы</a>
   </nav>
+  <div id="langbar" class="langbar" role="group" aria-label="Тіл, Язык, Language"><button type="button" data-lang="kk" lang="kk" aria-label="Қазақша" aria-pressed="true">Қаз</button><button type="button" data-lang="ru" lang="ru" aria-label="Русский" aria-pressed="false">Рус</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">Eng</button></div>
 </div></header>
 
-<main class="band work" id="tool" data-view="main"><div class="wrap grid">
+<main>
+<section class="hero" id="start" data-view="tool">
+  <div class="wrap">
+    <h1 data-i18n="top.1">Томограмманы оқуға көмекші</h1>
+    <div class="say">
+      <p data-i18n="top.2">Көз түбінің томограммасын жүктеңіз: модель ықтимал диагноздарды атап, суреттің қай жеріне сүйенгенін көрсетеді.</p>
+      <div class="acts"><label class="btn" for="file" data-i18n="viewer.4">Суреттерді таңдау</label><a href="#video" data-i18n="top.6">Алдымен видеоны көру (1 минут)</a></div>
+    </div>
+  </div>
+  <canvas id="scan" role="img" aria-label="Қалыпты тор қабықтың томограммасы, тік сызықтармен салынған" data-i18n-attr="aria-label:top.7"></canvas>
+  <p class="cap"><span data-i18n="top.8">Бұл — сау көздің нақты томограммасы. Әр тік сызық бір нүктеден тереңге қарай өлшенген жарықты көрсетеді: сызық жуан жерде жарық көп шағылған. Сәулені жылжытып көріңіз.</span></p>
+</section>
+
+<section class="band work" id="tool" data-view="tool"><div class="wrap grid">
   <section id="viewer" aria-label="Томограмма" data-i18n-attr="aria-label:viewer.1">
     <div id="empty">
       <div>
-        <strong style="font-size:19px" data-i18n="viewer.2">Томограммаларды осында сүйреп әкеліңіз</strong>
+        <strong data-i18n="viewer.2">Томограммаларды осында сүйреп әкеліңіз</strong>
         <p data-i18n="viewer.3">немесе файлдарды таңдаңыз — бірден бірнеше сурет жүктеуге болады. Сары дақ арқылы өтетін бір көлденең кесінді (PNG, JPEG). Сурет ортасынан шаршы етіп кесіледі.</p>
         <label class="btn" for="file" data-i18n="viewer.4">Суреттерді таңдау</label>
       </div>
@@ -236,17 +288,34 @@ nav.toc a[aria-current=page]{border-bottom-color:var(--acc);font-weight:600}
     </div>
     <p class="disc" data-i18n="report.15">Бұл құрал дәрігерді алмастырмайды. Ол тек ықтимал нұсқаларды және модель назар аударған аймақты көрсетеді; соңғы шешімді әрдайым дәрігер қабылдайды.</p>
   </section>
-</div></main>
+</div></section>
 
-<section class="band" id="summary" data-view="main" hidden><div class="wrap">
+<section class="band" id="summary" data-view="tool" hidden><div class="wrap">
   <h2 data-i18n="summary.1">Барлық суреттердің қорытындысы</h2>
   <p class="cap" data-i18n="summary.2">Жолды басқанда сурет жоғарыдағы панельде ашылады.</p>
   <div class="tscroll"><table><thead><tr data-i18n="summary.3"><th class="num">№</th><th>Файл</th><th>Ең ықтимал диагноз</th><th class="num">Ықтималдық</th><th>Екінші нұсқа</th><th>Белгі</th></tr></thead><tbody id="sumtab"></tbody></table></div>
 </div></section>
 
-<section class="band page" id="oct" data-view="info"><div class="wrap">
-  <p class="kicker" data-i18n="oct.1">Түсіндірме беті · Әдіс</p>
-  <h2 data-i18n="oct.2">Оптикалық когеренттік томография деген не?</h2>
+<section class="band tease" data-view="tool"><div class="wrap">
+  <a class="poster" id="vposter" href="#video" aria-label="Видеоны көру" data-i18n-attr="aria-label:video.1"><img src="okt-degen-ne.jpg" width="1280" height="720" alt="" loading="lazy"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#e4dcfb"/><path d="M29 23 L51 36 L29 49 Z" fill="#1d1436"/></svg></a>
+  <div><h2 data-i18n="video.2">Томограмма қалай алынатынын 1 минутта түсініңіз</h2>
+  <p data-i18n="video.3">Көзді кеспей, оның қабаттарын жарықпен қалай көруге болады? Видео бұл тақырыппен алғаш танысатын студенттер мен мұғалімдерге арналған.</p>
+  <a href="#oct" data-i18n="video.4">Толығырақ оқу: ОКТ деген не</a></div>
+</div></section>
+
+<section class="band" id="video" data-view="video"><div class="wrap">
+  <h1 data-i18n="video.5">Оптикалық когеренттік томография 1 минутта</h1>
+  <div class="vgrid">
+    <div><video id="film" controls playsinline preload="metadata" poster="okt-degen-ne.jpg" src="okt-degen-ne.mp4" aria-label="Оптикалық когеренттік томография туралы видео" data-i18n-attr="aria-label:video.6"></video>
+  <nav class="pager" aria-label="Беттер" data-i18n-attr="aria-label:heatmap.21"><a class="btn" href="#tool" data-i18n="video.9">Томограмманы талдау</a><a class="btn ghost" href="#oct" data-i18n="video.4">Толығырақ оқу: ОКТ деген не</a><a class="btn ghost" href="okt-degen-ne.mp4" download data-i18n="video.10">Видеоны жүктеп алу (8 МБ)</a></nav>
+  <p class="cap vcred" data-i18n="video.11">Мәтінді ElevenLabs жасанды дауысы оқиды. Томограммалар: Kermany және т.б., 2018 (CC BY 4.0, қиылып, өңделген); OCTID, 2018 (CC0). Көз бен аппараттың сызбасы масштабсыз.</p>
+    </div>
+    <div class="vtext"><h2 data-i18n="video.7">Видеоның мәтіні</h2><p class="cap" data-i18n="video.8">Жолды басыңыз — видео сол жерден ойнайды.</p><ol id="vlines"></ol></div>
+  </div>
+</div></section>
+
+<section class="band" id="oct" data-view="learn"><div class="wrap">
+  <h1 data-i18n="oct.2">Оптикалық когеренттік томография деген не?</h1>
   <p class="lead" data-i18n="oct.3">Көздің ішкі қабықтарының көлденең кесіндісін жарықтың көмегімен, кесіп-тілмей, бірнеше секундта алатын зерттеу. Ультрадыбыстық зерттеуге ұқсайды, бірақ дыбыстың орнына жақын инфрақызыл жарық қолданылады, сондықтан кескін гистологиялық препаратқа жақын егжей-тегжеймен көрінеді.</p>
   <div class="split">
     <figure class="fig">
@@ -308,12 +377,11 @@ nav.toc a[aria-current=page]{border-bottom-color:var(--acc);font-weight:600}
   </div>
 </div></section>
 
-<section class="band sect lower" id="layers" data-view="main"><div class="wrap">
-  <p class="kicker" data-i18n="layers.1">Гистология</p>
+<section class="band lower" id="layers" data-view="learn"><div class="wrap">
   <h2 data-i18n="layers.2">Қалыпты томограммада көрінетін тор қабық қабаттары</h2>
   <p class="lead" data-i18n="layers.3">Жоғарыдан (шыны тәрізді дене жақтан) төменге (тамырлы қабыққа) қарай. Сызбадағы немесе тізімдегі қабатты басыңыз — оның жасушалары мен томограммадағы көрінісі ашылады.</p>
   <div class="split">
-    <figure class="fig" style="background:#0b0e10">
+    <figure class="fig" style="background:var(--pane)">
       <svg id="layers-svg" viewBox="0 0 640 400" role="img" aria-label="Сары дақ арқылы өтетін қалыпты кесіндінің сызбасы, қабаттары жарықтығына сай боялған" data-i18n-attr="aria-label:layers.4"></svg>
       <figcaption style="color:#aab4ba"><span data-i18n="layers.5">Сызба (масштабсыз). Ортасында — сары дақ шұңқыры: мұнда ішкі қабаттар шетке ығысқан, тек фоторецепторлар қалады. Сол жақтағы бояу — сайттағы төрт аймақ.</span> <button class="btn ghost" type="button" id="loadnormal" style="min-height:36px;font-size:14px;margin-top:6px;color:#e9eef1" data-i18n="layers.6">Нақты қалыпты томограмманы талдауға ашу</button></figcaption>
     </figure>
@@ -321,9 +389,8 @@ nav.toc a[aria-current=page]{border-bottom-color:var(--acc);font-weight:600}
   </div>
 </div></section>
 
-<section class="band sect" id="why" data-view="main"><div class="wrap">
-  <p class="kicker" data-i18n="why.1">Түсіндірме</p>
-  <h2 data-i18n="why.2">Модель неге сүйеніп жауап береді?</h2>
+<section class="band" id="why" data-view="model"><div class="wrap">
+  <h1 data-i18n="why.2">Модель неге сүйеніп жауап береді?</h1>
   <p class="lead" data-i18n="why.3">Модель дәрігер сияқты «ережемен» ойламайды: ол 39 558 белгіленген томограммадан қай кескін үлгісі қай диагнозға сай келетінін үйренген. Біз оның жауабын үш жолмен тексереміз: ықтималдық, жылу картасы және назардың гистологиялық аймақтарға бөлінуі.</p>
   <ol class="steps">
     <li data-i18n="why.4"><b>Суретті дайындау</b>Сұр түске айналдырылып, ортасынан шаршы етіп кесіліп, 224×224 пиксельге кішірейтіледі.</li>
@@ -346,9 +413,8 @@ nav.toc a[aria-current=page]{border-bottom-color:var(--acc);font-weight:600}
   </ul>
 </div></section>
 
-<section class="band sect" id="heatmap" data-view="info"><div class="wrap">
-  <p class="kicker" data-i18n="heatmap.1">Түсіндірме беті · Жылу картасы</p>
-  <h2 data-i18n="heatmap.2">Жылу картасы деген не?</h2>
+<section class="band" id="heatmap" data-view="heat"><div class="wrap">
+  <h1 data-i18n="heatmap.2">Жылу картасы деген не?</h1>
   <p class="lead" data-i18n="heatmap.3">Жылу картасы — модель диагноз қойғанда суреттің қай жері шешімге көбірек әсер еткенін түспен көрсететін карта. Көк — әсері аз жер, сары — орташа, қызыл — осы диагнозға ең көп «дауыс берген» жер. Төменде нақты тест суретінде картаның қалай құрылатыны қадам бойынша көрсетілген.</p>
   <div class="chips" id="hx-pick" role="group" aria-label="Мысал сурет" data-i18n-attr="aria-label:heatmap.4"></div>
   <div class="hx-grid">
@@ -385,21 +451,21 @@ nav.toc a[aria-current=page]{border-bottom-color:var(--acc);font-weight:600}
   </div>
   <nav class="pager" aria-label="Беттер" data-i18n-attr="aria-label:heatmap.21" data-i18n="heatmap.22">
     <a class="btn" href="#tool">Томограмманы талдауға өту</a>
-    <a class="btn ghost" href="#oct">Беттің басына</a>
+    <a class="btn ghost" href="#oct">ОКТ деген не</a>
     <a class="btn ghost" href="#why">Модель неге сүйенеді</a>
   </nav>
 </div></section>
 
-<section class="band sect" id="about" data-view="main"><div class="wrap cols">
+<section class="band lower" id="about" data-view="model"><div class="wrap cols">
   <div>
     <h2 data-i18n="about.1">Аймақтар және гистологиялық қабаттар</h2>
     <p data-i18n="about.2">Тор қабықтың екі шекарасы әр суретте автоматты табылады. Солардың негізінде сурет төрт аймаққа бөлінеді. Томограммада талшықтар мен синапстар (торлы қабаттар) ашық, ал ядролық қабаттар қараңғы көрінеді.</p>
-    <table><thead><tr data-i18n="about.3"><th>Аймақ</th><th>Гистологиялық құрылымдар</th></tr></thead><tbody>
+    <div class="tscroll"><table><thead><tr data-i18n="about.3"><th>Аймақ</th><th>Гистологиялық құрылымдар</th></tr></thead><tbody>
       <tr data-i18n="about.4"><td><span class="zk" style="background:#8fb3d9"></span>Шыны тәрізді дене</td><td>Ішкі шектеуші мембранадан жоғары</td></tr>
       <tr data-i18n="about.5"><td><span class="zk" style="background:#2f6db3"></span>Ішкі тор қабық</td><td>Жүйке талшықтары, ганглийлік жасушалар, ішкі торлы және ішкі ядролық қабаттар, сыртқы торлы және сыртқы ядролық қабаттың басым бөлігі</td></tr>
       <tr data-i18n="about.6"><td><span class="zk" style="background:#c8287e"></span>Сыртқы тор қабық және пигментті эпителий</td><td>Сыртқы шектеуші мембрана, фоторецепторлардың ішкі (эллипсоид аймағы) және сыртқы сегменттері, пигментті эпителий, Брух мембранасы</td></tr>
       <tr data-i18n="about.7"><td><span class="zk" style="background:#6b3fa0"></span>Тамырлы қабық</td><td>Брух мембранасынан төмен</td></tr>
-    </tbody></table>
+    </tbody></table></div>
     <p class="cap" style="margin-top:8px" data-i18n="about.8">Аймақтардың шекарасы шартты: пигментті эпителийден жоғары 14 пиксель, төмен 4 пиксель (224 пиксельдік суретте). Жылу картасы желінің соңғы блогынан (7×7 тор) есептеледі, сондықтан жұқа құрылымдарды жеке ажыратпайды.</p>
     <h3 data-i18n="about.9">Шектеулер</h3>
     <ul class="lim">
@@ -415,12 +481,14 @@ nav.toc a[aria-current=page]{border-bottom-color:var(--acc);font-weight:600}
     <h2 data-i18n="about.16">Модель туралы</h2>
     <p data-i18n="about.17">ResNet-50 желісі, ImageNet жинағында алдын ала оқытылған, үш аппараттың суреттерінде 9 класқа қайта оқытылған (5-кезең, 3б-нұсқа): Kermany — Heidelberg Spectralis, OCTDL — Optovue Avanti, OCTID — Zeiss Cirrus. Оқу жинағы — 39 558 сурет. Ықтималдықтар температуралық масштабтаумен калибрленген (T = <span id="tval">—</span>). Сайттағы модельдің салмақтары int8 форматына сығылған.</p>
     <p data-i18n="about.18">Тест жинағындағы дәлдігі (1197 сурет, үш аппарат): <strong id="acc">—</strong></p>
-    <table><thead><tr data-i18n="about.19"><th>Класс</th><th class="num">Сурет</th><th class="num">Сезімталдық</th></tr></thead><tbody id="acctab"></tbody></table>
+    <div class="tscroll"><table><thead><tr data-i18n="about.19"><th>Класс</th><th class="num">Сурет</th><th class="num">Сезімталдық</th></tr></thead><tbody id="acctab"></tbody></table></div>
     <p class="cap" style="margin-top:8px" id="accnote"></p>
     <div class="row"><button class="btn ghost" type="button" id="selftest" data-i18n="about.20">Сайттың есептеуін тексеру</button></div>
     <p id="selftest-out" class="cap" data-i18n="about.21">Тест суреттерінде сайттың нәтижесін Python нәтижесімен салыстырады.</p>
   </div>
 </div></section>
+</main>
+<footer class="band foot"><div class="wrap"><p data-i18n="top.3">Модель браузеріңіздің ішінде жұмыс істейді: суреттер ешқайда жіберілмейді, компьютеріңізден шықпайды. Ғылыми прототип, медициналық құрал емес.</p><p data-i18n="top.5">3-нұсқа, 9 класс</p></div></footer>
 <script type="module">
 // ONNX Runtime Web 1.31.1 (MIT лицензиясы)
 const ort = await (async () => {
@@ -1240,10 +1308,27 @@ const T = () => TX[LANG];
 // Беттің тұрақты мәтіндерінің орысша және ағылшынша аудармалары. Қазақша мәтін HTML-дің өзінен алынады (data-i18n кілттері).
 const STATIC = {
 ru: {
-'top.1': 'Помощник в чтении томограмм <span class="ver">версия 3 · 9 классов</span>',
-'top.2': 'Оптическая когерентная томограмма: вероятные диагнозы, тепловая карта и гистологические зоны',
+'nav.0': 'Помощник ОКТ',
+'nav.1': 'Анализ',
+'nav.2': 'Видео',
+'nav.3': 'Что такое ОКТ',
+'nav.4': 'Тепловая карта',
+'nav.5': 'О модели',
+'top.1': 'Помощник в чтении томограмм',
+'top.2': 'Загрузите томограмму глазного дна: модель назовёт вероятные диагнозы и покажет, на какую часть снимка она опиралась.',
+'top.5': 'Версия 3, 9 классов',
+'top.6': 'Сначала посмотреть видео (1 минута)',
+'top.8': 'Это настоящая томограмма здорового глаза. Каждая вертикальная линия показывает свет, измеренный в одной точке вглубь: где линия толще, там отразилось больше света. Попробуйте подвигать луч.',
+'video.2': 'Как получают томограмму: объяснение за 1 минуту',
+'video.3': 'Как увидеть слои глаза с помощью света, не разрезая его? Видео для студентов и учителей, которые знакомятся с темой впервые. Озвучка на казахском, перевод текста — рядом с видео.',
+'video.4': 'Читать подробнее: что такое ОКТ',
+'video.5': 'Оптическая когерентная томография за 1 минуту',
+'video.7': 'Текст видео',
+'video.8': 'Видео озвучено на казахском, здесь перевод. Нажмите на строку — видео начнётся с этого места.',
+'video.9': 'Анализ томограммы',
+'video.10': 'Скачать видео (8 МБ)',
+'video.11': 'Текст читает синтезированный голос ElevenLabs. Томограммы: Kermany и др., 2018 (CC BY 4.0, обрезаны и обработаны); OCTID, 2018 (CC0). Схемы глаза и аппарата — без масштаба.',
 'top.3': 'Модель работает внутри вашего браузера: снимки никуда не отправляются и не покидают ваш компьютер. Научный прототип, не медицинское изделие.',
-'top.5': '<a href="#tool">Анализ</a><a href="#layers">Нормальные слои сетчатки</a><a href="#why">На что опирается модель</a><a href="#about">О модели</a> <span class="tocsep" aria-hidden="true"></span> <span class="toclbl">Страница пояснений:</span><a href="#oct" class="pg">Что такое оптическая когерентная томография</a><a href="#heatmap" class="pg">Что такое тепловая карта</a>',
 'viewer.2': 'Перетащите томограммы сюда',
 'viewer.3': 'или выберите файлы — можно загрузить сразу несколько снимков. Один горизонтальный срез через макулу (PNG, JPEG). Снимок обрезается до квадрата по центру.',
 'viewer.4': 'Выбрать снимки',
@@ -1274,7 +1359,6 @@ ru: {
 'summary.1': 'Сводка по всем снимкам',
 'summary.2': 'Нажмите на строку, чтобы открыть снимок в панели выше.',
 'summary.3': '<th class="num">№</th><th>Файл</th><th>Наиболее вероятный диагноз</th><th class="num">Вероятность</th><th>Второй вариант</th><th>Отметка</th>',
-'oct.1': 'Страница пояснений · Метод',
 'oct.2': 'Что такое оптическая когерентная томография?',
 'oct.3': 'Исследование, которое с помощью света за несколько секунд и без разрезов получает поперечный срез внутренних оболочек глаза. Похоже на ультразвуковое исследование, но вместо звука используется ближний инфракрасный свет, поэтому изображение по детализации близко к гистологическому препарату.',
 'oct.4': 'Схема интерферометра: луч от источника света делится надвое, отражается от опорного зеркала и от глаза и соединяется на детекторе; так получается A-скан, а из многих A-сканов — B-скан',
@@ -1309,12 +1393,10 @@ ru: {
 'oct.33': 'профиль глубины одной точки → поперечный срез → объём из многих срезов',
 'oct.34': 'Светлое / тёмное',
 'oct.35': 'светлое — ткань, сильно отражающая свет; тёмное — ядра и жидкость',
-'layers.1': 'Гистология',
 'layers.2': 'Слои сетчатки на нормальной томограмме',
 'layers.3': 'Сверху (со стороны стекловидного тела) вниз (к сосудистой оболочке). Нажмите на слой на схеме или в списке — откроется описание его клеток и вида на томограмме.',
 'layers.5': 'Схема (без масштаба). В центре — центральная ямка: здесь внутренние слои смещены в стороны и остаются только фоторецепторы. Цветная полоса слева — четыре зоны, которые использует сайт.',
 'layers.6': 'Открыть настоящую нормальную томограмму для анализа',
-'why.1': 'Пояснение',
 'why.2': 'На что опирается модель, давая ответ?',
 'why.3': 'Модель не рассуждает «по правилам», как врач: по 39 558 размеченным томограммам она выучила, какие паттерны изображения соответствуют какому диагнозу. Мы проверяем её ответ тремя способами: вероятность, тепловая карта и распределение внимания по гистологическим зонам.',
 'why.4': '<b>Подготовка снимка</b>Снимок переводится в оттенки серого, обрезается до квадрата по центру и уменьшается до 224×224 пикселей.',
@@ -1329,7 +1411,6 @@ ru: {
 'why.13': '<b>Опора на негистологический признак.</b> В 3 из 7 ошибочно распознанных нормальных снимков аппарата OCTDL более 60% внимания приходилось на сосудистую оболочку — модель смотрела на сосуды, не связанные с заболеванием.',
 'why.14': '<b>Опора на аппарат.</b> Если на снимках одного аппарата жидкость встречается только при определённых заболеваниях, модель может связать стиль аппарата с болезнью (на 5-м этапе частично исправлено с помощью частичной разметки).',
 'why.15': '<b>Не умеет сказать «не знаю».</b> При неизвестном модели заболевании (окклюзия артерии сетчатки) отметка «проверьте внимательно» появилась лишь в 27,3% случаев, медиана вероятности — 98,6%.',
-'heatmap.1': 'Страница пояснений · Тепловая карта',
 'heatmap.2': 'Что такое тепловая карта?',
 'heatmap.3': 'Тепловая карта цветом показывает, какие участки снимка сильнее всего повлияли на решение модели при постановке диагноза. Синий — малое влияние, жёлтый — среднее, красный — места, больше всего «голосовавшие» за этот диагноз. Ниже пошагово показано, как строится карта на реальном тестовом снимке.',
 'heatmap.5': '<b>1. Снимок.</b> Квадрат 224×224, который подаётся модели.',
@@ -1348,7 +1429,7 @@ ru: {
 'heatmap.18': 'Это не вероятность: красный цвет не означает, что диагноз верен.',
 'heatmap.19': 'Карта не даёт точной границы поражения. Поскольку сетка 7×7, тонкие структуры (например, эпиретинальная мембрана, внутренняя пограничная мембрана) отдельно не различаются, а пятно «растекается» на соседние слои.',
 'heatmap.20': 'Если внимание находится в слое, который поражает это заболевание, — это довод, но не гарантия того, что модель опиралась на гистологически верный признак. Если внимание там, где болезни нет (например, только в сосудистой оболочке), к результату нужно относиться с недоверием.',
-'heatmap.22': '<a class="btn" href="#tool">Перейти к анализу томограммы</a> <a class="btn ghost" href="#oct">К началу страницы</a> <a class="btn ghost" href="#why">На что опирается модель</a>',
+'heatmap.22': '<a class="btn" href="#tool">Перейти к анализу томограммы</a> <a class="btn ghost" href="#oct">Что такое ОКТ</a> <a class="btn ghost" href="#why">На что опирается модель</a>',
 'about.1': 'Зоны и гистологические слои',
 'about.2': 'На каждом снимке автоматически находятся две границы сетчатки. На их основе снимок делится на четыре зоны. На томограмме волокна и синапсы (плексиформные слои) выглядят светлыми, а ядерные слои — тёмными.',
 'about.3': '<th>Зона</th><th>Гистологические структуры</th>',
@@ -1372,10 +1453,27 @@ ru: {
 'about.21': 'Сравнивает результаты сайта с результатами Python на тестовых снимках.',
 },
 en: {
-'top.1': 'Tomogram reading assistant <span class="ver">version 3 · 9 classes</span>',
-'top.2': 'Optical coherence tomogram: likely diagnoses, heat map and histological zones',
+'nav.0': 'OCT helper',
+'nav.1': 'Analysis',
+'nav.2': 'Video',
+'nav.3': 'What is OCT',
+'nav.4': 'Heat map',
+'nav.5': 'About the model',
+'top.1': 'Tomogram reading assistant',
+'top.2': 'Upload a tomogram of the retina: the model names the likely diagnoses and shows which part of the image it relied on.',
+'top.5': 'Version 3, 9 classes',
+'top.6': 'Watch the video first (1 minute)',
+'top.8': 'This is a real tomogram of a healthy eye. Each vertical line shows the light measured at one point, going deeper: where the line is thicker, more light was reflected. Try moving the beam.',
+'video.2': 'How a tomogram is made, explained in 1 minute',
+'video.3': 'How can light show the layers of the eye without cutting it? The video is for students and teachers who are new to the topic. Narration is in Kazakh, with the translated text beside the video.',
+'video.4': 'Read more: what is OCT',
+'video.5': 'Optical coherence tomography in 1 minute',
+'video.7': 'Video text',
+'video.8': 'The video is narrated in Kazakh; this is a translation. Select a line to play from there.',
+'video.9': 'Analyze a tomogram',
+'video.10': 'Download the video (8 MB)',
+'video.11': 'The text is read by a synthetic ElevenLabs voice. Tomograms: Kermany et al., 2018 (CC BY 4.0, cropped and processed); OCTID, 2018 (CC0). Diagrams of the eye and the device are not to scale.',
 'top.3': 'The model runs inside your browser: images are not sent anywhere and never leave your computer. A research prototype, not a medical device.',
-'top.5': '<a href="#tool">Analysis</a><a href="#layers">Normal retinal layers</a><a href="#why">What the model relies on</a><a href="#about">About the model</a> <span class="tocsep" aria-hidden="true"></span> <span class="toclbl">Explainer page:</span><a href="#oct" class="pg">What is optical coherence tomography</a><a href="#heatmap" class="pg">What is a heat map</a>',
 'viewer.2': 'Drag tomograms here',
 'viewer.3': 'or choose files — you can upload several images at once. One horizontal section through the macula (PNG, JPEG). The image is cropped to a square from the center.',
 'viewer.4': 'Choose images',
@@ -1406,7 +1504,6 @@ en: {
 'summary.1': 'Summary of all images',
 'summary.2': 'Click a row to open the image in the panel above.',
 'summary.3': '<th class="num">No.</th><th>File</th><th>Most likely diagnosis</th><th class="num">Probability</th><th>Second option</th><th>Flag</th>',
-'oct.1': 'Explainer page · Method',
 'oct.2': 'What is optical coherence tomography?',
 'oct.3': 'An examination that uses light to obtain a cross-section of the inner layers of the eye in a few seconds, without any incision. It resembles an ultrasound scan, but uses near-infrared light instead of sound, so the image shows detail close to that of a histological slide.',
 'oct.4': 'Interferometer diagram: the beam from the light source is split in two, reflected from the reference mirror and from the eye, and recombined at the detector; this gives an A-scan, and many A-scans form a B-scan',
@@ -1441,12 +1538,10 @@ en: {
 'oct.33': 'depth profile of one point → cross-section → volume from many sections',
 'oct.34': 'Bright / dark',
 'oct.35': 'bright — tissue that reflects a lot of light; dark — nuclei and fluid',
-'layers.1': 'Histology',
 'layers.2': 'Retinal layers visible on a normal tomogram',
 'layers.3': 'From top (vitreous side) to bottom (choroid). Click a layer in the diagram or in the list to see its cells and how it looks on the tomogram.',
 'layers.5': 'Diagram (not to scale). In the middle is the foveal pit: here the inner layers are pushed aside and only photoreceptors remain. The colored strip on the left shows the four zones used by the site.',
 'layers.6': 'Open a real normal tomogram for analysis',
-'why.1': 'Explanation',
 'why.2': 'What does the model base its answer on?',
 'why.3': 'The model does not think in “rules” like a doctor: from 39,558 labeled tomograms it learned which image patterns go with which diagnosis. We check its answer in three ways: probability, heat map, and how its attention is distributed across histological zones.',
 'why.4': '<b>Preparing the image</b>The image is converted to grayscale, cropped to a square from the center and downscaled to 224×224 pixels.',
@@ -1461,7 +1556,6 @@ en: {
 'why.13': '<b>Relying on a non-histological feature.</b> In 3 of 7 misclassified normal images from the OCTDL device, more than 60% of the attention was in the choroid — the model looked at vessels unrelated to the disease.',
 'why.14': '<b>Relying on the device.</b> If, on one device’s images, fluid appears only in certain diseases, the model may tie the device’s style to the disease (partly corrected at stage 5 with partial labeling).',
 'why.15': '<b>It cannot say “I don’t know”.</b> For a disease unknown to the model (retinal artery occlusion), the “review carefully” flag appeared in only 27.3% of cases; the median probability was 98.6%.',
-'heatmap.1': 'Explainer page · Heat map',
 'heatmap.2': 'What is a heat map?',
 'heatmap.3': 'A heat map uses color to show which parts of the image most influenced the model’s decision when it made a diagnosis. Blue — little influence, yellow — moderate, red — the places that “voted” most for this diagnosis. Below, the construction of the map is shown step by step on a real test image.',
 'heatmap.5': '<b>1. Image.</b> The 224×224 square given to the model.',
@@ -1480,7 +1574,7 @@ en: {
 'heatmap.18': 'It is not a probability: red does not mean the diagnosis is correct.',
 'heatmap.19': 'The map does not give the exact boundary of a lesion. Because the grid is 7×7, thin structures (for example, an epiretinal membrane or the internal limiting membrane) cannot be told apart, and the spot looks “spread” into neighboring layers.',
 'heatmap.20': 'If the attention is in the layer affected by the disease, this is evidence — but not a guarantee — that the model relied on a histologically correct sign. If the attention is somewhere unrelated to the disease (for example, only in the choroid), treat the result with suspicion.',
-'heatmap.22': '<a class="btn" href="#tool">Go to tomogram analysis</a> <a class="btn ghost" href="#oct">Back to top</a> <a class="btn ghost" href="#why">What the model relies on</a>',
+'heatmap.22': '<a class="btn" href="#tool">Go to tomogram analysis</a> <a class="btn ghost" href="#oct">What is OCT</a> <a class="btn ghost" href="#why">What the model relies on</a>',
 'about.1': 'Zones and histological layers',
 'about.2': 'Two retinal boundaries are detected automatically on every image, and the image is divided into four zones based on them. On a tomogram, fibers and synapses (plexiform layers) look bright and nuclear layers look dark.',
 'about.3': '<th>Zone</th><th>Histological structures</th>',
@@ -1505,9 +1599,9 @@ en: {
 },
 };
 const STATIC_ATTR = {
-ru: { 'top.4': 'Разделы', 'viewer.1': 'Томограмма', 'viewer.5': 'Проанализированная томограмма', 'report.9': 'Проект описания',
+ru: { 'top.4': 'Разделы', 'top.7': 'Томограмма здоровой сетчатки, нарисованная вертикальными линиями', 'video.1': 'Смотреть видео', 'video.6': 'Видео об оптической когерентной томографии', 'viewer.1': 'Томограмма', 'viewer.5': 'Проанализированная томограмма', 'report.9': 'Проект описания',
   'layers.4': 'Схема нормального среза через макулу, слои окрашены по яркости', 'heatmap.4': 'Пример снимка', 'heatmap.21': 'Страницы' },
-en: { 'top.4': 'Sections', 'viewer.1': 'Tomogram', 'viewer.5': 'Analyzed tomogram', 'report.9': 'Draft description',
+en: { 'top.4': 'Sections', 'top.7': 'Tomogram of a healthy retina drawn with vertical lines', 'video.1': 'Watch the video', 'video.6': 'Video about optical coherence tomography', 'viewer.1': 'Tomogram', 'viewer.5': 'Analyzed tomogram', 'report.9': 'Draft description',
   'layers.4': 'Diagram of a normal section through the macula, with layers shaded by brightness', 'heatmap.4': 'Example image', 'heatmap.21': 'Pages' },
 };
 
@@ -1579,7 +1673,8 @@ const validFracOf = it => it.lay.valid.reduce((a, b) => a + b, 0) / S;
 let cfgReady = null, heatInit = false;
 async function boot() {
   initLang();
-  renderLayers();
+  renderLayers(); renderVideo(); route();
+  initHero().catch(e => console.error(e));
   cfgReady = fetch('config.json').then(r => r.json());
   try { cfg = await cfgReady; }
   catch (e) { setStatus(() => T().cfgFail(e.message), 'err'); return; }
@@ -1603,30 +1698,125 @@ function startModel() {
   return ortReady;
 }
 
-// ---- Беттер: #oct және #heatmap — түсіндірме беті (екі бөлім бірге), қалғаны — модельдің (талдау) беті ----
-const INFO = { oct: 1, heatmap: 1 };
+// ---- Беттер: әр бөлім (#...) қай бетке жататыны ----
+const VIEW = { start: 'tool', tool: 'tool', summary: 'tool', video: 'video', oct: 'learn', layers: 'learn', heatmap: 'heat', why: 'model', about: 'model' };
+const hashId = () => decodeURIComponent(location.hash.slice(1));
 let curView = null;
 function markNav() {
-  const h = decodeURIComponent(location.hash.slice(1)), view = INFO[h] ? 'info' : 'main';
-  for (const a of document.querySelectorAll('nav.toc a')) {
-    const t = a.getAttribute('href').slice(1);
-    if (t === h) a.setAttribute('aria-current', view === 'info' ? 'page' : 'location'); else a.removeAttribute('aria-current');
-  }
-  document.title = view === 'main' ? T().title : `${T().infoPrefix} · ${T().title}`;
+  const view = VIEW[hashId()] || 'tool';
+  for (const a of document.querySelectorAll('.nav a')) { if (a.dataset.v === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  const on = document.querySelector('.nav a[aria-current]');
+  document.title = view === 'tool' ? T().title : `${on.textContent} – ${T().title}`;
 }
 function route() {
-  const h = decodeURIComponent(location.hash.slice(1));
-  const view = INFO[h] ? 'info' : 'main';
-  const changed = view !== curView; curView = view;
+  const h = hashId(), view = VIEW[h] || 'tool', changed = view !== curView; curView = view;
   for (const sec of document.querySelectorAll('[data-view]')) sec.classList.toggle('offview', sec.dataset.view !== view);
   markNav();
-  if (view === 'main' && cfg) startModel();
-  if (view === 'info' && cfg && !heatInit) { heatInit = true; initHeat(); }
-  const target = h && document.getElementById(h);
-  if (target && !(view === 'info' && h === 'oct' && changed)) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
-  else if (changed) window.scrollTo(0, 0);
+  if (changed) { const on = document.querySelector('.nav a[aria-current]'), n = on.parentElement; n.scrollLeft = on.offsetLeft - n.offsetLeft - 16; }
+  if (view !== 'video') $('film').pause();
+  if (view === 'tool' && cfg) startModel();
+  if (view === 'heat' && cfg && !heatInit) { heatInit = true; initHeat(); }
+  const target = VIEW[h] && document.getElementById(h);
+  const first = document.querySelector(`[data-view="${view}"]`);
+  if (target && target !== first) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+  else if (changed || target) window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
+
+// ---- Басты беттегі гравюра: нақты томограмманың (sample_normal.png) тік бағандары ----
+// Әр сызық — суреттің бір бағаны; сызықтың жуандығы — сол тереңдіктегі жарықтық.
+const HERO = { img: null, at: 0.7, y0: 41, y1: 126 };
+async function initHero() {
+  const cv = $('scan'), mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const { gray, w, h } = await decode(await (await fetch('sample_normal.png')).blob());
+  const img = centerCropResize(gray, w, h, S), lay = detectLayers(img, S, S);
+  const ok = Array.from(lay.rpe).filter(v => !Number.isNaN(v)).sort((a, b) => a - b), med = ok[ok.length >> 1] || 92;
+  HERO.rpe = Array.from(lay.rpe, v => Number.isNaN(v) ? med : v);
+  HERO.img = gaussian(Float64Array.from(img), S, S, 0.45, 0.9);
+  const still = () => paintHero(HERO.at, 1);
+  new ResizeObserver(() => { HERO.base = null; if (!HERO.run) still(); }).observe(cv);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { HERO.base = null; still(); });
+  const move = e => { const r = cv.getBoundingClientRect(); HERO.at = Math.min(0.999, Math.max(0, (e.clientX - r.left) / r.width)); HERO.run = 0; still(); };
+  cv.addEventListener('pointermove', move); cv.addEventListener('pointerdown', move);
+  if (mq.matches || document.hidden || !cv.clientWidth) return still();
+  const t0 = performance.now(), D = 1900; HERO.run = 1;
+  const step = now => {
+    if (!HERO.run) return;
+    const k = Math.min(1, (now - t0) / D), e = 1 - (1 - k) ** 2.2;
+    if (k < 1) { paintHero(e * 0.999, e); requestAnimationFrame(step); } else { HERO.run = 0; HERO.at = 0.999; settle(performance.now()); }
+  };
+  // сәуле оң жақтан қайтып, бір бағанның профилін көрсетіп тоқтайды
+  const settle = t1 => { HERO.run = 1; const back = now => { if (!HERO.run) return; const k = Math.min(1, (now - t1) / 700), e = k * k * (3 - 2 * k); HERO.at = 0.999 - 0.299 * e; still(); if (k < 1) requestAnimationFrame(back); else HERO.run = 0; }; requestAnimationFrame(back); };
+  requestAnimationFrame(step);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && HERO.run) { HERO.run = 0; HERO.at = 0.7; still(); } });
+}
+const heroVal = (c, y) => { const a = Math.max(0, Math.min(S - 2, Math.floor(y))), f = y - a, v = HERO.img[a * S + c] * (1 - f) + HERO.img[(a + 1) * S + c] * f; return Math.max(0, Math.min(1, (v - 36) / 150)) ** 1.35; };
+function paintHero(at, shown) {
+  const cv = $('scan'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !HERO.img) return;
+  const dpr = Math.min(3, devicePixelRatio || 1), cs = getComputedStyle(cv), { y0, y1 } = HERO;
+  // light-dark() мәнін нақты түске айналдыру
+  const col = n => { const p = document.createElement('i'); p.style.color = `var(${n})`; cv.after(p); const c = getComputedStyle(p).color; p.remove(); return c; };
+  const N = W < 700 ? S / 2 : S, pw = W / N, sy = H / (y1 - y0);
+  if (!HERO.base) {
+    HERO.hx = col('--hx'); HERO.eo = col('--eo'); HERO.bg = col('--bg');
+    const b = HERO.base = document.createElement('canvas'); b.width = W * dpr; b.height = H * dpr;
+    const x = b.getContext('2d'); x.scale(dpr, dpr);
+    const colr = (c, color, a, b2) => { x.fillStyle = color; const cx = (c + 0.5) * pw, L = []; for (let Y = a; Y <= b2; Y += 1.5) L.push([Y, heroVal(Math.floor(c * S / N), y0 + Y / sy) * pw * 0.5]); x.beginPath(); L.forEach(([Y, q], i) => i ? x.lineTo(cx - q, Y) : x.moveTo(cx - q, Y)); for (let i = L.length - 1; i >= 0; i--) x.lineTo(cx + L[i][1], L[i][0]); x.fill(); };
+    for (let c = 0; c < N; c++) {
+      const r = (HERO.rpe[Math.floor(c * S / N)] - y0) * sy;
+      colr(c, HERO.hx, 0, r - 7 * sy); colr(c, HERO.eo, r - 7 * sy - 1.5, r + 4 * sy); colr(c, HERO.hx, r + 4 * sy - 1.5, H);
+    }
+    x.globalCompositeOperation = 'destination-in'; const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#000'); g.addColorStop(.72, '#000'); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  }
+  if (cv.width !== HERO.base.width || cv.height !== HERO.base.height) { cv.width = HERO.base.width; cv.height = HERO.base.height; }
+  const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
+  const sw = Math.ceil(cv.width * shown); if (sw > 0) x.drawImage(HERO.base, 0, 0, sw, cv.height, 0, 0, sw, cv.height);
+  x.scale(dpr, dpr);
+  const c = Math.min(S - 1, Math.floor(at * S)), bx = at * W, pwid = Math.min(150, W * 0.28), right = bx + pwid + 16 < W, dir = right ? 1 : -1;
+  if (shown === 1) {
+    const g = x.createLinearGradient(bx, 0, bx + dir * (pwid + 30), 0); g.addColorStop(0, HERO.bg); g.addColorStop(.75, HERO.bg); g.addColorStop(1, HERO.bg.replace(/rgb\((.*)\)/, 'rgba($1, 0)'));
+    x.globalAlpha = .9; x.fillStyle = g; x.fillRect(right ? bx : bx - pwid - 30, 0, pwid + 30, H); x.globalAlpha = 1;
+    x.beginPath(); x.moveTo(bx, 0); for (let Y = 0; Y <= H; Y += 1.5) x.lineTo(bx + dir * (2 + heroVal(c, y0 + Y / sy) * pwid), Y); x.lineTo(bx, H); x.closePath();
+    x.fillStyle = HERO.eo; x.globalAlpha = .16; x.fill(); x.globalAlpha = 1; x.strokeStyle = HERO.eo; x.lineWidth = 1.5; x.stroke();
+  }
+  x.fillStyle = HERO.eo; x.fillRect(bx - 1, 0, 2, H);
+}
+
+// ---- Видео беті: мәтін жолдары видеомен бірге жүреді ----
+const VLINES = [
+  [1.6, 'Көзді кеспей-ақ, оның ішкі қабаттарын көруге бола ма?', 'Можно ли увидеть внутренние слои глаза, не разрезая его?', 'Can we see the inner layers of the eye without cutting it?'],
+  [5.9, 'Көз түбінде қалыңдығы жарты миллиметрге де жетпейтін тор қабық бар.', 'На глазном дне есть сетчатка: её толщина меньше половины миллиметра.', 'At the back of the eye lies the retina, less than half a millimeter thick.'],
+  [10.3, 'Біз дәл соның арқасында көреміз.', 'Именно благодаря ей мы видим.', 'It is what lets us see.'],
+  [13.2, 'Оның ішін көрсететін әдіс — оптикалық когеренттік томография, қысқаша ОКТ.', 'Метод, который показывает её изнутри, — оптическая когерентная томография, сокращённо ОКТ.', 'The method that shows its inside is optical coherence tomography, or OCT.'],
+  [19.6, 'Ол ультрадыбысқа ұқсайды, бірақ дыбыстың орнына көзге жарық жібереді.', 'Она похожа на ультразвук, но вместо звука направляет в глаз свет.', 'It resembles ultrasound, but sends light into the eye instead of sound.'],
+  [24.8, 'Жарық әр қабаттан шағылып, жаңғырық сияқты кері қайтады.', 'Свет отражается от каждого слоя и возвращается, как эхо.', 'Light reflects off each layer and returns like an echo.'],
+  [29.6, 'Аппарат оны айнадан қайтқан жарықпен салыстырып, әр қабаттың қандай тереңдікте жатқанын анықтайды.', 'Аппарат сравнивает его со светом, вернувшимся от зеркала, и определяет глубину каждого слоя.', 'The device compares it with light returned from a mirror and works out how deep each layer lies.'],
+  [36.5, 'Бір сәуле бір нүктені ғана өлшейді.', 'Один луч измеряет только одну точку.', 'One beam measures only one point.'],
+  [39.2, 'Ал сәуле қатарынан жылжығанда, тұтас кесінді шығады.', 'А когда луч сдвигается шаг за шагом, получается целый срез.', 'As the beam moves along, a full cross-section appears.'],
+  [43.8, 'Міне, сау тор қабық: ашық жолақтар жарықты көп шағылдырады, қараңғылары — аз.', 'Вот здоровая сетчатка: светлые полосы отражают много света, тёмные — мало.', 'Here is a healthy retina: bright bands reflect a lot of light, dark bands reflect little.'],
+  [51.2, 'Ал мына көзде тор қабықтың астына сұйықтық жиналған: ол қара қуыс болып көрінеді.', 'А в этом глазу под сетчаткой скопилась жидкость: она выглядит как тёмная полость.', 'In this eye, fluid has collected under the retina: it looks like a dark cavity.'],
+  [58.3, 'Кеспей, көзге тимей, бірнеше минутта.', 'Без разрезов, не касаясь глаза, за несколько минут.', 'No cutting, no touching the eye, in a few minutes.'],
+  [62.0, 'Ал суретке қарап, шешімді дәрігер қабылдайды.', 'А решение по снимку принимает врач.', 'And it is the doctor who reads the image and decides.'],
+];
+function renderVideo() {
+  const ol = $('vlines'); ol.innerHTML = '';
+  for (const v of VLINES) {
+    const li = el('li'), b = el('button'); b.type = 'button';
+    b.append(el('time', '', `0:${String(Math.floor(v[0])).padStart(2, '0')}`.replace(/^0:6(\d)$/, '1:0$1')), el('span', '', v[1 + LANGS.indexOf(LANG)]));
+    b.onclick = () => { $('film').currentTime = v[0] - 0.1; playFilm(); };
+    li.appendChild(b); ol.appendChild(li);
+  }
+  markLine();
+}
+function playFilm() { const p = $('film').play(); if (p) p.catch(() => { /* ойнату батырмасы видеоның өзінде бар */ }); }
+function markLine() {
+  const t = $('film').currentTime; let k = -1;
+  if (t > 0) VLINES.forEach((v, i) => { if (t >= v[0] - 0.2) k = i; });
+  [...$('vlines').querySelectorAll('button')].forEach((b, i) => i === k ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+}
+$('film').addEventListener('timeupdate', markLine);
+$('film').addEventListener('seeked', markLine);
+$('vposter').addEventListener('click', () => playFilm());
 
 function renderSamples() {
   const box = $('samples'); box.innerHTML = '';
@@ -2032,7 +2222,7 @@ function renderLayers() {
     const b = el('button', 'lyr'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
     const sw = el('span', 'sw'); sw.style.background = `rgb(${L.g},${L.g},${L.g})`;
     const lt = LT(i);
-    const tx = el('span'); tx.append(el('span', 'ln', lt.n), document.createTextNode(' '), el('span', 'lr', `· ${lt.r} · ${T().zoneLbl}: ${ZONES()[L.z].toLowerCase()}`));
+    const tx = el('span'); tx.append(el('span', 'ln', lt.n), document.createTextNode(' '), el('span', 'lr', `${lt.r}; ${T().zoneLbl}: ${ZONES()[L.z].toLowerCase()}`));
     b.append(sw, tx, el('span', 'ld', lt.d));
     b.onclick = () => pick(i);
     li.appendChild(b); list.appendChild(li); return b;
@@ -2387,7 +2577,7 @@ function setLang(l, save = true) {
     try { const u = new URL(location.href); if (l === 'kk') u.searchParams.delete('lang'); else u.searchParams.set('lang', l); history.replaceState(history.state, '', u); } catch { /* */ }
   }
   applyStatic(); markSwitcher(); markNav();
-  renderLayers();
+  renderLayers(); renderVideo();
   if (cfg) { renderSamples(); renderAbout(); renderWhyTable(); }
   for (const it of items) if (it.status === 'done' && !it.draftEdited) it.draft = draftText(it);
   if (items.length) { renderQueue(); showCurrent(); renderSummary(); }
@@ -2396,7 +2586,7 @@ function setLang(l, save = true) {
 }
 
 // Оқиғалар
-$('file').addEventListener('change', e => { const f = [...e.target.files]; if (f.length) addFiles(f); e.target.value = ''; });
+$('file').addEventListener('change', e => { const f = [...e.target.files]; if (f.length) { addFiles(f); $('tool').scrollIntoView({ block: 'start' }); } e.target.value = ''; });
 const drop = $('viewer');
 drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
 drop.addEventListener('dragleave', () => drop.classList.remove('over'));
@@ -2421,7 +2611,7 @@ $('loadnormal').addEventListener('click', async () => {
   const s = (cfg && cfg.samples || []).find(x => x.file === 'sample_normal.png'); if (!s) return;
   const bl = await (await fetch(s.file)).blob();
   addFiles([{ blob: bl, sample: s }]);
-  $('tool').scrollIntoView({ block: 'start' });
+  location.hash = '#tool';
 });
 $('selftest').addEventListener('click', selfTest);
 boot();
