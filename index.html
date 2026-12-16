@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Томограмманы оқуға көмекші</title>
+<meta name="claude:search" content="A browser tool that analyzes a retinal optical coherence tomography scan and shows likely diagnoses, a heat map and histological zones, with a PDF report. It has explainer pages on how the scan works and how heat maps are built. The interface switches between Kazakh, Russian and English. Dark viewer panel beside a white report sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -157,16 +158,22 @@ nav.toc a[aria-current=page]{border-bottom-color:var(--acc);font-weight:600}
 @media(max-width:900px){.grid,.cols,.split{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.ctl input[type=range]{width:90px}.dx.top .nm{font-size:17px}.qi{width:96px}}
 @media(prefers-reduced-motion:reduce){#loadbar{transition:none}html{scroll-behavior:auto}}
+.langbar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-bottom:4px}
+.langbar button{font:600 14px "Noto Sans",sans-serif;min-height:34px;padding:0 13px;border-radius:17px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.langbar button:hover{border-color:var(--acc)}
+.langbar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.thumb span,.qr{hyphens:auto;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <header class="band top"><div class="wrap">
+  <div id="langbar" class="langbar" role="group" aria-label="Тіл · Язык · Language"><button type="button" data-lang="kk" lang="kk" aria-pressed="true">Қазақша</button><button type="button" data-lang="ru" lang="ru" aria-pressed="false">Русский</button><button type="button" data-lang="en" lang="en" aria-pressed="false">English</button></div>
   <div class="toprow">
-    <div><h1>Томограмманы оқуға көмекші <span class="ver">3-нұсқа · 9 класс</span></h1>
-    <p class="sub">Оптикалық когеренттік томограмма: ықтимал диагноздар, жылу картасы және гистологиялық аймақтар</p></div>
-    <p class="priv">Модель браузеріңіздің ішінде жұмыс істейді: суреттер ешқайда жіберілмейді, компьютеріңізден шықпайды. Ғылыми прототип, медициналық құрал емес.</p>
+    <div><h1 data-i18n="top.1">Томограмманы оқуға көмекші <span class="ver">3-нұсқа · 9 класс</span></h1>
+    <p class="sub" data-i18n="top.2">Оптикалық когеренттік томограмма: ықтимал диагноздар, жылу картасы және гистологиялық аймақтар</p></div>
+    <p class="priv" data-i18n="top.3">Модель браузеріңіздің ішінде жұмыс істейді: суреттер ешқайда жіберілмейді, компьютеріңізден шықпайды. Ғылыми прототип, медициналық құрал емес.</p>
   </div>
-  <nav class="toc" aria-label="Бөлімдер">
+  <nav class="toc" aria-label="Бөлімдер" data-i18n-attr="aria-label:top.4" data-i18n="top.5">
     <a href="#tool">Талдау</a><a href="#layers">Қалыпты тор қабық қабаттары</a><a href="#why">Модель неге сүйенеді</a><a href="#about">Модель туралы</a>
     <span class="tocsep" aria-hidden="true"></span>
     <span class="toclbl">Түсіндірме беті:</span><a href="#oct" class="pg">Оптикалық когеренттік томография деген не</a><a href="#heatmap" class="pg">Жылу картасы деген не</a>
@@ -174,77 +181,77 @@ nav.toc a[aria-current=page]{border-bottom-color:var(--acc);font-weight:600}
 </div></header>
 
 <main class="band work" id="tool" data-view="main"><div class="wrap grid">
-  <section id="viewer" aria-label="Томограмма">
+  <section id="viewer" aria-label="Томограмма" data-i18n-attr="aria-label:viewer.1">
     <div id="empty">
       <div>
-        <strong style="font-size:19px">Томограммаларды осында сүйреп әкеліңіз</strong>
-        <p>немесе файлдарды таңдаңыз — бірден бірнеше сурет жүктеуге болады. Сары дақ арқылы өтетін бір көлденең кесінді (PNG, JPEG). Сурет ортасынан шаршы етіп кесіледі.</p>
-        <label class="btn" for="file">Суреттерді таңдау</label>
+        <strong style="font-size:19px" data-i18n="viewer.2">Томограммаларды осында сүйреп әкеліңіз</strong>
+        <p data-i18n="viewer.3">немесе файлдарды таңдаңыз — бірден бірнеше сурет жүктеуге болады. Сары дақ арқылы өтетін бір көлденең кесінді (PNG, JPEG). Сурет ортасынан шаршы етіп кесіледі.</p>
+        <label class="btn" for="file" data-i18n="viewer.4">Суреттерді таңдау</label>
       </div>
     </div>
     <div id="stage" hidden>
-      <canvas id="view" width="896" height="896" aria-label="Талданған томограмма"></canvas>
+      <canvas id="view" width="896" height="896" aria-label="Талданған томограмма" data-i18n-attr="aria-label:viewer.5"></canvas>
       <div class="ctl">
-        <label><input type="checkbox" id="t-heat" checked> Жылу картасы</label>
-        <label><input type="checkbox" id="t-lines" checked> Шекаралар</label>
-        <label><input type="checkbox" id="t-zones"> Аймақтар</label>
-        <label>Мөлдірлік <input type="range" id="alpha" min="0.1" max="0.8" step="0.05" value="0.4"></label>
+        <label><input type="checkbox" id="t-heat" checked> <span data-i18n="viewer.6">Жылу картасы</span></label>
+        <label><input type="checkbox" id="t-lines" checked> <span data-i18n="viewer.7">Шекаралар</span></label>
+        <label><input type="checkbox" id="t-zones"> <span data-i18n="viewer.8">Аймақтар</span></label>
+        <label><span data-i18n="viewer.9">Мөлдірлік</span> <input type="range" id="alpha" min="0.1" max="0.8" step="0.05" value="0.4"></label>
       </div>
-      <div class="key"><span><i style="background:#7dff4a"></i>ішкі шектеуші мембрана</span><span><i style="background:repeating-linear-gradient(90deg,#ff4fb8 0 6px,transparent 6px 9px)"></i>пигментті эпителий</span><span>көрсетілген сурет — модель көретін 224×224 шаршы</span></div>
+      <div class="key" data-i18n="viewer.10"><span><i style="background:#7dff4a"></i>ішкі шектеуші мембрана</span><span><i style="background:repeating-linear-gradient(90deg,#ff4fb8 0 6px,transparent 6px 9px)"></i>пигментті эпителий</span><span>көрсетілген сурет — модель көретін 224×224 шаршы</span></div>
     </div>
     <div class="queue" id="qbox" hidden>
-      <div class="qhead"><h3 id="qtitle">Жүктелген суреттер</h3>
-        <span><label class="btn ghost" for="file">Сурет қосу</label> <button class="btn ghost" type="button" id="qclear">Тізімді тазалау</button></span></div>
+      <div class="qhead"><h3 id="qtitle" data-i18n="viewer.11">Жүктелген суреттер</h3>
+        <span><label class="btn ghost" for="file" data-i18n="viewer.12">Сурет қосу</label> <button class="btn ghost" type="button" id="qclear" data-i18n="viewer.13">Тізімді тазалау</button></span></div>
       <div id="queue" role="list"></div>
     </div>
     <input type="file" id="file" accept="image/*" multiple hidden>
-    <p id="status">Модель жүктелуде…</p>
+    <p id="status" data-i18n="viewer.14">Модель жүктелуде…</p>
     <div id="load"><span id="loadbar"></span></div>
-    <div class="samples"><h3>Мысал суреттер (модель оқу кезінде көрмеген тест суреттері)</h3><div id="samples"></div></div>
+    <div class="samples"><h3 data-i18n="viewer.15">Мысал суреттер (модель оқу кезінде көрмеген тест суреттері)</h3><div id="samples"></div></div>
   </section>
 
   <section id="report" aria-live="polite">
-    <div class="rhead"><h2>Есеп</h2><p id="fname"></p></div>
-    <p class="idle">Томограмманы жүктегенде мұнда ықтимал диагноздар, модельдің неге сүйенгені, назардың гистологиялық аймақтарға бөлінуі және сипаттама жобасы шығады. Нәтижені PDF түрінде жүктеп алуға болады.</p>
+    <div class="rhead"><h2 data-i18n="report.1">Есеп</h2><p id="fname"></p></div>
+    <p class="idle" data-i18n="report.2">Томограмманы жүктегенде мұнда ықтимал диагноздар, модельдің неге сүйенгені, назардың гистологиялық аймақтарға бөлінуі және сипаттама жобасы шығады. Нәтижені PDF түрінде жүктеп алуға болады.</p>
     <div class="res">
       <p class="flag" id="flag" hidden></p>
-      <h3>Ықтимал диагноздар</h3>
+      <h3 data-i18n="report.3">Ықтимал диагноздар</h3>
       <ol class="dxl" id="dx"></ol>
       <p id="truth" hidden></p>
-      <h3>Модель неге сүйенді</h3>
+      <h3 data-i18n="report.4">Модель неге сүйенді</h3>
       <div class="why"><dl id="whybox"></dl></div>
-      <h3>Модель қайда қарады</h3>
-      <p class="cap">Жылу картасы қай диагноз үшін көрсетілсін (<a href="#heatmap">жылу картасы деген не?</a>):</p>
+      <h3 data-i18n="report.5">Модель қайда қарады</h3>
+      <p class="cap" data-i18n="report.6">Жылу картасы қай диагноз үшін көрсетілсін (<a href="#heatmap">жылу картасы деген не?</a>):</p>
       <div class="chips" id="mapcls"></div>
       <p class="cap" id="zcap"></p>
       <div id="zones"></div>
       <p class="note" id="zwarn" hidden></p>
-      <p class="cap">Аймақтар автоматты табылған екі сызыққа сүйенеді. Ауыр ісінуде пигментті эпителий сызығы қате табылуы мүмкін, сондықтан сызықтарды суреттен тексеріңіз.</p>
-      <h3>Сипаттама жобасы</h3>
-      <textarea id="draft" aria-label="Сипаттама жобасы"></textarea>
-      <div class="row"><button class="btn ghost" type="button" id="copy">Көшіру</button><span class="cap">Мәтінді түзетуге болады — PDF-ке түзетілген мәтін шығады.</span></div>
-      <h3>Нәтижені PDF түрінде алу</h3>
-      <div class="row"><button class="btn" type="button" id="pdf1">Осы суреттің PDF есебі</button><button class="btn ghost" type="button" id="pdfall" hidden>Барлық суреттің PDF есебі</button></div>
+      <p class="cap" data-i18n="report.7">Аймақтар автоматты табылған екі сызыққа сүйенеді. Ауыр ісінуде пигментті эпителий сызығы қате табылуы мүмкін, сондықтан сызықтарды суреттен тексеріңіз.</p>
+      <h3 data-i18n="report.8">Сипаттама жобасы</h3>
+      <textarea id="draft" aria-label="Сипаттама жобасы" data-i18n-attr="aria-label:report.9"></textarea>
+      <div class="row"><button class="btn ghost" type="button" id="copy" data-i18n="report.10">Көшіру</button><span class="cap" data-i18n="report.11">Мәтінді түзетуге болады — PDF-ке түзетілген мәтін шығады.</span></div>
+      <h3 data-i18n="report.12">Нәтижені PDF түрінде алу</h3>
+      <div class="row"><button class="btn" type="button" id="pdf1" data-i18n="report.13">Осы суреттің PDF есебі</button><button class="btn ghost" type="button" id="pdfall" hidden data-i18n="report.14">Барлық суреттің PDF есебі</button></div>
       <p id="pdfout" class="cap"></p>
     </div>
-    <p class="disc">Бұл құрал дәрігерді алмастырмайды. Ол тек ықтимал нұсқаларды және модель назар аударған аймақты көрсетеді; соңғы шешімді әрдайым дәрігер қабылдайды.</p>
+    <p class="disc" data-i18n="report.15">Бұл құрал дәрігерді алмастырмайды. Ол тек ықтимал нұсқаларды және модель назар аударған аймақты көрсетеді; соңғы шешімді әрдайым дәрігер қабылдайды.</p>
   </section>
 </div></main>
 
 <section class="band" id="summary" data-view="main" hidden><div class="wrap">
-  <h2>Барлық суреттердің қорытындысы</h2>
-  <p class="cap">Жолды басқанда сурет жоғарыдағы панельде ашылады.</p>
-  <div class="tscroll"><table><thead><tr><th class="num">№</th><th>Файл</th><th>Ең ықтимал диагноз</th><th class="num">Ықтималдық</th><th>Екінші нұсқа</th><th>Белгі</th></tr></thead><tbody id="sumtab"></tbody></table></div>
+  <h2 data-i18n="summary.1">Барлық суреттердің қорытындысы</h2>
+  <p class="cap" data-i18n="summary.2">Жолды басқанда сурет жоғарыдағы панельде ашылады.</p>
+  <div class="tscroll"><table><thead><tr data-i18n="summary.3"><th class="num">№</th><th>Файл</th><th>Ең ықтимал диагноз</th><th class="num">Ықтималдық</th><th>Екінші нұсқа</th><th>Белгі</th></tr></thead><tbody id="sumtab"></tbody></table></div>
 </div></section>
 
 <section class="band page" id="oct" data-view="info"><div class="wrap">
-  <p class="kicker">Түсіндірме беті · Әдіс</p>
-  <h2>Оптикалық когеренттік томография деген не?</h2>
-  <p class="lead">Көздің ішкі қабықтарының көлденең кесіндісін жарықтың көмегімен, кесіп-тілмей, бірнеше секундта алатын зерттеу. Ультрадыбыстық зерттеуге ұқсайды, бірақ дыбыстың орнына жақын инфрақызыл жарық қолданылады, сондықтан кескін гистологиялық препаратқа жақын егжей-тегжеймен көрінеді.</p>
+  <p class="kicker" data-i18n="oct.1">Түсіндірме беті · Әдіс</p>
+  <h2 data-i18n="oct.2">Оптикалық когеренттік томография деген не?</h2>
+  <p class="lead" data-i18n="oct.3">Көздің ішкі қабықтарының көлденең кесіндісін жарықтың көмегімен, кесіп-тілмей, бірнеше секундта алатын зерттеу. Ультрадыбыстық зерттеуге ұқсайды, бірақ дыбыстың орнына жақын инфрақызыл жарық қолданылады, сондықтан кескін гистологиялық препаратқа жақын егжей-тегжеймен көрінеді.</p>
   <div class="split">
     <figure class="fig">
       <svg viewBox="0 0 640 330" role="img" aria-labelledby="octfig-t" id="octfig">
-        <title id="octfig-t">Интерферометрдің сызбасы: жарық көзінен шыққан сәуле екіге бөлініп, тірек айна мен көзден шағылады, детекторда қосылады; одан A-скан, ал көп A-сканнан B-скан алынады</title>
+        <title id="octfig-t" data-i18n="oct.4">Интерферометрдің сызбасы: жарық көзінен шыққан сәуле екіге бөлініп, тірек айна мен көзден шағылады, детекторда қосылады; одан A-скан, ал көп A-сканнан B-скан алынады</title>
         <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
         <g fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--mut)">
           <path d="M134 130 H222" marker-end="url(#ah)"/>
@@ -255,128 +262,128 @@ nav.toc a[aria-current=page]{border-bottom-color:var(--acc);font-weight:600}
           <path d="M470 252 H500" marker-end="url(#ah)"/>
         </g>
         <g font-family="Noto Sans, sans-serif" font-size="13" fill="currentColor" style="color:var(--ink)">
-          <rect x="6" y="104" width="128" height="52" rx="8" fill="var(--bg)" stroke="currentColor"/>
-          <text x="70" y="126" text-anchor="middle" font-weight="600">Жарық көзі</text><text x="70" y="144" text-anchor="middle" font-size="11.5" fill="var(--mut)">≈ 840–870 нанометр</text>
+          <rect x="2" y="104" width="136" height="52" rx="8" fill="var(--bg)" stroke="currentColor"/>
+          <text x="70" y="126" text-anchor="middle" font-weight="600" data-i18n="oct.5">Жарық көзі</text><text x="70" y="144" text-anchor="middle" font-size="11.5" fill="var(--mut)" data-i18n="oct.6">≈ 840–870 нанометр</text>
           <rect x="222" y="112" width="36" height="36" fill="var(--bg)" stroke="currentColor" transform="rotate(45 240 130)"/>
-          <text x="226" y="176" text-anchor="end" font-size="11.5" fill="var(--mut)">сәуле бөлгіш</text>
+          <text x="226" y="176" text-anchor="end" font-size="11.5" fill="var(--mut)" data-i18n="oct.7">сәуле бөлгіш</text>
           <rect x="196" y="22" width="88" height="10" fill="currentColor"/>
-          <text x="296" y="32" font-weight="600">Тірек айна</text><text x="296" y="49" font-size="11.5" fill="var(--mut)">жолдың белгілі ұзындығы</text>
+          <text x="296" y="32" font-weight="600" data-i18n="oct.8">Тірек айна</text><text x="296" y="49" font-size="11.5" fill="var(--mut)" data-i18n="oct.9">жолдың белгілі ұзындығы</text>
           <circle cx="430" cy="130" r="52" fill="var(--bg)" stroke="currentColor"/>
           <ellipse cx="386" cy="130" rx="9" ry="26" fill="none" stroke="currentColor"/>
           <path d="M470 96 A52 52 0 0 1 470 164" stroke="#ff4fb8" stroke-width="5" fill="none"/>
-          <text x="500" y="102" font-weight="600">Көз</text>
-          <text x="500" y="122" font-size="11.5" fill="var(--mut)">тор қабық</text><text x="500" y="138" font-size="11.5" fill="var(--mut)">әр қабаттан</text><text x="500" y="154" font-size="11.5" fill="var(--mut)">шағылады</text>
+          <text x="500" y="102" font-weight="600" data-i18n="oct.10">Көз</text>
+          <text x="500" y="122" font-size="11.5" fill="var(--mut)" data-i18n="oct.11">тор қабық</text><text x="500" y="138" font-size="11.5" fill="var(--mut)" data-i18n="oct.12">әр қабаттан</text><text x="500" y="154" font-size="11.5" fill="var(--mut)" data-i18n="oct.13">шағылады</text>
           <rect x="186" y="214" width="110" height="76" rx="8" fill="var(--bg)" stroke="currentColor"/>
-          <text x="241" y="244" text-anchor="middle" font-weight="600">Детектор</text><text x="241" y="262" text-anchor="middle" font-size="11.5" fill="var(--mut)">интерференция</text><text x="241" y="277" text-anchor="middle" font-size="11.5" fill="var(--mut)">→ тереңдік</text>
+          <text x="241" y="244" text-anchor="middle" font-weight="600" data-i18n="oct.14">Детектор</text><text x="241" y="262" text-anchor="middle" font-size="11.5" fill="var(--mut)" data-i18n="oct.15">интерференция</text><text x="241" y="277" text-anchor="middle" font-size="11.5" fill="var(--mut)" data-i18n="oct.16">→ тереңдік</text>
           <g transform="translate(376 214)"><rect width="94" height="76" rx="8" fill="var(--bg)" stroke="currentColor"/>
             <path d="M14 66 L22 60 L26 30 L30 58 L38 54 L44 18 L50 50 L58 44 L64 12 L70 56 L80 60" fill="none" stroke="#ff4fb8" stroke-width="1.8"/>
-            <text x="47" y="-6" text-anchor="middle" font-weight="600">A-скан</text></g>
+            <text x="47" y="-6" text-anchor="middle" font-weight="600" data-i18n="oct.17">A-скан</text></g>
           <g transform="translate(500 200)"><rect width="126" height="104" rx="8" fill="#0b0e10"/>
             <path d="M8 40 C40 38 50 52 63 52 C76 52 86 38 118 40 L118 46 C86 44 76 60 63 60 C50 60 40 44 8 46 Z" fill="#d8d8d8"/>
             <path d="M8 50 C40 48 52 68 63 68 C74 68 86 48 118 50 L118 74 L8 74 Z" fill="#5a5a5a"/>
             <rect x="8" y="74" width="110" height="5" fill="#f4f4f4"/><rect x="8" y="79" width="110" height="18" fill="#3a3a3a"/>
-            <text x="63" y="-6" text-anchor="middle" font-weight="600" fill="var(--ink)">B-скан (кесінді)</text></g>
+            <text x="63" y="-6" text-anchor="middle" font-weight="600" fill="var(--ink)" data-i18n="oct.18">B-скан (кесінді)</text></g>
         </g>
       </svg>
-      <figcaption>Жарық екіге бөлінеді: бір бөлігі тірек айнадан, екіншісі тор қабықтың әр қабатынан шағылады. Екі сәуле детекторда қосылғанда пайда болатын интерференция әр тереңдіктен қанша жарық қайтқанын көрсетеді — бұл бір нүктедегі тереңдік профилі (A-скан). Сәулені көлденең жылжытып, көп A-сканды қатар қойса, кесінді (B-скан) шығады. Сайт осындай бір B-сканды талдайды.</figcaption>
+      <figcaption data-i18n="oct.19">Жарық екіге бөлінеді: бір бөлігі тірек айнадан, екіншісі тор қабықтың әр қабатынан шағылады. Екі сәуле детекторда қосылғанда пайда болатын интерференция әр тереңдіктен қанша жарық қайтқанын көрсетеді — бұл бір нүктедегі тереңдік профилі (A-скан). Сәулені көлденең жылжытып, көп A-сканды қатар қойса, кесінді (B-скан) шығады. Сайт осындай бір B-сканды талдайды.</figcaption>
     </figure>
     <div>
-      <h3 style="margin-top:0">Неге гистологияға ұқсайды</h3>
-      <p>Кескіннің жарықтығы тіннің жарықты шашырату қабілетіне байланысты. Көлденең жатқан талшықтар мен синапстар (жүйке талшықтары қабаты, торлы қабаттар) және меланинге бай пигментті эпителий жарықты көп шағылдырады — олар <b>ашық</b> болып көрінеді. Жасуша ядролары тығыз орналасқан ядролық қабаттар мен сұйықтық жарықты аз шағылдырады — олар <b>қараңғы</b>.</p>
-      <p>Сондықтан томограммадағы жолақтар гематоксилин-эозинмен боялған тор қабық препаратының қабаттарына сәйкес келеді: торлы қабаттар — ашық, ядролық қабаттар — қараңғы. Бұл әдісті кейде «оптикалық биопсия» деп атайды.</p>
-      <h3>Клиникада не үшін қолданылады</h3>
+      <h3 style="margin-top:0" data-i18n="oct.20">Неге гистологияға ұқсайды</h3>
+      <p data-i18n="oct.21">Кескіннің жарықтығы тіннің жарықты шашырату қабілетіне байланысты. Көлденең жатқан талшықтар мен синапстар (жүйке талшықтары қабаты, торлы қабаттар) және меланинге бай пигментті эпителий жарықты көп шағылдырады — олар <b>ашық</b> болып көрінеді. Жасуша ядролары тығыз орналасқан ядролық қабаттар мен сұйықтық жарықты аз шағылдырады — олар <b>қараңғы</b>.</p>
+      <p data-i18n="oct.22">Сондықтан томограммадағы жолақтар гематоксилин-эозинмен боялған тор қабық препаратының қабаттарына сәйкес келеді: торлы қабаттар — ашық, ядролық қабаттар — қараңғы. Бұл әдісті кейде «оптикалық биопсия» деп атайды.</p>
+      <h3 data-i18n="oct.23">Клиникада не үшін қолданылады</h3>
       <ul class="lim">
-        <li>Сары дақ ауруларын анықтау: ісіну, неоваскуляризация, друзалар, тесік, эпиретиналды мембрана.</li>
-        <li>Тор қабықтың және жүйке талшықтары қабатының қалыңдығын өлшеу (глаукомада).</li>
-        <li>Емнің нәтижесін бақылау: мысалы, тамыр өсуін тежейтін препарат енгізгеннен кейін сұйықтықтың азаюы.</li>
+        <li data-i18n="oct.24">Сары дақ ауруларын анықтау: ісіну, неоваскуляризация, друзалар, тесік, эпиретиналды мембрана.</li>
+        <li data-i18n="oct.25">Тор қабықтың және жүйке талшықтары қабатының қалыңдығын өлшеу (глаукомада).</li>
+        <li data-i18n="oct.26">Емнің нәтижесін бақылау: мысалы, тамыр өсуін тежейтін препарат енгізгеннен кейін сұйықтықтың азаюы.</li>
       </ul>
-      <p class="cap" style="margin-top:10px">Әдісті 1991 жылы Хуанг пен әріптестері ұсынған. Бұл жобадағы суреттер үш аппараттан алынған: Heidelberg Spectralis (Kermany жинағы), Optovue Avanti (OCTDL жинағы) және Zeiss Cirrus (OCTID жинағы).</p>
+      <p class="cap" style="margin-top:10px" data-i18n="oct.27">Әдісті 1991 жылы Хуанг пен әріптестері ұсынған. Бұл жобадағы суреттер үш аппараттан алынған: Heidelberg Spectralis (Kermany жинағы), Optovue Avanti (OCTDL жинағы) және Zeiss Cirrus (OCTID жинағы).</p>
     </div>
   </div>
   <div class="facts">
-    <div class="fact"><b>5–7 микрометр</b><p>тереңдік бойынша ажыратымдылық (спектрлік аппараттар) — жасуша қабаттарын ажыратуға жетеді</p></div>
-    <div class="fact"><b>Тиіспейді</b><p>көзге тимейді, контраст заты енгізілмейді; зерттеу бірнеше секунд алады</p></div>
-    <div class="fact"><b>A-скан → B-скан</b><p>бір нүктенің тереңдік профилі → көлденең кесінді → көп кесіндіден көлем</p></div>
-    <div class="fact"><b>Ашық / қараңғы</b><p>ашық — жарықты көп шағылдыратын тін, қараңғы — ядролар мен сұйықтық</p></div>
+    <div class="fact"><b data-i18n="oct.28">5–7 микрометр</b><p data-i18n="oct.29">тереңдік бойынша ажыратымдылық (спектрлік аппараттар) — жасуша қабаттарын ажыратуға жетеді</p></div>
+    <div class="fact"><b data-i18n="oct.30">Тиіспейді</b><p data-i18n="oct.31">көзге тимейді, контраст заты енгізілмейді; зерттеу бірнеше секунд алады</p></div>
+    <div class="fact"><b data-i18n="oct.32">A-скан → B-скан</b><p data-i18n="oct.33">бір нүктенің тереңдік профилі → көлденең кесінді → көп кесіндіден көлем</p></div>
+    <div class="fact"><b data-i18n="oct.34">Ашық / қараңғы</b><p data-i18n="oct.35">ашық — жарықты көп шағылдыратын тін, қараңғы — ядролар мен сұйықтық</p></div>
   </div>
 </div></section>
 
 <section class="band sect lower" id="layers" data-view="main"><div class="wrap">
-  <p class="kicker">Гистология</p>
-  <h2>Қалыпты томограммада көрінетін тор қабық қабаттары</h2>
-  <p class="lead">Жоғарыдан (шыны тәрізді дене жақтан) төменге (тамырлы қабыққа) қарай. Сызбадағы немесе тізімдегі қабатты басыңыз — оның жасушалары мен томограммадағы көрінісі ашылады.</p>
+  <p class="kicker" data-i18n="layers.1">Гистология</p>
+  <h2 data-i18n="layers.2">Қалыпты томограммада көрінетін тор қабық қабаттары</h2>
+  <p class="lead" data-i18n="layers.3">Жоғарыдан (шыны тәрізді дене жақтан) төменге (тамырлы қабыққа) қарай. Сызбадағы немесе тізімдегі қабатты басыңыз — оның жасушалары мен томограммадағы көрінісі ашылады.</p>
   <div class="split">
     <figure class="fig" style="background:#0b0e10">
-      <svg id="layers-svg" viewBox="0 0 640 400" role="img" aria-label="Сары дақ арқылы өтетін қалыпты кесіндінің сызбасы, қабаттары жарықтығына сай боялған"></svg>
-      <figcaption style="color:#aab4ba">Сызба (масштабсыз). Ортасында — сары дақ шұңқыры: мұнда ішкі қабаттар шетке ығысқан, тек фоторецепторлар қалады. Сол жақтағы бояу — сайттағы төрт аймақ. <button class="btn ghost" type="button" id="loadnormal" style="min-height:36px;font-size:14px;margin-top:6px;color:#e9eef1">Нақты қалыпты томограмманы талдауға ашу</button></figcaption>
+      <svg id="layers-svg" viewBox="0 0 640 400" role="img" aria-label="Сары дақ арқылы өтетін қалыпты кесіндінің сызбасы, қабаттары жарықтығына сай боялған" data-i18n-attr="aria-label:layers.4"></svg>
+      <figcaption style="color:#aab4ba"><span data-i18n="layers.5">Сызба (масштабсыз). Ортасында — сары дақ шұңқыры: мұнда ішкі қабаттар шетке ығысқан, тек фоторецепторлар қалады. Сол жақтағы бояу — сайттағы төрт аймақ.</span> <button class="btn ghost" type="button" id="loadnormal" style="min-height:36px;font-size:14px;margin-top:6px;color:#e9eef1" data-i18n="layers.6">Нақты қалыпты томограмманы талдауға ашу</button></figcaption>
     </figure>
     <ul class="lyrlist" id="lyrlist"></ul>
   </div>
 </div></section>
 
 <section class="band sect" id="why" data-view="main"><div class="wrap">
-  <p class="kicker">Түсіндірме</p>
-  <h2>Модель неге сүйеніп жауап береді?</h2>
-  <p class="lead">Модель дәрігер сияқты «ережемен» ойламайды: ол 39 558 белгіленген томограммадан қай кескін үлгісі қай диагнозға сай келетінін үйренген. Біз оның жауабын үш жолмен тексереміз: ықтималдық, жылу картасы және назардың гистологиялық аймақтарға бөлінуі.</p>
+  <p class="kicker" data-i18n="why.1">Түсіндірме</p>
+  <h2 data-i18n="why.2">Модель неге сүйеніп жауап береді?</h2>
+  <p class="lead" data-i18n="why.3">Модель дәрігер сияқты «ережемен» ойламайды: ол 39 558 белгіленген томограммадан қай кескін үлгісі қай диагнозға сай келетінін үйренген. Біз оның жауабын үш жолмен тексереміз: ықтималдық, жылу картасы және назардың гистологиялық аймақтарға бөлінуі.</p>
   <ol class="steps">
-    <li><b>Суретті дайындау</b>Сұр түске айналдырылып, ортасынан шаршы етіп кесіліп, 224×224 пиксельге кішірейтіледі.</li>
-    <li><b>Белгілерді табу</b>ResNet-50 желісінің 50 қабаты біртіндеп күрделірек үлгілерді табады: алдымен жиектер мен жолақтар, содан кейін текстура (кисталар, толқынды эпителий), соңында тұтас көрініс. Нәтижесі — 2048 белгі картасы (7×7 тор).</li>
-    <li><b>Ықтималдық</b>Әр белгі картасы әр диагнозға «дауыс береді» (сызықтық қабаттың салмағы). Ұпайлар температуралық масштабтаумен түзетіліп, 9 класс бойынша ықтималдыққа айналады. Сурет пен оның айнадай көшірмесінің нәтижесі орташаланады.</li>
-    <li><b>Жылу картасы</b>Белгі карталары таңдалған диагноздың салмақтарымен қосылады: қызыл жер — осы диагнозға ең көп «дауыс берген» аймақ. Бұл модельде бұл әдіс Grad-CAM-ға тең. <a href="#heatmap">Жылу картасы деген не — түсіндірме бетінде.</a></li>
-    <li><b>Гистологиялық тексеру</b>Суретте ішкі шектеуші мембрана мен пигментті эпителий автоматты табылып, тор қабық төрт аймаққа бөлінеді. Назардың қай аймаққа түскені сол аурудың зақымдалатын қабатымен салыстырылады.</li>
+    <li data-i18n="why.4"><b>Суретті дайындау</b>Сұр түске айналдырылып, ортасынан шаршы етіп кесіліп, 224×224 пиксельге кішірейтіледі.</li>
+    <li data-i18n="why.5"><b>Белгілерді табу</b>ResNet-50 желісінің 50 қабаты біртіндеп күрделірек үлгілерді табады: алдымен жиектер мен жолақтар, содан кейін текстура (кисталар, толқынды эпителий), соңында тұтас көрініс. Нәтижесі — 2048 белгі картасы (7×7 тор).</li>
+    <li data-i18n="why.6"><b>Ықтималдық</b>Әр белгі картасы әр диагнозға «дауыс береді» (сызықтық қабаттың салмағы). Ұпайлар температуралық масштабтаумен түзетіліп, 9 класс бойынша ықтималдыққа айналады. Сурет пен оның айнадай көшірмесінің нәтижесі орташаланады.</li>
+    <li data-i18n="why.7"><b>Жылу картасы</b>Белгі карталары таңдалған диагноздың салмақтарымен қосылады: қызыл жер — осы диагнозға ең көп «дауыс берген» аймақ. Бұл модельде бұл әдіс Grad-CAM-ға тең. <a href="#heatmap">Жылу картасы деген не — түсіндірме бетінде.</a></li>
+    <li data-i18n="why.8"><b>Гистологиялық тексеру</b>Суретте ішкі шектеуші мембрана мен пигментті эпителий автоматты табылып, тор қабық төрт аймаққа бөлінеді. Назардың қай аймаққа түскені сол аурудың зақымдалатын қабатымен салыстырылады.</li>
   </ol>
-  <h3 style="margin-top:26px">Әр диагноз үшін дәрігер не іздейді және модель қайда қарады</h3>
+  <h3 style="margin-top:26px" data-i18n="why.9">Әр диагноз үшін дәрігер не іздейді және модель қайда қарады</h3>
   <div class="tscroll"><table>
-    <thead><tr><th>Диагноз</th><th>Томограммадағы белгі (гистологиялық негіз)</th><th>Модель назары (жоба нәтижелері)</th></tr></thead>
+    <thead><tr data-i18n="why.10"><th>Диагноз</th><th>Томограммадағы белгі (гистологиялық негіз)</th><th>Модель назары (жоба нәтижелері)</th></tr></thead>
     <tbody id="whytab"></tbody>
   </table></div>
-  <p class="cap" style="margin-top:8px">Сандар — 2-кезеңде 7 класты модельде өлшенген назардың медианасы (ауру / сол аппараттың қалыпты көзі). Сары дақ тесігі мен орталық серозды ретинопатия — 5-кезеңнің жылу карталарын көзбен бағалау.</p>
-  <h3 style="margin-top:22px">Модель қай кезде қателесуі мүмкін</h3>
+  <p class="cap" style="margin-top:8px" data-i18n="why.11">Сандар — 2-кезеңде 7 класты модельде өлшенген назардың медианасы (ауру / сол аппараттың қалыпты көзі). Сары дақ тесігі мен орталық серозды ретинопатия — 5-кезеңнің жылу карталарын көзбен бағалау.</p>
+  <h3 style="margin-top:22px" data-i18n="why.12">Модель қай кезде қателесуі мүмкін</h3>
   <ul class="lim">
-    <li><b>Гистологиялық емес белгіге сүйену.</b> OCTDL аппаратының қате танылған қалыпты суреттерінің 7-нің 3-інде назардың 60%-дан астамы тамырлы қабықта болды — модель ауруға қатысы жоқ тамырларға қарады.</li>
-    <li><b>Аппаратқа сүйену.</b> Бір аппараттың суреттерінде сұйықтық тек белгілі ауруларда кездессе, модель аппарат стилін ауруға байлап алуы мүмкін (5-кезеңде ішінара белгімен түзетілді).</li>
-    <li><b>«Білмеймін» дей алмайды.</b> Модельге белгісіз ауруда (тор қабық артериясының бітелуі) «мұқият қараңыз» белгісі тек 27,3% жағдайда шықты, ықтималдық медианасы 98,6%.</li>
+    <li data-i18n="why.13"><b>Гистологиялық емес белгіге сүйену.</b> OCTDL аппаратының қате танылған қалыпты суреттерінің 7-нің 3-інде назардың 60%-дан астамы тамырлы қабықта болды — модель ауруға қатысы жоқ тамырларға қарады.</li>
+    <li data-i18n="why.14"><b>Аппаратқа сүйену.</b> Бір аппараттың суреттерінде сұйықтық тек белгілі ауруларда кездессе, модель аппарат стилін ауруға байлап алуы мүмкін (5-кезеңде ішінара белгімен түзетілді).</li>
+    <li data-i18n="why.15"><b>«Білмеймін» дей алмайды.</b> Модельге белгісіз ауруда (тор қабық артериясының бітелуі) «мұқият қараңыз» белгісі тек 27,3% жағдайда шықты, ықтималдық медианасы 98,6%.</li>
   </ul>
 </div></section>
 
 <section class="band sect" id="heatmap" data-view="info"><div class="wrap">
-  <p class="kicker">Түсіндірме беті · Жылу картасы</p>
-  <h2>Жылу картасы деген не?</h2>
-  <p class="lead">Жылу картасы — модель диагноз қойғанда суреттің қай жері шешімге көбірек әсер еткенін түспен көрсететін карта. Көк — әсері аз жер, сары — орташа, қызыл — осы диагнозға ең көп «дауыс берген» жер. Төменде нақты тест суретінде картаның қалай құрылатыны қадам бойынша көрсетілген.</p>
-  <div class="chips" id="hx-pick" role="group" aria-label="Мысал сурет"></div>
+  <p class="kicker" data-i18n="heatmap.1">Түсіндірме беті · Жылу картасы</p>
+  <h2 data-i18n="heatmap.2">Жылу картасы деген не?</h2>
+  <p class="lead" data-i18n="heatmap.3">Жылу картасы — модель диагноз қойғанда суреттің қай жері шешімге көбірек әсер еткенін түспен көрсететін карта. Көк — әсері аз жер, сары — орташа, қызыл — осы диагнозға ең көп «дауыс берген» жер. Төменде нақты тест суретінде картаның қалай құрылатыны қадам бойынша көрсетілген.</p>
+  <div class="chips" id="hx-pick" role="group" aria-label="Мысал сурет" data-i18n-attr="aria-label:heatmap.4"></div>
   <div class="hx-grid">
-    <figure><canvas id="hx-1" width="224" height="224"></canvas><figcaption><b>1. Сурет.</b> Модельге берілетін 224×224 шаршы.</figcaption></figure>
-    <figure><canvas id="hx-2" width="448" height="448"></canvas><figcaption><b>2. Модельдің өз картасы: 7×7 тор.</b> Сандар — әр торкөздің салыстырмалы үлесі (ең үлкені 100). Бір торкөз суреттің 32×32 пиксельін қамтиды.</figcaption></figure>
-    <figure><canvas id="hx-3" width="224" height="224"></canvas><figcaption><b>3. Тегістелген карта.</b> Тор сурет өлшеміне дейін біркелкі үлкейтіліп, 0-ден 1-ге дейінгі шкалаға келтіріледі.</figcaption></figure>
-    <figure><canvas id="hx-4" width="448" height="448"></canvas><figcaption><b>4. Суретке салынған карта.</b> Ақ сызық — «ыстық бөліктің» шекарасы: аймақтар бойынша назар осы бөліктен есептеледі.</figcaption></figure>
+    <figure><canvas id="hx-1" width="224" height="224"></canvas><figcaption data-i18n="heatmap.5"><b>1. Сурет.</b> Модельге берілетін 224×224 шаршы.</figcaption></figure>
+    <figure><canvas id="hx-2" width="448" height="448"></canvas><figcaption data-i18n="heatmap.6"><b>2. Модельдің өз картасы: 7×7 тор.</b> Сандар — әр торкөздің салыстырмалы үлесі (ең үлкені 100). Бір торкөз суреттің 32×32 пиксельін қамтиды.</figcaption></figure>
+    <figure><canvas id="hx-3" width="224" height="224"></canvas><figcaption data-i18n="heatmap.7"><b>3. Тегістелген карта.</b> Тор сурет өлшеміне дейін біркелкі үлкейтіліп, 0-ден 1-ге дейінгі шкалаға келтіріледі.</figcaption></figure>
+    <figure><canvas id="hx-4" width="448" height="448"></canvas><figcaption data-i18n="heatmap.8"><b>4. Суретке салынған карта.</b> Ақ сызық — «ыстық бөліктің» шекарасы: аймақтар бойынша назар осы бөліктен есептеледі.</figcaption></figure>
   </div>
   <div class="hx-ctl">
-    <label for="hx-thr">Ыстық бөліктің шегі: <b id="hx-thrv">30%</b></label>
+    <label for="hx-thr" data-i18n="heatmap.9">Ыстық бөліктің шегі: <b id="hx-thrv">30%</b></label>
     <input type="range" id="hx-thr" min="0.1" max="0.8" step="0.05" value="0.3">
     <span class="cap" id="hx-hot"></span>
   </div>
-  <div class="hx-scale" aria-hidden="true"><span>0 — әсері жоқ</span><i></i><span>1 — ең көп әсер</span></div>
+  <div class="hx-scale" aria-hidden="true" data-i18n="heatmap.10"><span>0 — әсері жоқ</span><i></i><span>1 — ең көп әсер</span></div>
   <div id="hx-zones" class="hx-zones"></div>
   <p class="cap" id="hx-note"></p>
   <div class="cols" style="margin-top:22px">
     <div>
-      <h3>Қалай есептеледі</h3>
-      <p>Желінің соңғы блогы суреттен 2048 белгі картасын шығарады. Әр карта — 7×7 тор, ол бір үлгінің (мысалы, кистаның, эпителийдің толқынының, сұйықтықтың шекарасының) суреттің қай жерінде табылғанын көрсетеді. Модель диагноздың ұпайын есептегенде әр картаға өз салмағын береді.</p>
-      <p>Жылу картасы сол салмақтармен алынған қосынды: <b>карта = салмақ<sub>1</sub> × белгі картасы<sub>1</sub> + … + салмақ<sub>2048</sub> × белгі картасы<sub>2048</sub></b>, ал теріс мәндер нөлге теңестіріледі. Яғни ол диагноздың ұпайы суреттің қай жерінен жиналғанын көрсетеді. Бұл әдіс «класс белсендіру картасы» деп аталады (Чжоу және әріптестері, 2016); біздің модельде ол Grad-CAM әдісімен (Селвараджу және әріптестері, 2017) бірдей нәтиже береді.</p>
-      <p>Әр диагноздың өз картасы бар: есептегі «Модель қайда қарады» бөлімінде ең ықтимал үш диагноздың картасын ауыстырып көруге болады.</p>
+      <h3 data-i18n="heatmap.11">Қалай есептеледі</h3>
+      <p data-i18n="heatmap.12">Желінің соңғы блогы суреттен 2048 белгі картасын шығарады. Әр карта — 7×7 тор, ол бір үлгінің (мысалы, кистаның, эпителийдің толқынының, сұйықтықтың шекарасының) суреттің қай жерінде табылғанын көрсетеді. Модель диагноздың ұпайын есептегенде әр картаға өз салмағын береді.</p>
+      <p data-i18n="heatmap.13">Жылу картасы сол салмақтармен алынған қосынды: <b>карта = салмақ<sub>1</sub> × белгі картасы<sub>1</sub> + … + салмақ<sub>2048</sub> × белгі картасы<sub>2048</sub></b>, ал теріс мәндер нөлге теңестіріледі. Яғни ол диагноздың ұпайы суреттің қай жерінен жиналғанын көрсетеді. Бұл әдіс «класс белсендіру картасы» деп аталады (Чжоу және әріптестері, 2016); біздің модельде ол Grad-CAM әдісімен (Селвараджу және әріптестері, 2017) бірдей нәтиже береді.</p>
+      <p data-i18n="heatmap.14">Әр диагноздың өз картасы бар: есептегі «Модель қайда қарады» бөлімінде ең ықтимал үш диагноздың картасын ауыстырып көруге болады.</p>
     </div>
     <div>
-      <h3>Қалай оқу керек</h3>
+      <h3 data-i18n="heatmap.15">Қалай оқу керек</h3>
       <ul class="lim">
-        <li>Карта модельдің <b>қайда</b> қарағанын көрсетеді, бірақ сол жерде <b>нені</b> көргенін айтпайды.</li>
-        <li>Түстер салыстырмалы: әр картаның ең жоғары нүктесі қызыл болады. Сондықтан қалыпты суретте де қызыл жер бар — бұл ауру ошағы емес, «қалыпты» деген шешімге ең көп әсер еткен жер.</li>
-        <li>Бұл ықтималдық емес: қызыл түс диагноздың дұрыстығын білдірмейді.</li>
-        <li>Карта зақымдалған жердің дәл шекарасын бермейді. Тор 7×7 болғандықтан, жұқа құрылымдар (мысалы, эпиретиналды мембрана, ішкі шектеуші мембрана) жеке ажыратылмайды, ал дақ көршілес қабаттарға «жайылып» көрінеді.</li>
-        <li>Назар сол аурудың зақымдайтын қабатында болса — бұл модельдің гистологиялық тұрғыдан дұрыс белгіге сүйенгенінің дәлелі, бірақ кепілі емес. Назар ауруға қатысы жоқ жерде болса (мысалы, тек тамырлы қабықта) — нәтижеге күдікпен қарау керек.</li>
+        <li data-i18n="heatmap.16">Карта модельдің <b>қайда</b> қарағанын көрсетеді, бірақ сол жерде <b>нені</b> көргенін айтпайды.</li>
+        <li data-i18n="heatmap.17">Түстер салыстырмалы: әр картаның ең жоғары нүктесі қызыл болады. Сондықтан қалыпты суретте де қызыл жер бар — бұл ауру ошағы емес, «қалыпты» деген шешімге ең көп әсер еткен жер.</li>
+        <li data-i18n="heatmap.18">Бұл ықтималдық емес: қызыл түс диагноздың дұрыстығын білдірмейді.</li>
+        <li data-i18n="heatmap.19">Карта зақымдалған жердің дәл шекарасын бермейді. Тор 7×7 болғандықтан, жұқа құрылымдар (мысалы, эпиретиналды мембрана, ішкі шектеуші мембрана) жеке ажыратылмайды, ал дақ көршілес қабаттарға «жайылып» көрінеді.</li>
+        <li data-i18n="heatmap.20">Назар сол аурудың зақымдайтын қабатында болса — бұл модельдің гистологиялық тұрғыдан дұрыс белгіге сүйенгенінің дәлелі, бірақ кепілі емес. Назар ауруға қатысы жоқ жерде болса (мысалы, тек тамырлы қабықта) — нәтижеге күдікпен қарау керек.</li>
       </ul>
     </div>
   </div>
-  <nav class="pager" aria-label="Беттер">
+  <nav class="pager" aria-label="Беттер" data-i18n-attr="aria-label:heatmap.21" data-i18n="heatmap.22">
     <a class="btn" href="#tool">Томограмманы талдауға өту</a>
     <a class="btn ghost" href="#oct">Беттің басына</a>
     <a class="btn ghost" href="#why">Модель неге сүйенеді</a>
@@ -385,33 +392,33 @@ nav.toc a[aria-current=page]{border-bottom-color:var(--acc);font-weight:600}
 
 <section class="band sect" id="about" data-view="main"><div class="wrap cols">
   <div>
-    <h2>Аймақтар және гистологиялық қабаттар</h2>
-    <p>Тор қабықтың екі шекарасы әр суретте автоматты табылады. Солардың негізінде сурет төрт аймаққа бөлінеді. Томограммада талшықтар мен синапстар (торлы қабаттар) ашық, ал ядролық қабаттар қараңғы көрінеді.</p>
-    <table><thead><tr><th>Аймақ</th><th>Гистологиялық құрылымдар</th></tr></thead><tbody>
-      <tr><td><span class="zk" style="background:#8fb3d9"></span>Шыны тәрізді дене</td><td>Ішкі шектеуші мембранадан жоғары</td></tr>
-      <tr><td><span class="zk" style="background:#2f6db3"></span>Ішкі тор қабық</td><td>Жүйке талшықтары, ганглийлік жасушалар, ішкі торлы және ішкі ядролық қабаттар, сыртқы торлы және сыртқы ядролық қабаттың басым бөлігі</td></tr>
-      <tr><td><span class="zk" style="background:#c8287e"></span>Сыртқы тор қабық және пигментті эпителий</td><td>Сыртқы шектеуші мембрана, фоторецепторлардың ішкі (эллипсоид аймағы) және сыртқы сегменттері, пигментті эпителий, Брух мембранасы</td></tr>
-      <tr><td><span class="zk" style="background:#6b3fa0"></span>Тамырлы қабық</td><td>Брух мембранасынан төмен</td></tr>
+    <h2 data-i18n="about.1">Аймақтар және гистологиялық қабаттар</h2>
+    <p data-i18n="about.2">Тор қабықтың екі шекарасы әр суретте автоматты табылады. Солардың негізінде сурет төрт аймаққа бөлінеді. Томограммада талшықтар мен синапстар (торлы қабаттар) ашық, ал ядролық қабаттар қараңғы көрінеді.</p>
+    <table><thead><tr data-i18n="about.3"><th>Аймақ</th><th>Гистологиялық құрылымдар</th></tr></thead><tbody>
+      <tr data-i18n="about.4"><td><span class="zk" style="background:#8fb3d9"></span>Шыны тәрізді дене</td><td>Ішкі шектеуші мембранадан жоғары</td></tr>
+      <tr data-i18n="about.5"><td><span class="zk" style="background:#2f6db3"></span>Ішкі тор қабық</td><td>Жүйке талшықтары, ганглийлік жасушалар, ішкі торлы және ішкі ядролық қабаттар, сыртқы торлы және сыртқы ядролық қабаттың басым бөлігі</td></tr>
+      <tr data-i18n="about.6"><td><span class="zk" style="background:#c8287e"></span>Сыртқы тор қабық және пигментті эпителий</td><td>Сыртқы шектеуші мембрана, фоторецепторлардың ішкі (эллипсоид аймағы) және сыртқы сегменттері, пигментті эпителий, Брух мембранасы</td></tr>
+      <tr data-i18n="about.7"><td><span class="zk" style="background:#6b3fa0"></span>Тамырлы қабық</td><td>Брух мембранасынан төмен</td></tr>
     </tbody></table>
-    <p class="cap" style="margin-top:8px">Аймақтардың шекарасы шартты: пигментті эпителийден жоғары 14 пиксель, төмен 4 пиксель (224 пиксельдік суретте). Жылу картасы желінің соңғы блогынан (7×7 тор) есептеледі, сондықтан жұқа құрылымдарды жеке ажыратпайды.</p>
-    <h3>Шектеулер</h3>
+    <p class="cap" style="margin-top:8px" data-i18n="about.8">Аймақтардың шекарасы шартты: пигментті эпителийден жоғары 14 пиксель, төмен 4 пиксель (224 пиксельдік суретте). Жылу картасы желінің соңғы блогынан (7×7 тор) есептеледі, сондықтан жұқа құрылымдарды жеке ажыратпайды.</p>
+    <h3 data-i18n="about.9">Шектеулер</h3>
     <ul class="lim">
-      <li>Бір кесіндіні ғана талдайды, бүкіл томографиялық көлемді емес.</li>
-      <li>Тек осы 9 класты таниды. Басқа ауруды солардың біріне, көбіне жоғары сенімділікпен, жатқызады.</li>
-      <li>Үш аппараттың суреттерінде оқытылған; басқа аппаратта дәлдігі төмендеуі мүмкін. Optovue (OCTDL) суреттерінде дәлдік төменірек: 79,5%.</li>
-      <li>Сары дақ тесігі мен орталық серозды ретинопатияның оқу суреттері негізінен бір аппараттан (Zeiss Cirrus); басқа аппаратта тексеріс аз (тесік: OCTDL-де 4/4).</li>
-      <li>Тор қабық венасының бітелуі жиі диабеттік макулалық ісіну деп танылады: бір кесіндіде екеуінің кисталық ісінуі ұқсас (сезімталдық 38,5%, 13 сурет).</li>
-      <li>Ауыр ісінуде тор қабықтың шекаралары қате табылуы мүмкін.</li>
+      <li data-i18n="about.10">Бір кесіндіні ғана талдайды, бүкіл томографиялық көлемді емес.</li>
+      <li data-i18n="about.11">Тек осы 9 класты таниды. Басқа ауруды солардың біріне, көбіне жоғары сенімділікпен, жатқызады.</li>
+      <li data-i18n="about.12">Үш аппараттың суреттерінде оқытылған; басқа аппаратта дәлдігі төмендеуі мүмкін. Optovue (OCTDL) суреттерінде дәлдік төменірек: 79,5%.</li>
+      <li data-i18n="about.13">Сары дақ тесігі мен орталық серозды ретинопатияның оқу суреттері негізінен бір аппараттан (Zeiss Cirrus); басқа аппаратта тексеріс аз (тесік: OCTDL-де 4/4).</li>
+      <li data-i18n="about.14">Тор қабық венасының бітелуі жиі диабеттік макулалық ісіну деп танылады: бір кесіндіде екеуінің кисталық ісінуі ұқсас (сезімталдық 38,5%, 13 сурет).</li>
+      <li data-i18n="about.15">Ауыр ісінуде тор қабықтың шекаралары қате табылуы мүмкін.</li>
     </ul>
   </div>
   <div>
-    <h2>Модель туралы</h2>
-    <p>ResNet-50 желісі, ImageNet жинағында алдын ала оқытылған, үш аппараттың суреттерінде 9 класқа қайта оқытылған (5-кезең, 3б-нұсқа): Kermany — Heidelberg Spectralis, OCTDL — Optovue Avanti, OCTID — Zeiss Cirrus. Оқу жинағы — 39 558 сурет. Ықтималдықтар температуралық масштабтаумен калибрленген (T = <span id="tval">—</span>). Сайттағы модельдің салмақтары int8 форматына сығылған.</p>
-    <p>Тест жинағындағы дәлдігі (1197 сурет, үш аппарат): <strong id="acc">—</strong></p>
-    <table><thead><tr><th>Класс</th><th class="num">Сурет</th><th class="num">Сезімталдық</th></tr></thead><tbody id="acctab"></tbody></table>
+    <h2 data-i18n="about.16">Модель туралы</h2>
+    <p data-i18n="about.17">ResNet-50 желісі, ImageNet жинағында алдын ала оқытылған, үш аппараттың суреттерінде 9 класқа қайта оқытылған (5-кезең, 3б-нұсқа): Kermany — Heidelberg Spectralis, OCTDL — Optovue Avanti, OCTID — Zeiss Cirrus. Оқу жинағы — 39 558 сурет. Ықтималдықтар температуралық масштабтаумен калибрленген (T = <span id="tval">—</span>). Сайттағы модельдің салмақтары int8 форматына сығылған.</p>
+    <p data-i18n="about.18">Тест жинағындағы дәлдігі (1197 сурет, үш аппарат): <strong id="acc">—</strong></p>
+    <table><thead><tr data-i18n="about.19"><th>Класс</th><th class="num">Сурет</th><th class="num">Сезімталдық</th></tr></thead><tbody id="acctab"></tbody></table>
     <p class="cap" style="margin-top:8px" id="accnote"></p>
-    <div class="row"><button class="btn ghost" type="button" id="selftest">Сайттың есептеуін тексеру</button></div>
-    <p id="selftest-out" class="cap">Тест суреттерінде сайттың нәтижесін Python нәтижесімен салыстырады.</p>
+    <div class="row"><button class="btn ghost" type="button" id="selftest" data-i18n="about.20">Сайттың есептеуін тексеру</button></div>
+    <p id="selftest-out" class="cap" data-i18n="about.21">Тест суреттерінде сайттың нәтижесін Python нәтижесімен салыстырады.</p>
   </div>
 </div></section>
 <script type="module">
@@ -721,7 +728,7 @@ function detectLayers(img, H, W) {
   return { ilm, rpe, valid, inv };
 }
 
-const ZONES = ['Шыны тәрізді дене', 'Ішкі тор қабық', 'Сыртқы тор қабық және пигментті эпителий', 'Тамырлы қабық'];
+const ZONES = () => T().zones; // аймақ аттары ағымдағы тілде (i18n_dyn.js)
 
 function zoneShares(cam, H, W, lay, hot = 0.3) {
   const KU = Math.max(2, Math.round(4 * H / 64)), KD = Math.max(2, Math.round(H / 56)), M = Math.max(1, Math.round(2 * H / 64));
@@ -789,14 +796,14 @@ function probsFromLogits(lg, K, T) {
 function wavData(buf) {
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   const tag = o => String.fromCharCode(buf[o], buf[o + 1], buf[o + 2], buf[o + 3]);
-  if (tag(0) !== 'RIFF' || tag(8) !== 'WAVE') throw new Error('модель контейнері дұрыс емес');
+  if (tag(0) !== 'RIFF' || tag(8) !== 'WAVE') throw new Error(T().containerBad);
   let o = 12;
   while (o + 8 <= buf.length) {
     const id = tag(o), n = dv.getUint32(o + 4, true);
     if (id === 'data') return buf.subarray(o + 8, o + 8 + n);
     o += 8 + n + (n & 1);
   }
-  throw new Error('модель контейнерінде деректер жоқ');
+  throw new Error(T().containerNoData);
 }
 
 async function loadModel(ort, cfg, base, onProgress) {
@@ -804,7 +811,7 @@ async function loadModel(ort, cfg, base, onProgress) {
   const pieces = [];
   for (const part of cfg.parts) {
     const r = await fetch(base + part);
-    if (!r.ok) throw new Error('Модель файлы жүктелмеді: ' + part);
+    if (!r.ok) throw new Error(T().partFail(part));
     const reader = r.body.getReader(); const chunks = []; let n = 0;
     for (;;) {
       const { done, value } = await reader.read(); if (done) break;
@@ -816,7 +823,7 @@ async function loadModel(ort, cfg, base, onProgress) {
     pieces.push(buf);
   }
   const size = pieces.reduce((a, b) => a + b.length, 0);
-  if (size !== cfg.bytes) throw new Error(`Модель файлы толық емес: ${size} / ${cfg.bytes} байт`);
+  if (size !== cfg.bytes) throw new Error(T().incomplete(size, cfg.bytes));
   const all = new Uint8Array(size); let o = 0;
   for (const b of pieces) { all.set(b, o); o += b.length; }
   return ort.InferenceSession.create(all, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
@@ -832,16 +839,689 @@ async function runModel(ort, sess, img224, cfg) {
   return { probs, feat: new Float32Array(feat), C, h, w };
 }
 
+// ---- i18n_dyn.js ----
+// Сайт тілдері: қазақша (негізгі), орысша, ағылшынша. Скрипт жасайтын мәтіндер.
+const LANGS = ['kk', 'ru', 'en'];
+let LANG = 'kk';
+const ruPl = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
+const ruImg = n => `${n} ${ruPl(n, 'снимок', 'снимка', 'снимков')}`;
+const enImg = n => `${n} ${n === 1 ? 'image' : 'images'}`;
+const hhmm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+const TX = {
+kk: {
+  title: 'Томограмманы оқуға көмекші', infoPrefix: 'Түсіндірме',
+  cfgFail: m => 'Баптаулар файлы жүктелмеді: ' + m,
+  wasmFail: 'есептеу модулі жүктелмеді',
+  loading: (p, mb) => `Модель жүктелуде: ${p}% (${mb} МБ, келесі жолы тезірек)`,
+  ready: 'Модель дайын. Томограммаларды жүктеңіз немесе мысалды таңдаңыз.',
+  modelFail: m => 'Модель жүктелмеді: ' + m,
+  containerBad: 'модель контейнері дұрыс емес', containerNoData: 'модель контейнерінде деректер жоқ',
+  partFail: p => 'Модель файлы жүктелмеді: ' + p,
+  incomplete: (a, b) => `Модель файлы толық емес: ${a} / ${b} байт`,
+  imageDefault: 'сурет', samplePrefix: 'Мысал: ',
+  noImage: 'Сурет файлы табылмады (PNG немесе JPEG қажет).',
+  waitModel: 'Модель жүктеліп болғанын күтудеміз…',
+  analysing: (n, left) => `Талдануда: ${n}${left ? ` (тағы ${left} сурет күтуде)` : ''}…`,
+  finished: (d, e) => `Талдау аяқталды: ${d} сурет${e ? `, ${e} сурет оқылмады` : ''}. Суреттер компьютеріңізден шыққан жоқ.`,
+  cannot: (n, e) => `«${n}» суретін талдау мүмкін болмады: ${e}`,
+  queued: 'Кезекте күтуде…',
+  qtitle: n => `Жүктелген суреттер (${n})`, qwait: 'күтуде…', qbusy: 'талдануда…', qerr: 'оқылмады',
+  careful: 'Мұқият қараңыз', bordersUnsure: 'Шекаралар сенімсіз',
+  pdfAll: n => `Барлық суреттің PDF есебі (${n})`,
+  flag: (p, t) => `Мұқият қараңыз: модель сенімсіз (ең жоғары ықтималдық ${p}, шегі ${t}).`,
+  truth: (s, n) => `Бұл мысал тест жинағынан алынған (${s}). Дәрігер қойған белгі: ${n}.`,
+  zoneUnsure: 'Шекарасы сенімсіз бөлік',
+  zcap: n => `«${n}» жылу картасының ыстық бөлігі (ең жоғары мәннің 30%-ынан жоғары) қай аймаққа түседі:`,
+  zwarn: v => `Тор қабықтың шекаралары суреттің тек ${v} бөлігінде сенімді табылды, сондықтан аймақтар бойынша бөліну шамамен ғана.`,
+  why: {
+    sign: 'Дәрігер осы диагнозда іздейтін белгі', hist: 'Гистологиялық негіз', histNormal: 'Қалыпты тор қабықта ', histDisease: 'Бұл ауруда ',
+    attn: 'Модель назары (жылу картасы)', attnNone: 'Назар шекаралары сенімсіз бөлікке түсті.', match: 'Гистологиялық сәйкестік', conf: 'Сенімділік',
+    approx: v => `Бағалау шамамен: тор қабық шекаралары суреттің тек ${v} бөлігінде табылды. Жылу картасын суреттен көзбен тексеріңіз.`,
+    normalBad: s => `Назардың ${s} бөлігі тамырлы қабықта — модель тор қабықтан тыс белгіге сүйенуі мүмкін (2-кезеңде OCTDL аппаратының қате суреттерінде байқалған). Тор қабықты өзіңіз қараңыз.`,
+    normalOk: s => `Назар тор қабық пен пигментті эпителийде (тамырлы қабықта ${s}). Қалыпты деп тану үшін модель әдетте сары дақ шұңқыры мен эпителий жолағына қарайды.`,
+    tail: a => ` (шекарасы сенімсіз бөлікке түскен ${a} есептелмейді)`,
+    artPart: (a, s, z) => `Бағалау шамамен: назардың ${a} бөлігі шекарасы сенімсіз бөлікке түсті (тесік, ауыр ісіну немесе сурет шеті). Қалған бөлігінің ${s} күтілетін аймақта (${z}). Жылу картасын көзбен тексеріңіз.`,
+    ok: (s, z, t) => `Сәйкес: назардың ${s} бөлігі осы ауру зақымдайтын аймақта (${z})${t}.`,
+    part: (s, z, t) => `Ішінара сәйкес: күтілетін аймақта (${z}) назардың ${s} бөлігі${t}.`,
+    bad: (s, z, t) => `Сәйкес емес: күтілетін аймақта (${z}) назардың тек ${s} бөлігі${t}. Тор қабық шекаралары қате табылуы (ауыр ісінуде эпителий сызығы ісінген тіннің бойымен кетуі мүмкін) немесе модель басқа белгіге сүйенуі мүмкін — сызықтарды тексеріңіз.`,
+    confLow: (p, t) => `Төмен: ең жоғары ықтималдық ${p} (шегі ${t}). Суретті мұқият қарау керек.`,
+    confOk: p => `Ықтималдық ${p}. Бірақ жоғары ықтималдық кепіл емес: модель өзіне белгісіз ауруға да жоғары ықтималдық бере алады.`,
+  },
+  draft: {
+    study: 'Зерттеу: оптикалық когеренттік томограмма, бір кесінді.',
+    auto: 'Автоматты талдау (ғылыми прототип; нәтижені дәрігер тексеруі керек).',
+    top: (n, p) => `Ең ықтимал диагноз: ${n} — ${p}.`,
+    also: s => 'Сонымен қатар ескеру керек: ' + s + '.',
+    unsure: 'Модель сенімсіз: суретті мұқият қарау ұсынылады.',
+    normal: t => `Қалыпты тор қабықта ${t}.`,
+    hist: t => `Гистологиялық негіз: бұл ауруда ${t}.`,
+    attn: (m, z, s) => `Модель назары: ${m}. Шекаралары сенімді бөліктегі назардың күтілетін аймақтардағы (${z}) үлесі: ${s}.`,
+    low: 'Назардың аз бөлігі ғана күтілетін аймақта: тор қабық шекараларының қате табылуы немесе модельдің басқа белгіге сүйенуі мүмкін, суреттегі сызықтарды тексеріңіз.',
+    borders: v => `Тор қабық шекаралары суреттің тек ${v} бөлігінде сенімді табылды, аймақтар бойынша талдау шамамен.`,
+    final: 'Қорытынды шешімді дәрігер қабылдайды.',
+  },
+  acc: (p, n) => `${p} (${n} тест суреті)`,
+  sclera: 'склера', fovea: 'сары дақ шұңқыры ↓', zoneLbl: 'аймақ',
+  pdf: {
+    header: 'Томограмманы оқуға көмекші · 3-нұсқа (9 класс) · автоматты талдау есебі',
+    footer: 'Ғылыми прототип, медициналық құрал емес. Соңғы шешімді дәрігер қабылдайды. Сурет браузерде талданды, ешқайда жіберілмеді.',
+    imgOf: (k, n) => `Сурет ${k} / ${n}`, analysed: 'Талданған сурет',
+    time: (d, w, h) => `Талдау уақыты: ${d}. Түпнұсқа өлшемі: ${w}×${h} пиксель.`,
+    cap1: 'Модель көретін 224×224 шаршы', cap2: n => `Жылу картасы («${n}») және шекаралар`,
+    ilm: 'ішкі шектеуші мембрана', rpe: 'пигментті эпителий',
+    sample: (s, n) => `Мысал тест жинағынан (${s}). Дәрігер қойған белгі: ${n}.`,
+    dx: 'Ықтимал диагноздар', why: 'Модель неге сүйенді', zones: n => `Назардың гистологиялық аймақтарға бөлінуі («${n}»)`,
+    hotNote: 'Жылу картасының ыстық бөлігі (ең жоғары мәннің 30%-ынан жоғары). Аймақтар автоматты табылған екі сызыққа сүйенеді.',
+    draft: 'Сипаттама жобасы',
+    sumTitle: 'Томограммаларды автоматты талдау: қорытынды', sumSub: (d, n) => `${d} · ${n} сурет`,
+    cols: ['№', 'Файл', 'Ең ықтимал диагноз', 'Ықтималдық · белгі'],
+    next: 'Әр суреттің толық талдауы келесі беттерде.',
+    titleMany: 'Томограммаларды талдау есебі', titleOne: n => 'Томограмманы талдау есебі: ' + n,
+    fileMany: s => `томограммалар-есебі-${s}`, fileOne: n => `томограмма-есебі-${n}`,
+    size: (n, mb) => `${n} сурет, ${mb} МБ`, making: 'PDF дайындалуда…',
+    saved: s => `PDF сақталды: ${s}.`, declined: 'PDF сақтау тоқтатылды.',
+    cantSave: 'Бұл жерде файлды сақтау мүмкін емес. Сайтты браузерде ашып көріңіз.',
+    ready: s => `PDF дайын: ${s}. Жүктелмесе, браузердің жүктеу рұқсатын тексеріңіз.`,
+    fail: m => 'PDF жасау мүмкін болмады: ' + m,
+  },
+  date: d => `${d.getFullYear()} жылғы ${d.getDate()} ${['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'][d.getMonth()]}, ${hhmm(d)}`,
+  self: {
+    checking: 'Тексерілуде…',
+    result: (n, dp, dc, ok) => `${n} сурет: ықтималдықтардың ең үлкен айырмашылығы ${dp}, жылу картасының ${dc}. ${ok ? 'Сайт Python нәтижесімен сәйкес.' : 'Айырмашылық бар!'}`,
+    fail: m => 'Тексеру сәтсіз: ' + m,
+  },
+  heat: {
+    hot: p => `ыстық бөлік — суреттің ${p} пикселі`,
+    note: (n, p) => `Мысал тест жинағынан: модель «${n}» деді (${p}). Жоғарыдағы жолақтар — ыстық бөліктің гистологиялық аймақтарға бөлінуі.`,
+    noteZ: (z, p) => ` Бұл ауру зақымдайтын аймақтарға (${z}) шекарасы сенімді бөліктегі назардың ${p} бөлігі түседі.`,
+    noteN: ' Қалыпты суретте де қызыл жер бар: бұл ауру емес, «қалыпты» деген шешімге ең көп әсер еткен жер (сары дақ шұңқыры мен пигментті эпителий жолағы).',
+    noteEnd: ' Шекті өзгертсеңіз, ыстық бөлік пен аймақтардағы үлес қалай өзгеретінін көресіз; сайт 30% шекті қолданады.',
+  },
+  copy: 'Көшіру', copied: 'Көшірілді', selected: 'Мәтінді белгіледім, Ctrl+C басыңыз',
+  waitFinish: 'Талдау аяқталғанша күтіңіз.', cleared: 'Тізім тазаланды.',
+  zones: ['Шыны тәрізді дене', 'Ішкі тор қабық', 'Сыртқы тор қабық және пигментті эпителий', 'Тамырлы қабық'],
+  // names, hist, layers, src, labels, accnote — қазақшасы config.json-нан және HIST, LAYERS-тен алынады
+},
+
+ru: {
+  title: 'Помощник в чтении томограмм', infoPrefix: 'Пояснения',
+  cfgFail: m => 'Не удалось загрузить файл настроек: ' + m,
+  wasmFail: 'не загрузился вычислительный модуль',
+  loading: (p, mb) => `Загрузка модели: ${p}% (${mb} МБ, в следующий раз быстрее)`,
+  ready: 'Модель готова. Загрузите томограммы или выберите пример.',
+  modelFail: m => 'Модель не загрузилась: ' + m,
+  containerBad: 'неверный контейнер модели', containerNoData: 'в контейнере модели нет данных',
+  partFail: p => 'Не загрузился файл модели: ' + p,
+  incomplete: (a, b) => `Файл модели неполный: ${a} / ${b} байт`,
+  imageDefault: 'снимок', samplePrefix: 'Пример: ',
+  noImage: 'Файл изображения не найден (нужен PNG или JPEG).',
+  waitModel: 'Ждём окончания загрузки модели…',
+  analysing: (n, left) => `Анализ: ${n}${left ? ` (в очереди ещё ${ruImg(left)})` : ''}…`,
+  finished: (d, e) => `Анализ завершён: ${ruImg(d)}${e ? `, не удалось прочитать: ${ruImg(e)}` : ''}. Снимки не покидали ваш компьютер.`,
+  cannot: (n, e) => `Не удалось проанализировать снимок «${n}»: ${e}`,
+  queued: 'Ожидает в очереди…',
+  qtitle: n => `Загруженные снимки (${n})`, qwait: 'ожидает…', qbusy: 'анализируется…', qerr: 'не прочитан',
+  careful: 'Проверьте внимательно', bordersUnsure: 'Границы ненадёжны',
+  pdfAll: n => `PDF-отчёт по всем снимкам (${n})`,
+  flag: (p, t) => `Проверьте внимательно: модель не уверена (наибольшая вероятность ${p}, порог ${t}).`,
+  truth: (s, n) => `Этот пример взят из тестового набора (${s}). Диагноз, поставленный врачом: ${n}.`,
+  zoneUnsure: 'Область с ненадёжными границами',
+  zcap: n => `На какие зоны приходится «горячая» область тепловой карты «${n}» (выше 30% от максимума):`,
+  zwarn: v => `Границы сетчатки надёжно найдены только на ${v} снимка, поэтому распределение по зонам приблизительное.`,
+  why: {
+    sign: 'Признак, который врач ищет при этом диагнозе', hist: 'Гистологическая основа', histNormal: 'В нормальной сетчатке ', histDisease: 'При этом заболевании ',
+    attn: 'Внимание модели (тепловая карта)', attnNone: 'Внимание попало на область с ненадёжными границами.', match: 'Гистологическое соответствие', conf: 'Уверенность',
+    approx: v => `Оценка приблизительная: границы сетчатки найдены только на ${v} снимка. Проверьте тепловую карту на снимке визуально.`,
+    normalBad: s => `${s} внимания приходится на сосудистую оболочку — модель, возможно, опирается на признак вне сетчатки (наблюдалось на 2-м этапе в ошибочных снимках аппарата OCTDL). Осмотрите сетчатку сами.`,
+    normalOk: s => `Внимание — на сетчатке и пигментном эпителии (на сосудистой оболочке ${s}). Чтобы распознать норму, модель обычно смотрит на центральную ямку и полосу эпителия.`,
+    tail: a => ` (${a}, попавшие на область с ненадёжными границами, не учитываются)`,
+    artPart: (a, s, z) => `Оценка приблизительная: ${a} внимания попало на область с ненадёжными границами (отверстие, тяжёлый отёк или край снимка). Из оставшейся части ${s} — в ожидаемой зоне (${z}). Проверьте тепловую карту визуально.`,
+    ok: (s, z, t) => `Соответствует: ${s} внимания — в зоне, которую поражает это заболевание (${z})${t}.`,
+    part: (s, z, t) => `Частично соответствует: в ожидаемой зоне (${z}) — ${s} внимания${t}.`,
+    bad: (s, z, t) => `Не соответствует: в ожидаемой зоне (${z}) только ${s} внимания${t}. Возможно, границы сетчатки найдены неверно (при тяжёлом отёке линия эпителия может уйти вдоль отёчной ткани) или модель опирается на другой признак — проверьте линии.`,
+    confLow: (p, t) => `Низкая: наибольшая вероятность ${p} (порог ${t}). Снимок нужно внимательно просмотреть.`,
+    confOk: p => `Вероятность ${p}. Но высокая вероятность — не гарантия: модель может дать высокую вероятность и незнакомому ей заболеванию.`,
+  },
+  draft: {
+    study: 'Исследование: оптическая когерентная томограмма, один срез.',
+    auto: 'Автоматический анализ (научный прототип; результат должен проверить врач).',
+    top: (n, p) => `Наиболее вероятный диагноз: ${n} — ${p}.`,
+    also: s => 'Также следует учесть: ' + s + '.',
+    unsure: 'Модель не уверена: рекомендуется внимательно просмотреть снимок.',
+    normal: t => `В нормальной сетчатке ${t}.`,
+    hist: t => `Гистологическая основа: при этом заболевании ${t}.`,
+    attn: (m, z, s) => `Внимание модели: ${m}. Доля внимания в ожидаемых зонах (${z}) в области с надёжными границами: ${s}.`,
+    low: 'Лишь небольшая часть внимания приходится на ожидаемую зону: возможно, границы сетчатки найдены неверно или модель опирается на другой признак; проверьте линии на снимке.',
+    borders: v => `Границы сетчатки надёжно найдены только на ${v} снимка, анализ по зонам приблизительный.`,
+    final: 'Окончательное решение принимает врач.',
+  },
+  acc: (p, n) => `${p} (${n} тестовых снимков)`,
+  sclera: 'склера', fovea: 'центральная ямка ↓', zoneLbl: 'зона',
+  pdf: {
+    header: 'Помощник в чтении томограмм · версия 3 (9 классов) · отчёт автоматического анализа',
+    footer: 'Научный прототип, не медицинское изделие. Окончательное решение принимает врач. Снимок проанализирован в браузере и никуда не отправлялся.',
+    imgOf: (k, n) => `Снимок ${k} / ${n}`, analysed: 'Проанализированный снимок',
+    time: (d, w, h) => `Время анализа: ${d}. Исходный размер: ${w}×${h} пикселей.`,
+    cap1: 'Квадрат 224×224, который видит модель', cap2: n => `Тепловая карта («${n}») и границы`,
+    ilm: 'внутренняя пограничная мембрана', rpe: 'пигментный эпителий',
+    sample: (s, n) => `Пример из тестового набора (${s}). Диагноз, поставленный врачом: ${n}.`,
+    dx: 'Вероятные диагнозы', why: 'На что опиралась модель', zones: n => `Распределение внимания по гистологическим зонам («${n}»)`,
+    hotNote: '«Горячая» область тепловой карты (выше 30% от максимума). Зоны основаны на двух автоматически найденных линиях.',
+    draft: 'Проект описания',
+    sumTitle: 'Автоматический анализ томограмм: сводка', sumSub: (d, n) => `${d} · ${ruImg(n)}`,
+    cols: ['№', 'Файл', 'Наиболее вероятный диагноз', 'Вероятность · отметки'],
+    next: 'Полный анализ каждого снимка — на следующих страницах.',
+    titleMany: 'Отчёт по анализу томограмм', titleOne: n => 'Отчёт по анализу томограммы: ' + n,
+    fileMany: s => `отчёт-томограммы-${s}`, fileOne: n => `отчёт-томограмма-${n}`,
+    size: (n, mb) => `${ruImg(n)}, ${mb} МБ`, making: 'PDF готовится…',
+    saved: s => `PDF сохранён: ${s}.`, declined: 'Сохранение PDF отменено.',
+    cantSave: 'Здесь нельзя сохранить файл. Откройте сайт в браузере.',
+    ready: s => `PDF готов: ${s}. Если файл не скачался, проверьте разрешение браузера на загрузку.`,
+    fail: m => 'Не удалось создать PDF: ' + m,
+  },
+  date: d => `${d.getDate()} ${['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][d.getMonth()]} ${d.getFullYear()} г., ${hhmm(d)}`,
+  self: {
+    checking: 'Проверка…',
+    result: (n, dp, dc, ok) => `${ruImg(n)}: наибольшая разница вероятностей ${dp}, тепловой карты ${dc}. ${ok ? 'Результаты сайта совпадают с Python.' : 'Есть расхождение!'}`,
+    fail: m => 'Проверка не удалась: ' + m,
+  },
+  heat: {
+    hot: p => `«горячая» область — ${p} пикселей снимка`,
+    note: (n, p) => `Пример из тестового набора: модель ответила «${n}» (${p}). Полосы выше — распределение «горячей» области по гистологическим зонам.`,
+    noteZ: (z, p) => ` На зоны, которые поражает это заболевание (${z}), приходится ${p} внимания в области с надёжными границами.`,
+    noteN: ' На нормальном снимке тоже есть красные участки: это не болезнь, а место, сильнее всего повлиявшее на решение «норма» (центральная ямка и полоса пигментного эпителия).',
+    noteEnd: ' Меняя порог, вы увидите, как меняются «горячая» область и доли по зонам; сайт использует порог 30%.',
+  },
+  copy: 'Копировать', copied: 'Скопировано', selected: 'Текст выделен, нажмите Ctrl+C',
+  waitFinish: 'Дождитесь окончания анализа.', cleared: 'Список очищен.',
+  zones: ['Стекловидное тело', 'Внутренние слои сетчатки', 'Наружные слои сетчатки и пигментный эпителий', 'Сосудистая оболочка'],
+  names: { CNV: 'Хориоидальная неоваскуляризация', DME: 'Диабетический макулярный отёк', DRUSEN: 'Друзы', NORMAL: 'Норма', ERM: 'Эпиретинальная мембрана',
+    RVO: 'Окклюзия вен сетчатки', VID: 'Заболевания витреомакулярного интерфейса', MH: 'Макулярное отверстие', CSR: 'Центральная серозная хориоретинопатия' },
+  src: { 'OCTID; 5-кезеңнің жылу карталары суретінен қиылған': 'OCTID; вырезано из рисунка тепловых карт 5-го этапа' },
+  labels: { 'Қиын мысал': 'Сложный пример' },
+  accnote: 'Числа в таблице — результат теста несжатой модели (PyTorch). На 20 проверочных снимках модель int8 на сайте дала те же предсказания, что и несжатая модель (20/20; наибольшая разница вероятностей — 5 процентных пунктов, медиана корреляции тепловых карт — 0,999); на полном тестовом наборе ещё не проверялась.',
+  hist: {
+    CNV: { t: 'новые сосуды, растущие из сосудистой оболочки, прорастают через мембрану Бруха под пигментный эпителий (иногда над ним); эпителий отслаивается, под сетчаткой скапливается жидкость',
+      sign: 'яркая (сильно отражающая свет) ткань под пигментным эпителием или над ним, жидкость под сетчаткой и внутри неё, отслойка пигментного эпителия',
+      meas: 'Ниже пигментного эпителия — 53% (в норме 33%), внутренние слои сетчатки — 11% (27%). Гипотеза подтвердилась.' },
+    DME: { t: 'в наружном плексиформном и внутреннем ядерном слоях скапливается жидкость и образуются кисты; сетчатка утолщается',
+      sign: 'тёмные округлые кисты внутри сетчатки (особенно во внутреннем ядерном и наружном плексиформном слоях), утолщение сетчатки, яркие точки (твёрдые экссудаты)',
+      meas: 'Внутренние слои сетчатки — 57% (в норме 30%, OCTDL). В наборе Kermany — 33% (27%): снимки с тяжёлым отёком выпали из анализа. Подтвердилось.' },
+    DRUSEN: { t: 'между пигментным эпителием и мембраной Бруха накапливаются отложения; полоса эпителия волнообразно приподнимается',
+      sign: 'куполообразные возвышения под пигментным эпителием, волнистость полосы эпителия',
+      meas: 'Наружные слои сетчатки и эпителий — 48% (41%), ниже эпителия — 43% (33%), внутренние слои сетчатки — 9% (27%). Подтвердилось.' },
+    NORMAL: { t: 'светлые (волокна и синапсы) и тёмные (ядра) полосы чередуются нормально, центральная ямка сохранена',
+      sign: 'центральная ямка сохранена, слои чётко различимы, нет жидкости и приподнятия пигментного эпителия',
+      meas: 'Смотрит на центральную ямку и полосу пигментного эпителия: внутренние слои сетчатки 27%, наружные слои и эпителий 41%, сосудистая оболочка 33% (Kermany).' },
+    ERM: { t: 'на поверхности внутренней пограничной мембраны образуется глиально-фиброзная ткань, поверхность сетчатки сморщивается, ямка сглаживается',
+      sign: 'тонкая яркая линия на поверхности сетчатки, складчатость поверхности, сглаживание центральной ямки, утолщение сетчатки',
+      meas: 'Внутренние слои сетчатки — 64% (в норме 30%). Подтвердилось.' },
+    RVO: { t: 'во внутренних слоях появляются жидкость и кровоизлияния, развивается кистозный отёк',
+      sign: 'кистозный отёк внутри сетчатки, утолщение внутренних слоёв; на одном срезе очень похож на диабетический отёк',
+      meas: 'Мало тестовых снимков (13) — не измерялось. Чаще всего путается с диабетическим макулярным отёком.' },
+    VID: { t: 'стекловидное тело тянет поверхность сетчатки; центральная ямка деформируется или образуется частичное отверстие',
+      sign: 'задняя гиалоидная мембрана прилипает к сетчатке и тянет её, контур ямки нарушен, частичное (ламеллярное) отверстие',
+      meas: 'Внутренние слои сетчатки — 32% (30%), численно не подтвердилось: столбцы над ямкой отбрасываются как ненадёжные. Визуально внимание — в месте тракции.' },
+    MH: { t: 'в центральной ямке прерываются все нейросенсорные слои сетчатки (от внутренней пограничной мембраны до фоторецепторов); края отверстия приподняты и содержат кисты; на дне обнажается пигментный эпителий',
+      sign: 'дефект сетчатки на всю толщину в центральной ямке, приподнятые края, кисты по краям',
+      meas: 'На самом отверстии, кистах по его краям и пигментном эпителии на его дне (5-й этап, визуальная оценка).' },
+    CSR: { t: 'между нейросенсорной сетчаткой и пигментным эпителием (в субретинальном пространстве) скапливается жидкость, и сетчатка куполообразно приподнимается; возможна небольшая отслойка эпителия',
+      sign: 'тёмная куполообразная жидкость под сетчаткой (серозная отслойка), под ней — ровный пигментный эпителий',
+      meas: 'На жидкости под сетчаткой и отслойке пигментного эпителия (5-й этап, визуальная оценка).' },
+  },
+  layers: [
+    ['Стекловидное тело', 'тёмное', 'Прозрачное гелеобразное вещество: клеток мало, свет не отражает, поэтому на томограмме чёрное. С возрастом задняя мембрана может отслоиться и выглядеть тонкой линией.'],
+    ['Внутренняя пограничная мембрана', 'тонкая светлая линия', 'Базальная мембрана отростков глиальных клеток Мюллера — граница между сетчаткой и стекловидным телом. Сайт находит эту границу автоматически (зелёная линия).'],
+    ['Слой нервных волокон', 'светлый', 'Немиелинизированные аксоны ганглиозных клеток идут горизонтально к зрительному нерву, поэтому сильно отражают свет. Толще со стороны зрительного нерва, в ямке отсутствует. Истончается при глаукоме.'],
+    ['Слой ганглиозных клеток', 'серо-тёмный', 'Тела и ядра ганглиозных клеток. Вокруг макулы — несколько рядов, в ямке отсутствует.'],
+    ['Внутренний плексиформный слой', 'светлый', 'Синапсы и отростки биполярных, амакриновых и ганглиозных клеток — светлый из-за обилия волокон.'],
+    ['Внутренний ядерный слой', 'тёмный', 'Ядра биполярных, горизонтальных, амакриновых клеток и клеток Мюллера. При диабетическом отёке кисты чаще всего образуются в этом слое и в наружном плексиформном слое.'],
+    ['Наружный плексиформный слой', 'светлый', 'Синапсы фоторецепторов и биполярных клеток. Около ямки аксоны фоторецепторов идут косо и образуют волокна Генле.'],
+    ['Наружный ядерный слой', 'тёмный', 'Ядра палочек и колбочек. Толще всего в ямке — здесь плотно расположены только колбочки.'],
+    ['Наружная пограничная мембрана', 'тонкая светлая линия', 'На самом деле не мембрана: ряд адгезионных контактов между клетками Мюллера и фоторецепторами.'],
+    ['Миоидная зона', 'тёмная', 'Часть внутреннего сегмента фоторецепторов, где синтезируются белки.'],
+    ['Эллипсоидная зона', 'светлая', 'Богатая митохондриями часть внутреннего сегмента — сильно отражает свет. Раньше её называли границей внутреннего и наружного сегментов. Её разрыв указывает на повреждение фоторецепторов.'],
+    ['Наружные сегменты фоторецепторов', 'тёмные', 'Мембранные диски со зрительным пигментом. В ямке наружные сегменты колбочек удлиняются.'],
+    ['Зона интердигитации', 'светлая', 'Место, где отростки пигментного эпителия охватывают наружные сегменты колбочек.'],
+    ['Пигментный эпителий и мембрана Бруха', 'самая светлая полоса', 'Один ряд богатых меланином эпителиальных клеток и их базальная мембрана. Самая яркая полоса, сайт находит её автоматически (розовая линия). Друзы лежат под этой полосой, неоваскуляризация прорастает через неё.'],
+    ['Сосудистая оболочка', 'светлая строма, тёмные сосуды', 'Хориокапилляры и крупные сосуды: просвет сосудов тёмный, строма светлая. Питает фоторецепторы и пигментный эпителий. При неоваскуляризации новые сосуды растут отсюда.'],
+  ],
+},
+
+en: {
+  title: 'Tomogram reading assistant', infoPrefix: 'Explainer',
+  cfgFail: m => 'Could not load the settings file: ' + m,
+  wasmFail: 'the computation module did not load',
+  loading: (p, mb) => `Loading model: ${p}% (${mb} MB, faster next time)`,
+  ready: 'Model ready. Upload tomograms or choose an example.',
+  modelFail: m => 'The model did not load: ' + m,
+  containerBad: 'invalid model container', containerNoData: 'no data in the model container',
+  partFail: p => 'Model file did not load: ' + p,
+  incomplete: (a, b) => `Model file is incomplete: ${a} / ${b} bytes`,
+  imageDefault: 'image', samplePrefix: 'Example: ',
+  noImage: 'No image file found (PNG or JPEG needed).',
+  waitModel: 'Waiting for the model to finish loading…',
+  analysing: (n, left) => `Analyzing: ${n}${left ? ` (${enImg(left)} waiting)` : ''}…`,
+  finished: (d, e) => `Analysis complete: ${enImg(d)}${e ? `, ${e} could not be read` : ''}. The images never left your computer.`,
+  cannot: (n, e) => `Could not analyze “${n}”: ${e}`,
+  queued: 'Waiting in queue…',
+  qtitle: n => `Uploaded images (${n})`, qwait: 'waiting…', qbusy: 'analyzing…', qerr: 'not read',
+  careful: 'Review carefully', bordersUnsure: 'Boundaries unreliable',
+  pdfAll: n => `PDF report for all images (${n})`,
+  flag: (p, t) => `Review carefully: the model is uncertain (highest probability ${p}, threshold ${t}).`,
+  truth: (s, n) => `This example is from the test set (${s}). Label given by the doctor: ${n}.`,
+  zoneUnsure: 'Region with unreliable boundaries',
+  zcap: n => `Where the hot region of the “${n}” heat map (above 30% of the maximum) falls:`,
+  zwarn: v => `Retinal boundaries were reliably found on only ${v} of the image, so the split by zone is only approximate.`,
+  why: {
+    sign: 'Sign the doctor looks for in this diagnosis', hist: 'Histological basis', histNormal: 'In a normal retina, ', histDisease: 'In this disease, ',
+    attn: 'Model attention (heat map)', attnNone: 'The attention fell on the region with unreliable boundaries.', match: 'Histological consistency', conf: 'Confidence',
+    approx: v => `Approximate assessment: retinal boundaries were found on only ${v} of the image. Check the heat map on the image visually.`,
+    normalBad: s => `${s} of the attention is in the choroid — the model may be relying on a feature outside the retina (seen at stage 2 in misclassified images from the OCTDL device). Examine the retina yourself.`,
+    normalOk: s => `The attention is on the retina and pigment epithelium (choroid: ${s}). To recognize a normal scan, the model usually looks at the foveal pit and the epithelial band.`,
+    tail: a => ` (the ${a} that fell on the region with unreliable boundaries is not counted)`,
+    artPart: (a, s, z) => `Approximate assessment: ${a} of the attention fell on a region with unreliable boundaries (a hole, severe edema or the image edge). Of the rest, ${s} is in the expected zone (${z}). Check the heat map visually.`,
+    ok: (s, z, t) => `Consistent: ${s} of the attention is in the zone affected by this disease (${z})${t}.`,
+    part: (s, z, t) => `Partly consistent: ${s} of the attention is in the expected zone (${z})${t}.`,
+    bad: (s, z, t) => `Not consistent: only ${s} of the attention is in the expected zone (${z})${t}. The retinal boundaries may have been detected incorrectly (in severe edema the epithelium line can run along the swollen tissue) or the model may be relying on another feature — check the lines.`,
+    confLow: (p, t) => `Low: highest probability ${p} (threshold ${t}). The image needs careful review.`,
+    confOk: p => `Probability ${p}. But a high probability is no guarantee: the model can also give a high probability to a disease it does not know.`,
+  },
+  draft: {
+    study: 'Examination: optical coherence tomogram, single section.',
+    auto: 'Automated analysis (research prototype; the result must be checked by a doctor).',
+    top: (n, p) => `Most likely diagnosis: ${n} — ${p}.`,
+    also: s => 'Also consider: ' + s + '.',
+    unsure: 'The model is uncertain: careful review of the image is recommended.',
+    normal: t => `In a normal retina, ${t}.`,
+    hist: t => `Histological basis: in this disease, ${t}.`,
+    attn: (m, z, s) => `Model attention: ${m}. Share of attention in the expected zones (${z}), within the region with reliable boundaries: ${s}.`,
+    low: 'Only a small part of the attention is in the expected zone: the retinal boundaries may have been detected incorrectly or the model may be relying on another feature; check the lines on the image.',
+    borders: v => `Retinal boundaries were reliably found on only ${v} of the image; the zone analysis is approximate.`,
+    final: 'The final decision is made by a doctor.',
+  },
+  acc: (p, n) => `${p} (${n} test images)`,
+  sclera: 'sclera', fovea: 'foveal pit ↓', zoneLbl: 'zone',
+  pdf: {
+    header: 'Tomogram reading assistant · version 3 (9 classes) · automated analysis report',
+    footer: 'Research prototype, not a medical device. The final decision is made by a doctor. The image was analyzed in the browser and was not sent anywhere.',
+    imgOf: (k, n) => `Image ${k} / ${n}`, analysed: 'Analyzed image',
+    time: (d, w, h) => `Analysis time: ${d}. Original size: ${w}×${h} pixels.`,
+    cap1: 'The 224×224 square the model sees', cap2: n => `Heat map (“${n}”) and boundaries`,
+    ilm: 'internal limiting membrane', rpe: 'pigment epithelium',
+    sample: (s, n) => `Example from the test set (${s}). Label given by the doctor: ${n}.`,
+    dx: 'Likely diagnoses', why: 'What the model relied on', zones: n => `Attention by histological zone (“${n}”)`,
+    hotNote: 'Hot region of the heat map (above 30% of the maximum). Zones are based on two automatically detected lines.',
+    draft: 'Draft description',
+    sumTitle: 'Automated tomogram analysis: summary', sumSub: (d, n) => `${d} · ${enImg(n)}`,
+    cols: ['No.', 'File', 'Most likely diagnosis', 'Probability · flags'],
+    next: 'The full analysis of each image is on the following pages.',
+    titleMany: 'Tomogram analysis report', titleOne: n => 'Tomogram analysis report: ' + n,
+    fileMany: s => `tomogram-report-${s}`, fileOne: n => `tomogram-report-${n}`,
+    size: (n, mb) => `${enImg(n)}, ${mb} MB`, making: 'Preparing PDF…',
+    saved: s => `PDF saved: ${s}.`, declined: 'PDF saving was cancelled.',
+    cantSave: 'Files cannot be saved here. Try opening the site in a browser.',
+    ready: s => `PDF ready: ${s}. If it did not download, check the browser’s download permission.`,
+    fail: m => 'Could not create the PDF: ' + m,
+  },
+  date: d => `${d.getDate()} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getMonth()]} ${d.getFullYear()}, ${hhmm(d)}`,
+  self: {
+    checking: 'Checking…',
+    result: (n, dp, dc, ok) => `${enImg(n)}: largest probability difference ${dp}, heat map difference ${dc}. ${ok ? 'The site matches the Python results.' : 'There is a discrepancy!'}`,
+    fail: m => 'Check failed: ' + m,
+  },
+  heat: {
+    hot: p => `hot region — ${p} of the image pixels`,
+    note: (n, p) => `Example from the test set: the model said “${n}” (${p}). The bars above show how the hot region is split across histological zones.`,
+    noteZ: (z, p) => ` Of the attention within the region with reliable boundaries, ${p} falls on the zones affected by this disease (${z}).`,
+    noteN: ' A normal image also has red areas: they are not disease, but the place that most influenced the “normal” decision (the foveal pit and the pigment epithelium band).',
+    noteEnd: ' Change the threshold to see how the hot region and the zone shares change; the site uses a 30% threshold.',
+  },
+  copy: 'Copy', copied: 'Copied', selected: 'Text selected — press Ctrl+C',
+  waitFinish: 'Please wait until the analysis is finished.', cleared: 'List cleared.',
+  zones: ['Vitreous', 'Inner retina', 'Outer retina and pigment epithelium', 'Choroid'],
+  names: { CNV: 'Choroidal neovascularization', DME: 'Diabetic macular edema', DRUSEN: 'Drusen', NORMAL: 'Normal', ERM: 'Epiretinal membrane',
+    RVO: 'Retinal vein occlusion', VID: 'Vitreomacular interface disease', MH: 'Macular hole', CSR: 'Central serous chorioretinopathy' },
+  src: { 'OCTID; 5-кезеңнің жылу карталары суретінен қиылған': 'OCTID; cropped from the stage 5 heat map figure' },
+  labels: { 'Қиын мысал': 'Difficult example' },
+  accnote: 'The numbers in the table are test results of the uncompressed model (PyTorch). On 20 check images, the int8 model on the site gave the same predictions as the uncompressed model (20/20; largest probability difference 5 percentage points, median heat map correlation 0.999); it has not yet been tested on the full test set.',
+  hist: {
+    CNV: { t: 'new vessels growing from the choroid break through Bruch’s membrane and grow beneath (sometimes above) the pigment epithelium; the epithelium detaches and fluid collects under the retina',
+      sign: 'bright (highly reflective) tissue below or above the pigment epithelium, fluid under and within the retina, pigment epithelial detachment',
+      meas: 'Below the pigment epithelium — 53% (normal: 33%), inner retina — 11% (27%). Hypothesis confirmed.' },
+    DME: { t: 'fluid collects in the outer plexiform and inner nuclear layers, forming cysts; the retina thickens',
+      sign: 'dark round cysts within the retina (especially in the inner nuclear and outer plexiform layers), retinal thickening, bright dots (hard exudates)',
+      meas: 'Inner retina — 57% (normal: 30%, OCTDL). In the Kermany dataset 33% (27%): images with severe edema dropped out of the analysis. Confirmed.' },
+    DRUSEN: { t: 'deposits build up between the pigment epithelium and Bruch’s membrane; the epithelial band is lifted into waves',
+      sign: 'dome-shaped elevations beneath the pigment epithelium, a wavy epithelial band',
+      meas: 'Outer retina and epithelium — 48% (41%), below the epithelium — 43% (33%), inner retina — 9% (27%). Confirmed.' },
+    NORMAL: { t: 'bright (fibers and synapses) and dark (nuclei) bands alternate normally and the foveal pit is preserved',
+      sign: 'foveal pit preserved, layers clearly distinguishable, no fluid and no elevation of the pigment epithelium',
+      meas: 'Looks at the foveal pit and the pigment epithelium band: inner retina 27%, outer retina and epithelium 41%, choroid 33% (Kermany).' },
+    ERM: { t: 'glial-fibrous tissue forms on the surface of the internal limiting membrane, the retinal surface wrinkles and the foveal pit flattens',
+      sign: 'a thin bright line on the retinal surface, surface wrinkling, flattening of the foveal pit, retinal thickening',
+      meas: 'Inner retina — 64% (normal: 30%). Confirmed.' },
+    RVO: { t: 'fluid and hemorrhages appear in the inner layers and cystoid edema develops',
+      sign: 'cystoid edema within the retina, thickening of the inner layers; on a single section it looks very similar to diabetic edema',
+      meas: 'Too few test images (13) — not measured. Most often confused with diabetic macular edema.' },
+    VID: { t: 'the vitreous pulls on the retinal surface; the foveal pit is deformed or a partial-thickness hole forms',
+      sign: 'the posterior hyaloid membrane sticks to and pulls on the retina, distorted foveal contour, partial-thickness (lamellar) hole',
+      meas: 'Inner retina — 32% (30%), not confirmed numerically: columns over the pit are discarded as unreliable. Visually, the attention is at the site of traction.' },
+    MH: { t: 'all neurosensory layers of the retina (from the internal limiting membrane to the photoreceptors) are interrupted at the foveal pit; the edges of the hole are raised and contain cysts; the pigment epithelium is exposed at its base',
+      sign: 'full-thickness retinal defect at the fovea, raised edges, cysts at the edges',
+      meas: 'On the hole itself, the cysts at its edges and the pigment epithelium at its base (stage 5, visual assessment).' },
+    CSR: { t: 'fluid collects between the neurosensory retina and the pigment epithelium (in the space under the retina), lifting the retina into a dome; a small pigment epithelial detachment may be present',
+      sign: 'dark dome-shaped fluid under the retina (serous detachment) with a smooth pigment epithelium beneath it',
+      meas: 'On the fluid under the retina and the pigment epithelial detachment (stage 5, visual assessment).' },
+  },
+  layers: [
+    ['Vitreous', 'dark', 'A transparent gel-like substance: it has few cells and does not reflect light, so it is black on the tomogram. With age its posterior membrane may detach and appear as a thin line.'],
+    ['Internal limiting membrane', 'thin bright line', 'The basement membrane of the Müller glial cell processes — the boundary between the retina and the vitreous. The site detects this boundary automatically (green line).'],
+    ['Nerve fiber layer', 'bright', 'Unmyelinated axons of ganglion cells run horizontally towards the optic nerve, so they reflect a lot of light. Thicker on the side nearer the optic nerve, absent at the fovea. Thins in glaucoma.'],
+    ['Ganglion cell layer', 'gray-dark', 'Cell bodies and nuclei of ganglion cells. Several rows around the macula, absent at the fovea.'],
+    ['Inner plexiform layer', 'bright', 'Synapses and processes of bipolar, amacrine and ganglion cells — bright because of the many fibers.'],
+    ['Inner nuclear layer', 'dark', 'Nuclei of bipolar, horizontal and amacrine cells and of Müller cells. In diabetic edema, cysts most often form in this layer and in the outer plexiform layer.'],
+    ['Outer plexiform layer', 'bright', 'Synapses between photoreceptors and bipolar cells. Near the fovea, photoreceptor axons run obliquely and form Henle fibers.'],
+    ['Outer nuclear layer', 'dark', 'Nuclei of rods and cones. Thickest at the fovea, where only densely packed cones are present.'],
+    ['External limiting membrane', 'thin bright line', 'Not a true membrane: a row of adhesion junctions between Müller cells and photoreceptors.'],
+    ['Myoid zone', 'dark', 'The part of the photoreceptor inner segment where proteins are synthesized.'],
+    ['Ellipsoid zone', 'bright', 'The mitochondria-rich part of the inner segment — it strongly reflects light. Formerly called the inner/outer segment junction. A break in it indicates photoreceptor damage.'],
+    ['Photoreceptor outer segments', 'dark', 'Membranous discs containing visual pigment. At the fovea the cone outer segments are elongated.'],
+    ['Interdigitation zone', 'bright', 'Where processes of the pigment epithelium wrap around the cone outer segments.'],
+    ['Pigment epithelium and Bruch’s membrane', 'brightest band', 'A single row of melanin-rich epithelial cells and their basement membrane. The brightest band; the site detects it automatically (pink line). Drusen lie beneath this band; neovascularization breaks through it.'],
+    ['Choroid', 'bright stroma, dark vessels', 'Choriocapillaris and large vessels: vessel lumens are dark, the stroma is bright. It nourishes the photoreceptors and pigment epithelium. In neovascularization, new vessels grow from here.'],
+  ],
+},
+};
+const T = () => TX[LANG];
+
+// ---- i18n_static.js ----
+// Беттің тұрақты мәтіндерінің орысша және ағылшынша аудармалары. Қазақша мәтін HTML-дің өзінен алынады (data-i18n кілттері).
+const STATIC = {
+ru: {
+'top.1': 'Помощник в чтении томограмм <span class="ver">версия 3 · 9 классов</span>',
+'top.2': 'Оптическая когерентная томограмма: вероятные диагнозы, тепловая карта и гистологические зоны',
+'top.3': 'Модель работает внутри вашего браузера: снимки никуда не отправляются и не покидают ваш компьютер. Научный прототип, не медицинское изделие.',
+'top.5': '<a href="#tool">Анализ</a><a href="#layers">Нормальные слои сетчатки</a><a href="#why">На что опирается модель</a><a href="#about">О модели</a> <span class="tocsep" aria-hidden="true"></span> <span class="toclbl">Страница пояснений:</span><a href="#oct" class="pg">Что такое оптическая когерентная томография</a><a href="#heatmap" class="pg">Что такое тепловая карта</a>',
+'viewer.2': 'Перетащите томограммы сюда',
+'viewer.3': 'или выберите файлы — можно загрузить сразу несколько снимков. Один горизонтальный срез через макулу (PNG, JPEG). Снимок обрезается до квадрата по центру.',
+'viewer.4': 'Выбрать снимки',
+'viewer.6': 'Тепловая карта',
+'viewer.7': 'Границы',
+'viewer.8': 'Зоны',
+'viewer.9': 'Прозрачность',
+'viewer.10': '<span><i style="background:#7dff4a"></i>внутренняя пограничная мембрана</span><span><i style="background:repeating-linear-gradient(90deg,#ff4fb8 0 6px,transparent 6px 9px)"></i>пигментный эпителий</span><span>показан квадрат 224×224, который видит модель</span>',
+'viewer.11': 'Загруженные снимки',
+'viewer.12': 'Добавить снимок',
+'viewer.13': 'Очистить список',
+'viewer.14': 'Загрузка модели…',
+'viewer.15': 'Примеры снимков (тестовые снимки, которых модель не видела при обучении)',
+'report.1': 'Отчёт',
+'report.2': 'После загрузки томограммы здесь появятся вероятные диагнозы, то, на что опиралась модель, распределение внимания по гистологическим зонам и проект описания. Результат можно скачать в формате PDF.',
+'report.3': 'Вероятные диагнозы',
+'report.4': 'На что опиралась модель',
+'report.5': 'Куда смотрела модель',
+'report.6': 'Для какого диагноза показать тепловую карту (<a href="#heatmap">что такое тепловая карта?</a>):',
+'report.7': 'Зоны основаны на двух автоматически найденных линиях. При тяжёлом отёке линия пигментного эпителия может быть найдена неверно, поэтому проверьте линии на снимке.',
+'report.8': 'Проект описания',
+'report.10': 'Копировать',
+'report.11': 'Текст можно исправить — в PDF попадёт исправленный текст.',
+'report.12': 'Получить результат в PDF',
+'report.13': 'PDF-отчёт по этому снимку',
+'report.14': 'PDF-отчёт по всем снимкам',
+'report.15': 'Этот инструмент не заменяет врача. Он лишь показывает возможные варианты и область, на которую обратила внимание модель; окончательное решение всегда принимает врач.',
+'summary.1': 'Сводка по всем снимкам',
+'summary.2': 'Нажмите на строку, чтобы открыть снимок в панели выше.',
+'summary.3': '<th class="num">№</th><th>Файл</th><th>Наиболее вероятный диагноз</th><th class="num">Вероятность</th><th>Второй вариант</th><th>Отметка</th>',
+'oct.1': 'Страница пояснений · Метод',
+'oct.2': 'Что такое оптическая когерентная томография?',
+'oct.3': 'Исследование, которое с помощью света за несколько секунд и без разрезов получает поперечный срез внутренних оболочек глаза. Похоже на ультразвуковое исследование, но вместо звука используется ближний инфракрасный свет, поэтому изображение по детализации близко к гистологическому препарату.',
+'oct.4': 'Схема интерферометра: луч от источника света делится надвое, отражается от опорного зеркала и от глаза и соединяется на детекторе; так получается A-скан, а из многих A-сканов — B-скан',
+'oct.5': 'Источник света',
+'oct.6': '≈ 840–870 нанометров',
+'oct.7': 'светоделитель',
+'oct.8': 'Опорное зеркало',
+'oct.9': 'известная длина пути',
+'oct.10': 'Глаз',
+'oct.11': 'отражение',
+'oct.12': 'от каждого слоя',
+'oct.13': 'сетчатки',
+'oct.14': 'Детектор',
+'oct.15': 'интерференция',
+'oct.16': '→ глубина',
+'oct.17': 'A-скан',
+'oct.18': 'B-скан (срез)',
+'oct.19': 'Свет делится надвое: одна часть отражается от опорного зеркала, другая — от каждого слоя сетчатки. Интерференция, возникающая при сложении двух лучей на детекторе, показывает, сколько света вернулось с каждой глубины, — это профиль глубины в одной точке (A-скан). Если смещать луч поперёк и поставить много A-сканов рядом, получится срез (B-скан). Сайт анализирует один такой B-скан.',
+'oct.20': 'Почему это похоже на гистологию',
+'oct.21': 'Яркость изображения зависит от способности ткани рассеивать свет. Горизонтально лежащие волокна и синапсы (слой нервных волокон, плексиформные слои) и богатый меланином пигментный эпителий сильно отражают свет — они выглядят <b>светлыми</b>. Ядерные слои с плотно расположенными ядрами клеток и жидкость отражают мало света — они <b>тёмные</b>.',
+'oct.22': 'Поэтому полосы на томограмме соответствуют слоям препарата сетчатки, окрашенного гематоксилином и эозином: плексиформные слои — светлые, ядерные — тёмные. Метод иногда называют «оптической биопсией».',
+'oct.23': 'Для чего применяется в клинике',
+'oct.24': 'Выявление заболеваний макулы: отёк, неоваскуляризация, друзы, отверстие, эпиретинальная мембрана.',
+'oct.25': 'Измерение толщины сетчатки и слоя нервных волокон (при глаукоме).',
+'oct.26': 'Контроль лечения: например, уменьшение жидкости после введения препарата, подавляющего рост сосудов.',
+'oct.27': 'Метод предложили в 1991 году Хуанг и соавторы. Снимки в этом проекте получены на трёх аппаратах: Heidelberg Spectralis (набор Kermany), Optovue Avanti (набор OCTDL) и Zeiss Cirrus (набор OCTID).',
+'oct.28': '5–7 микрометров',
+'oct.29': 'разрешение по глубине (спектральные аппараты) — достаточно, чтобы различить клеточные слои',
+'oct.30': 'Бесконтактно',
+'oct.31': 'ничего не касается глаза, контраст не вводится; исследование занимает несколько секунд',
+'oct.32': 'A-скан → B-скан',
+'oct.33': 'профиль глубины одной точки → поперечный срез → объём из многих срезов',
+'oct.34': 'Светлое / тёмное',
+'oct.35': 'светлое — ткань, сильно отражающая свет; тёмное — ядра и жидкость',
+'layers.1': 'Гистология',
+'layers.2': 'Слои сетчатки на нормальной томограмме',
+'layers.3': 'Сверху (со стороны стекловидного тела) вниз (к сосудистой оболочке). Нажмите на слой на схеме или в списке — откроется описание его клеток и вида на томограмме.',
+'layers.5': 'Схема (без масштаба). В центре — центральная ямка: здесь внутренние слои смещены в стороны и остаются только фоторецепторы. Цветная полоса слева — четыре зоны, которые использует сайт.',
+'layers.6': 'Открыть настоящую нормальную томограмму для анализа',
+'why.1': 'Пояснение',
+'why.2': 'На что опирается модель, давая ответ?',
+'why.3': 'Модель не рассуждает «по правилам», как врач: по 39 558 размеченным томограммам она выучила, какие паттерны изображения соответствуют какому диагнозу. Мы проверяем её ответ тремя способами: вероятность, тепловая карта и распределение внимания по гистологическим зонам.',
+'why.4': '<b>Подготовка снимка</b>Снимок переводится в оттенки серого, обрезается до квадрата по центру и уменьшается до 224×224 пикселей.',
+'why.5': '<b>Поиск признаков</b>50 слоёв сети ResNet-50 постепенно находят всё более сложные паттерны: сначала края и полосы, затем текстуру (кисты, волнистый эпителий), в конце — общую картину. Результат — 2048 карт признаков (сетка 7×7).',
+'why.6': '<b>Вероятность</b>Каждая карта признаков «голосует» за каждый диагноз (вес линейного слоя). Баллы корректируются температурным масштабированием и превращаются в вероятности по 9 классам. Результаты для снимка и его зеркальной копии усредняются.',
+'why.7': '<b>Тепловая карта</b>Карты признаков складываются с весами выбранного диагноза: красные участки — области, которые больше всего «голосовали» за этот диагноз. Для этой модели метод эквивалентен Grad-CAM. <a href="#heatmap">Что такое тепловая карта — на странице пояснений.</a>',
+'why.8': '<b>Гистологическая проверка</b>На снимке автоматически находятся внутренняя пограничная мембрана и пигментный эпителий, и сетчатка делится на четыре зоны. Зона, на которую пришлось внимание, сравнивается со слоем, который поражает это заболевание.',
+'why.9': 'Что ищет врач при каждом диагнозе и куда смотрела модель',
+'why.10': '<th>Диагноз</th><th>Признак на томограмме (гистологическая основа)</th><th>Внимание модели (результаты проекта)</th>',
+'why.11': 'Числа — медианы внимания, измеренные на 2-м этапе на 7-классовой модели (заболевание / нормальные глаза с того же аппарата). Макулярное отверстие и центральная серозная хориоретинопатия — визуальная оценка тепловых карт 5-го этапа.',
+'why.12': 'Когда модель может ошибаться',
+'why.13': '<b>Опора на негистологический признак.</b> В 3 из 7 ошибочно распознанных нормальных снимков аппарата OCTDL более 60% внимания приходилось на сосудистую оболочку — модель смотрела на сосуды, не связанные с заболеванием.',
+'why.14': '<b>Опора на аппарат.</b> Если на снимках одного аппарата жидкость встречается только при определённых заболеваниях, модель может связать стиль аппарата с болезнью (на 5-м этапе частично исправлено с помощью частичной разметки).',
+'why.15': '<b>Не умеет сказать «не знаю».</b> При неизвестном модели заболевании (окклюзия артерии сетчатки) отметка «проверьте внимательно» появилась лишь в 27,3% случаев, медиана вероятности — 98,6%.',
+'heatmap.1': 'Страница пояснений · Тепловая карта',
+'heatmap.2': 'Что такое тепловая карта?',
+'heatmap.3': 'Тепловая карта цветом показывает, какие участки снимка сильнее всего повлияли на решение модели при постановке диагноза. Синий — малое влияние, жёлтый — среднее, красный — места, больше всего «голосовавшие» за этот диагноз. Ниже пошагово показано, как строится карта на реальном тестовом снимке.',
+'heatmap.5': '<b>1. Снимок.</b> Квадрат 224×224, который подаётся модели.',
+'heatmap.6': '<b>2. Собственная карта модели: сетка 7×7.</b> Числа — относительный вклад каждой ячейки (наибольший = 100). Одна ячейка охватывает 32×32 пикселя снимка.',
+'heatmap.7': '<b>3. Сглаженная карта.</b> Сетка плавно увеличивается до размера снимка и приводится к шкале от 0 до 1.',
+'heatmap.8': '<b>4. Карта поверх снимка.</b> Белая линия — граница «горячей» области: внимание по зонам считается по этой области.',
+'heatmap.9': 'Порог «горячей» области: <b id="hx-thrv">30%</b>',
+'heatmap.10': '<span>0 — нет влияния</span><i></i><span>1 — наибольшее влияние</span>',
+'heatmap.11': 'Как вычисляется',
+'heatmap.12': 'Последний блок сети выдаёт по снимку 2048 карт признаков. Каждая карта — сетка 7×7, показывающая, где на снимке найден определённый паттерн (например, киста, волна эпителия, граница жидкости). При вычислении балла диагноза модель даёт каждой карте свой вес.',
+'heatmap.13': 'Тепловая карта — это сумма с этими весами: <b>карта = вес<sub>1</sub> × карта признаков<sub>1</sub> + … + вес<sub>2048</sub> × карта признаков<sub>2048</sub></b>, отрицательные значения обнуляются. То есть она показывает, с каких мест снимка набран балл диагноза. Этот метод называется «карта активации класса» (Чжоу и соавторы, 2016); в нашей модели он даёт тот же результат, что и метод Grad-CAM (Селвараджу и соавторы, 2017).',
+'heatmap.14': 'У каждого диагноза своя карта: в разделе отчёта «Куда смотрела модель» можно переключать карты трёх наиболее вероятных диагнозов.',
+'heatmap.15': 'Как читать',
+'heatmap.16': 'Карта показывает, <b>куда</b> смотрела модель, но не говорит, <b>что</b> она там увидела.',
+'heatmap.17': 'Цвета относительные: самая высокая точка каждой карты — красная. Поэтому и на нормальном снимке есть красные участки — это не очаг болезни, а место, сильнее всего повлиявшее на решение «норма».',
+'heatmap.18': 'Это не вероятность: красный цвет не означает, что диагноз верен.',
+'heatmap.19': 'Карта не даёт точной границы поражения. Поскольку сетка 7×7, тонкие структуры (например, эпиретинальная мембрана, внутренняя пограничная мембрана) отдельно не различаются, а пятно «растекается» на соседние слои.',
+'heatmap.20': 'Если внимание находится в слое, который поражает это заболевание, — это довод, но не гарантия того, что модель опиралась на гистологически верный признак. Если внимание там, где болезни нет (например, только в сосудистой оболочке), к результату нужно относиться с недоверием.',
+'heatmap.22': '<a class="btn" href="#tool">Перейти к анализу томограммы</a> <a class="btn ghost" href="#oct">К началу страницы</a> <a class="btn ghost" href="#why">На что опирается модель</a>',
+'about.1': 'Зоны и гистологические слои',
+'about.2': 'На каждом снимке автоматически находятся две границы сетчатки. На их основе снимок делится на четыре зоны. На томограмме волокна и синапсы (плексиформные слои) выглядят светлыми, а ядерные слои — тёмными.',
+'about.3': '<th>Зона</th><th>Гистологические структуры</th>',
+'about.4': '<td><span class="zk" style="background:#8fb3d9"></span>Стекловидное тело</td><td>Выше внутренней пограничной мембраны</td>',
+'about.5': '<td><span class="zk" style="background:#2f6db3"></span>Внутренние слои сетчатки</td><td>Нервные волокна, ганглиозные клетки, внутренний плексиформный и внутренний ядерный слои, бо́льшая часть наружного плексиформного и наружного ядерного слоёв</td>',
+'about.6': '<td><span class="zk" style="background:#c8287e"></span>Наружные слои сетчатки и пигментный эпителий</td><td>Наружная пограничная мембрана, внутренние (эллипсоидная зона) и наружные сегменты фоторецепторов, пигментный эпителий, мембрана Бруха</td>',
+'about.7': '<td><span class="zk" style="background:#6b3fa0"></span>Сосудистая оболочка</td><td>Ниже мембраны Бруха</td>',
+'about.8': 'Границы зон условны: 14 пикселей выше и 4 пикселя ниже пигментного эпителия (на снимке размером 224 пикселя). Тепловая карта вычисляется по последнему блоку сети (сетка 7×7), поэтому тонкие структуры отдельно не различает.',
+'about.9': 'Ограничения',
+'about.10': 'Анализирует только один срез, а не весь томографический объём.',
+'about.11': 'Распознаёт только эти 9 классов. Любое другое заболевание относит к одному из них, часто с высокой уверенностью.',
+'about.12': 'Обучена на снимках трёх аппаратов; на другом аппарате точность может снизиться. На снимках Optovue (OCTDL) точность ниже: 79,5%.',
+'about.13': 'Обучающие снимки макулярного отверстия и центральной серозной хориоретинопатии в основном с одного аппарата (Zeiss Cirrus); проверки на других аппаратах мало (отверстие: 4/4 на OCTDL).',
+'about.14': 'Окклюзия вен сетчатки часто распознаётся как диабетический макулярный отёк: на одном срезе их кистозный отёк похож (чувствительность 38,5%, 13 снимков).',
+'about.15': 'При тяжёлом отёке границы сетчатки могут быть найдены неверно.',
+'about.16': 'О модели',
+'about.17': 'Сеть ResNet-50, предобученная на наборе ImageNet и дообученная на 9 классов на снимках трёх аппаратов (5-й этап, версия 3б): Kermany — Heidelberg Spectralis, OCTDL — Optovue Avanti, OCTID — Zeiss Cirrus. Обучающий набор — 39 558 снимков. Вероятности откалиброваны температурным масштабированием (T = <span id="tval">—</span>). Веса модели на сайте сжаты в формат int8.',
+'about.18': 'Точность на тестовом наборе (1197 снимков, три аппарата): <strong id="acc">—</strong>',
+'about.19': '<th>Класс</th><th class="num">Снимков</th><th class="num">Чувствительность</th>',
+'about.20': 'Проверить вычисления сайта',
+'about.21': 'Сравнивает результаты сайта с результатами Python на тестовых снимках.',
+},
+en: {
+'top.1': 'Tomogram reading assistant <span class="ver">version 3 · 9 classes</span>',
+'top.2': 'Optical coherence tomogram: likely diagnoses, heat map and histological zones',
+'top.3': 'The model runs inside your browser: images are not sent anywhere and never leave your computer. A research prototype, not a medical device.',
+'top.5': '<a href="#tool">Analysis</a><a href="#layers">Normal retinal layers</a><a href="#why">What the model relies on</a><a href="#about">About the model</a> <span class="tocsep" aria-hidden="true"></span> <span class="toclbl">Explainer page:</span><a href="#oct" class="pg">What is optical coherence tomography</a><a href="#heatmap" class="pg">What is a heat map</a>',
+'viewer.2': 'Drag tomograms here',
+'viewer.3': 'or choose files — you can upload several images at once. One horizontal section through the macula (PNG, JPEG). The image is cropped to a square from the center.',
+'viewer.4': 'Choose images',
+'viewer.6': 'Heat map',
+'viewer.7': 'Boundaries',
+'viewer.8': 'Zones',
+'viewer.9': 'Opacity',
+'viewer.10': '<span><i style="background:#7dff4a"></i>internal limiting membrane</span><span><i style="background:repeating-linear-gradient(90deg,#ff4fb8 0 6px,transparent 6px 9px)"></i>pigment epithelium</span><span>shown: the 224×224 square the model sees</span>',
+'viewer.11': 'Uploaded images',
+'viewer.12': 'Add image',
+'viewer.13': 'Clear list',
+'viewer.14': 'Loading model…',
+'viewer.15': 'Example images (test images the model did not see during training)',
+'report.1': 'Report',
+'report.2': 'After you upload a tomogram, this panel shows the likely diagnoses, what the model relied on, how its attention is distributed across histological zones, and a draft description. The result can be downloaded as a PDF.',
+'report.3': 'Likely diagnoses',
+'report.4': 'What the model relied on',
+'report.5': 'Where the model looked',
+'report.6': 'Show the heat map for diagnosis (<a href="#heatmap">what is a heat map?</a>):',
+'report.7': 'Zones are based on two automatically detected lines. In severe edema the pigment epithelium line may be detected incorrectly, so check the lines on the image.',
+'report.8': 'Draft description',
+'report.10': 'Copy',
+'report.11': 'You can edit the text — the edited text goes into the PDF.',
+'report.12': 'Get the result as a PDF',
+'report.13': 'PDF report for this image',
+'report.14': 'PDF report for all images',
+'report.15': 'This tool does not replace a doctor. It only shows possible options and the region the model paid attention to; the final decision is always made by a doctor.',
+'summary.1': 'Summary of all images',
+'summary.2': 'Click a row to open the image in the panel above.',
+'summary.3': '<th class="num">No.</th><th>File</th><th>Most likely diagnosis</th><th class="num">Probability</th><th>Second option</th><th>Flag</th>',
+'oct.1': 'Explainer page · Method',
+'oct.2': 'What is optical coherence tomography?',
+'oct.3': 'An examination that uses light to obtain a cross-section of the inner layers of the eye in a few seconds, without any incision. It resembles an ultrasound scan, but uses near-infrared light instead of sound, so the image shows detail close to that of a histological slide.',
+'oct.4': 'Interferometer diagram: the beam from the light source is split in two, reflected from the reference mirror and from the eye, and recombined at the detector; this gives an A-scan, and many A-scans form a B-scan',
+'oct.5': 'Light source',
+'oct.6': '≈ 840–870 nanometers',
+'oct.7': 'beam splitter',
+'oct.8': 'Reference mirror',
+'oct.9': 'known path length',
+'oct.10': 'Eye',
+'oct.11': 'reflection',
+'oct.12': 'from each',
+'oct.13': 'retinal layer',
+'oct.14': 'Detector',
+'oct.15': 'interference',
+'oct.16': '→ depth',
+'oct.17': 'A-scan',
+'oct.18': 'B-scan (section)',
+'oct.19': 'The light is split in two: one part is reflected from the reference mirror, the other from each layer of the retina. When the two beams are combined at the detector, the resulting interference shows how much light returned from each depth — this is the depth profile at one point (A-scan). Moving the beam sideways and placing many A-scans side by side produces a section (B-scan). The site analyzes one such B-scan.',
+'oct.20': 'Why it resembles histology',
+'oct.21': 'Image brightness depends on how strongly the tissue scatters light. Horizontally running fibers and synapses (the nerve fiber layer, plexiform layers) and the melanin-rich pigment epithelium reflect a lot of light — they appear <b>bright</b>. Nuclear layers with densely packed cell nuclei, and fluid, reflect little light — they appear <b>dark</b>.',
+'oct.22': 'That is why the bands on a tomogram match the layers of a hematoxylin and eosin stained retinal section: plexiform layers are bright, nuclear layers are dark. The method is sometimes called an “optical biopsy”.',
+'oct.23': 'What it is used for in the clinic',
+'oct.24': 'Detecting macular diseases: edema, neovascularization, drusen, holes, epiretinal membrane.',
+'oct.25': 'Measuring the thickness of the retina and the nerve fiber layer (in glaucoma).',
+'oct.26': 'Monitoring treatment: for example, a decrease in fluid after injection of a drug that inhibits vessel growth.',
+'oct.27': 'The method was proposed in 1991 by Huang and colleagues. The images in this project come from three devices: Heidelberg Spectralis (Kermany dataset), Optovue Avanti (OCTDL dataset) and Zeiss Cirrus (OCTID dataset).',
+'oct.28': '5–7 micrometers',
+'oct.29': 'depth resolution (spectral-domain devices) — enough to tell cell layers apart',
+'oct.30': 'Non-contact',
+'oct.31': 'nothing touches the eye and no contrast agent is injected; the scan takes a few seconds',
+'oct.32': 'A-scan → B-scan',
+'oct.33': 'depth profile of one point → cross-section → volume from many sections',
+'oct.34': 'Bright / dark',
+'oct.35': 'bright — tissue that reflects a lot of light; dark — nuclei and fluid',
+'layers.1': 'Histology',
+'layers.2': 'Retinal layers visible on a normal tomogram',
+'layers.3': 'From top (vitreous side) to bottom (choroid). Click a layer in the diagram or in the list to see its cells and how it looks on the tomogram.',
+'layers.5': 'Diagram (not to scale). In the middle is the foveal pit: here the inner layers are pushed aside and only photoreceptors remain. The colored strip on the left shows the four zones used by the site.',
+'layers.6': 'Open a real normal tomogram for analysis',
+'why.1': 'Explanation',
+'why.2': 'What does the model base its answer on?',
+'why.3': 'The model does not think in “rules” like a doctor: from 39,558 labeled tomograms it learned which image patterns go with which diagnosis. We check its answer in three ways: probability, heat map, and how its attention is distributed across histological zones.',
+'why.4': '<b>Preparing the image</b>The image is converted to grayscale, cropped to a square from the center and downscaled to 224×224 pixels.',
+'why.5': '<b>Finding features</b>The 50 layers of the ResNet-50 network find increasingly complex patterns: first edges and bands, then texture (cysts, wavy epithelium), and finally the overall picture. The result is 2048 feature maps (7×7 grid).',
+'why.6': '<b>Probability</b>Each feature map “votes” for each diagnosis (the weight of the linear layer). The scores are corrected by temperature scaling and turned into probabilities over the 9 classes. Results for the image and its mirror copy are averaged.',
+'why.7': '<b>Heat map</b>Feature maps are summed with the weights of the selected diagnosis: red areas are the regions that “voted” most for this diagnosis. For this model the method is equivalent to Grad-CAM. <a href="#heatmap">What a heat map is — on the explainer page.</a>',
+'why.8': '<b>Histological check</b>The internal limiting membrane and the pigment epithelium are detected automatically and the retina is divided into four zones. The zone where the attention falls is compared with the layer affected by the disease.',
+'why.9': 'What the doctor looks for in each diagnosis, and where the model looked',
+'why.10': '<th>Diagnosis</th><th>Sign on the tomogram (histological basis)</th><th>Model attention (project results)</th>',
+'why.11': 'Numbers are medians of attention measured at stage 2 on the 7-class model (disease / normal eyes from the same device). Macular hole and central serous chorioretinopathy — visual assessment of the stage 5 heat maps.',
+'why.12': 'When the model can make mistakes',
+'why.13': '<b>Relying on a non-histological feature.</b> In 3 of 7 misclassified normal images from the OCTDL device, more than 60% of the attention was in the choroid — the model looked at vessels unrelated to the disease.',
+'why.14': '<b>Relying on the device.</b> If, on one device’s images, fluid appears only in certain diseases, the model may tie the device’s style to the disease (partly corrected at stage 5 with partial labeling).',
+'why.15': '<b>It cannot say “I don’t know”.</b> For a disease unknown to the model (retinal artery occlusion), the “review carefully” flag appeared in only 27.3% of cases; the median probability was 98.6%.',
+'heatmap.1': 'Explainer page · Heat map',
+'heatmap.2': 'What is a heat map?',
+'heatmap.3': 'A heat map uses color to show which parts of the image most influenced the model’s decision when it made a diagnosis. Blue — little influence, yellow — moderate, red — the places that “voted” most for this diagnosis. Below, the construction of the map is shown step by step on a real test image.',
+'heatmap.5': '<b>1. Image.</b> The 224×224 square given to the model.',
+'heatmap.6': '<b>2. The model’s own map: a 7×7 grid.</b> Numbers are the relative contribution of each cell (largest = 100). One cell covers 32×32 pixels of the image.',
+'heatmap.7': '<b>3. Smoothed map.</b> The grid is smoothly enlarged to the image size and rescaled to a 0–1 scale.',
+'heatmap.8': '<b>4. Map overlaid on the image.</b> The white line is the border of the “hot region”: attention by zone is calculated from this region.',
+'heatmap.9': 'Hot region threshold: <b id="hx-thrv">30%</b>',
+'heatmap.10': '<span>0 — no influence</span><i></i><span>1 — greatest influence</span>',
+'heatmap.11': 'How it is calculated',
+'heatmap.12': 'The last block of the network produces 2048 feature maps from the image. Each map is a 7×7 grid showing where in the image a particular pattern was found (for example, a cyst, a wave in the epithelium, the edge of fluid). When computing the score for a diagnosis, the model gives each map its own weight.',
+'heatmap.13': 'The heat map is the sum weighted by those weights: <b>map = weight<sub>1</sub> × feature map<sub>1</sub> + … + weight<sub>2048</sub> × feature map<sub>2048</sub></b>, with negative values set to zero. In other words, it shows where in the image the diagnosis score was collected. This method is called a “class activation map” (Zhou and colleagues, 2016); in our model it gives the same result as Grad-CAM (Selvaraju and colleagues, 2017).',
+'heatmap.14': 'Each diagnosis has its own map: in the “Where the model looked” part of the report you can switch between the maps of the three most likely diagnoses.',
+'heatmap.15': 'How to read it',
+'heatmap.16': 'The map shows <b>where</b> the model looked, but not <b>what</b> it saw there.',
+'heatmap.17': 'Colors are relative: the highest point of every map is red. That is why a normal image also has red areas — not a lesion, but the place that most influenced the “normal” decision.',
+'heatmap.18': 'It is not a probability: red does not mean the diagnosis is correct.',
+'heatmap.19': 'The map does not give the exact boundary of a lesion. Because the grid is 7×7, thin structures (for example, an epiretinal membrane or the internal limiting membrane) cannot be told apart, and the spot looks “spread” into neighboring layers.',
+'heatmap.20': 'If the attention is in the layer affected by the disease, this is evidence — but not a guarantee — that the model relied on a histologically correct sign. If the attention is somewhere unrelated to the disease (for example, only in the choroid), treat the result with suspicion.',
+'heatmap.22': '<a class="btn" href="#tool">Go to tomogram analysis</a> <a class="btn ghost" href="#oct">Back to top</a> <a class="btn ghost" href="#why">What the model relies on</a>',
+'about.1': 'Zones and histological layers',
+'about.2': 'Two retinal boundaries are detected automatically on every image, and the image is divided into four zones based on them. On a tomogram, fibers and synapses (plexiform layers) look bright and nuclear layers look dark.',
+'about.3': '<th>Zone</th><th>Histological structures</th>',
+'about.4': '<td><span class="zk" style="background:#8fb3d9"></span>Vitreous</td><td>Above the internal limiting membrane</td>',
+'about.5': '<td><span class="zk" style="background:#2f6db3"></span>Inner retina</td><td>Nerve fibers, ganglion cells, inner plexiform and inner nuclear layers, most of the outer plexiform and outer nuclear layers</td>',
+'about.6': '<td><span class="zk" style="background:#c8287e"></span>Outer retina and pigment epithelium</td><td>External limiting membrane, photoreceptor inner (ellipsoid zone) and outer segments, pigment epithelium, Bruch’s membrane</td>',
+'about.7': '<td><span class="zk" style="background:#6b3fa0"></span>Choroid</td><td>Below Bruch’s membrane</td>',
+'about.8': 'Zone boundaries are approximate: 14 pixels above and 4 pixels below the pigment epithelium (on a 224-pixel image). The heat map is computed from the last block of the network (7×7 grid), so it does not resolve thin structures separately.',
+'about.9': 'Limitations',
+'about.10': 'Analyzes only one section, not the whole tomographic volume.',
+'about.11': 'Recognizes only these 9 classes. Any other disease is assigned to one of them, often with high confidence.',
+'about.12': 'Trained on images from three devices; accuracy may be lower on other devices. On Optovue (OCTDL) images accuracy is lower: 79.5%.',
+'about.13': 'Training images for macular hole and central serous chorioretinopathy come mainly from one device (Zeiss Cirrus); there is little testing on other devices (hole: 4/4 on OCTDL).',
+'about.14': 'Retinal vein occlusion is often recognized as diabetic macular edema: on a single section their cystoid edema looks alike (sensitivity 38.5%, 13 images).',
+'about.15': 'In severe edema the retinal boundaries may be detected incorrectly.',
+'about.16': 'About the model',
+'about.17': 'ResNet-50 network, pretrained on ImageNet and retrained for 9 classes on images from three devices (stage 5, version 3b): Kermany — Heidelberg Spectralis, OCTDL — Optovue Avanti, OCTID — Zeiss Cirrus. Training set — 39,558 images. Probabilities are calibrated by temperature scaling (T = <span id="tval">—</span>). The model weights on the site are compressed to int8 format.',
+'about.18': 'Accuracy on the test set (1197 images, three devices): <strong id="acc">—</strong>',
+'about.19': '<th>Class</th><th class="num">Images</th><th class="num">Sensitivity</th>',
+'about.20': 'Check the site’s calculations',
+'about.21': 'Compares the site’s results with the Python results on test images.',
+},
+};
+const STATIC_ATTR = {
+ru: { 'top.4': 'Разделы', 'viewer.1': 'Томограмма', 'viewer.5': 'Проанализированная томограмма', 'report.9': 'Проект описания',
+  'layers.4': 'Схема нормального среза через макулу, слои окрашены по яркости', 'heatmap.4': 'Пример снимка', 'heatmap.21': 'Страницы' },
+en: { 'top.4': 'Sections', 'viewer.1': 'Tomogram', 'viewer.5': 'Analyzed tomogram', 'report.9': 'Draft description',
+  'layers.4': 'Diagram of a normal section through the macula, with layers shaded by brightness', 'heatmap.4': 'Example image', 'heatmap.21': 'Pages' },
+};
+
 // ---- Сайттың негізгі логикасы (3-нұсқа) ----
 const $ = id => document.getElementById(id);
 const S = 224;
-const pct = v => (v * 100 >= 10 || v === 0 ? String(Math.round(v * 100)) : (v * 100).toFixed(1).replace('.', ',')) + '%';
-const pct1 = v => (v * 100).toFixed(1).replace('.', ',') + '%';
+const decs = s => LANG === 'en' ? s : s.replace('.', ','); // ағылшынша ондық бөлшек нүктемен, қазақша мен орысша үтірмен
+const pct = v => (v * 100 >= 10 || v === 0 ? String(Math.round(v * 100)) : decs((v * 100).toFixed(1))) + '%';
+const pct1 = v => decs((v * 100).toFixed(1)) + '%';
 const FONT = '"Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 const ZONE_COL = ['#8fb3d9', '#2f6db3', '#c8287e', '#6b3fa0'];
-// Әр диагноз: күтілетін аймақтар (z), гистологиялық негіз (t), томограммадағы белгі (sign), жобада өлшенген назар (meas)
-const HIST = {
+// Әр диагноз: күтілетін аймақтар (z), гистологиялық негіз (t), томограммадағы белгі (sign), жобада өлшенген назар (meas). Қазақша мәтін; басқа тілдер — TX[тіл].hist
+const HIST_KK = {
   CNV: { z: [2, 3], t: 'тамырлы қабықтан өскен жаңа тамырлар Брух мембранасын тесіп өтіп, пигментті эпителийдің астына (кейде үстіне) енеді; эпителий ажырайды, тор қабық астында сұйықтық жиналады',
     sign: 'пигментті эпителийдің астындағы немесе үстіндегі ашық (жарықты көп шағылдыратын) тін, тор қабық астындағы және ішіндегі сұйықтық, эпителийдің ажырауы',
     meas: 'Пигментті эпителийден төмен — 53% (қалыптыда 33%), ішкі тор қабық — 11% (27%). Болжам расталды.' },
@@ -871,6 +1551,8 @@ const HIST = {
     meas: 'Тор қабық астындағы сұйықтықта және пигментті эпителийдің ажырауында (5-кезең, көзбен бағалау).' },
 };
 
+// Ағымдағы тілдегі диагноз мәтіні: z (аймақтар) әрқашан HIST_KK-дан
+const HIST = new Proxy({}, { get: (_, code) => { const b = HIST_KK[code]; if (!b) return undefined; const tr = T().hist && T().hist[code]; return tr ? { ...b, ...tr } : b; } });
 let ortReady = null, sess = null, cfg = null;
 let items = [], cur = null, running = false, nextId = 1;
 
@@ -878,17 +1560,29 @@ function jet(v) {
   const c = x => Math.max(0, Math.min(1, x));
   return [c(1.5 - Math.abs(4 * v - 3)), c(1.5 - Math.abs(4 * v - 2)), c(1.5 - Math.abs(4 * v - 1))].map(x => Math.round(255 * x));
 }
-function setStatus(t, kind = '') { const s = $('status'); s.textContent = t; s.dataset.kind = kind; }
+// Мәтіні тілге тәуелді элементтер: мәтін функция ретінде сақталады, тіл ауысқанда қайта есептеледі
+const LIVE = new Map();
+function live(id, f, kind) {
+  const e = $(id); if (!e) return;
+  if (f == null) { LIVE.delete(id); e.textContent = ''; return; }
+  LIVE.set(id, [f, kind]); e.textContent = f(); if (kind !== undefined) e.dataset.kind = kind;
+}
+function setStatus(f, kind = '') { live('status', typeof f === 'function' ? f : () => f, kind); }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-const nm = c => cfg.names[cfg.classes[c]];
+const cname = code => (T().names || cfg.names)[code];
+const nm = c => cname(cfg.classes[c]);
+const sampleLabel = s => s.label ? ((T().labels && T().labels[s.label]) || s.label) : cname(s.true);
+const srcOf = s => (T().src && T().src[s.source]) || s.source;
+const dn = it => it.sample && !it.name ? T().samplePrefix + sampleLabel(it.sample) : it.name; // суреттің көрсетілетін аты
 const validFracOf = it => it.lay.valid.reduce((a, b) => a + b, 0) / S;
 
 let cfgReady = null, heatInit = false;
 async function boot() {
+  initLang();
   renderLayers();
   cfgReady = fetch('config.json').then(r => r.json());
   try { cfg = await cfgReady; }
-  catch (e) { setStatus('Баптаулар файлы жүктелмеді: ' + e.message, 'err'); return; }
+  catch (e) { setStatus(() => T().cfgFail(e.message), 'err'); return; }
   renderSamples(); renderAbout(); renderWhyTable();
   route();
 }
@@ -899,30 +1593,33 @@ function startModel() {
   ort.env.wasm.numThreads = 1;
   ortReady = (async () => {
     const wr = await fetch('ort-wasm-simd-threaded.wasm');
-    if (!wr.ok) throw new Error('есептеу модулі жүктелмеді');
+    if (!wr.ok) throw new Error(T().wasmFail);
     ort.env.wasm.wasmBinary = await wr.arrayBuffer();
-    sess = await loadModel(ort, cfg, '', f => { $('loadbar').style.width = pct(f); setStatus(`Модель жүктелуде: ${Math.round(f * 100)}% (${(cfg.bytes / 1048576).toFixed(0)} МБ, келесі жолы тезірек)`); });
+    sess = await loadModel(ort, cfg, '', f => { $('loadbar').style.width = pct(f); setStatus(() => T().loading(Math.round(f * 100), (cfg.bytes / 1048576).toFixed(0))); });
     $('load').hidden = true;
-    if (!items.length) setStatus('Модель дайын. Томограммаларды жүктеңіз немесе мысалды таңдаңыз.', 'ok');
+    if (!items.length) setStatus(() => T().ready, 'ok');
   })();
-  ortReady.catch(e => setStatus('Модель жүктелмеді: ' + e.message, 'err'));
+  ortReady.catch(e => setStatus(() => T().modelFail(e.message), 'err'));
   return ortReady;
 }
 
 // ---- Беттер: #oct және #heatmap — түсіндірме беті (екі бөлім бірге), қалғаны — модельдің (талдау) беті ----
 const INFO = { oct: 1, heatmap: 1 };
-const BASE_TITLE = 'Томограмманы оқуға көмекші';
 let curView = null;
+function markNav() {
+  const h = decodeURIComponent(location.hash.slice(1)), view = INFO[h] ? 'info' : 'main';
+  for (const a of document.querySelectorAll('nav.toc a')) {
+    const t = a.getAttribute('href').slice(1);
+    if (t === h) a.setAttribute('aria-current', view === 'info' ? 'page' : 'location'); else a.removeAttribute('aria-current');
+  }
+  document.title = view === 'main' ? T().title : `${T().infoPrefix} · ${T().title}`;
+}
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   const view = INFO[h] ? 'info' : 'main';
   const changed = view !== curView; curView = view;
   for (const sec of document.querySelectorAll('[data-view]')) sec.classList.toggle('offview', sec.dataset.view !== view);
-  for (const a of document.querySelectorAll('nav.toc a')) {
-    const t = a.getAttribute('href').slice(1);
-    if (t === h) a.setAttribute('aria-current', view === 'info' ? 'page' : 'location'); else a.removeAttribute('aria-current');
-  }
-  document.title = view === 'main' ? BASE_TITLE : `Түсіндірме · ${BASE_TITLE}`;
+  markNav();
   if (view === 'main' && cfg) startModel();
   if (view === 'info' && cfg && !heatInit) { heatInit = true; initHeat(); }
   const target = h && document.getElementById(h);
@@ -936,9 +1633,9 @@ function renderSamples() {
   for (const s of cfg.samples || []) {
     const b = el('button', 'thumb'); b.type = 'button';
     const im = document.createElement('img'); im.alt = ''; b.appendChild(im);
-    b.appendChild(el('span', '', s.label || cfg.names[s.true]));
+    b.appendChild(el('span', '', sampleLabel(s)));
     fetch(s.file).then(r => r.blob()).then(bl => { im.src = URL.createObjectURL(bl); });
-    b.onclick = async () => { const bl = await (await fetch(s.file)).blob(); addFiles([{ blob: bl, name: 'Мысал: ' + (s.label || cfg.names[s.true]), sample: s }]); };
+    b.onclick = async () => { const bl = await (await fetch(s.file)).blob(); addFiles([{ blob: bl, sample: s }]); };
     box.appendChild(b);
   }
 }
@@ -955,12 +1652,12 @@ async function decode(blob) {
 function addFiles(list) {
   const fresh = [];
   for (const f of list) {
-    const blob = f.blob || f, name = f.name || 'сурет';
+    const blob = f.blob || f, name = f.name || (f.sample ? '' : T().imageDefault);
     if (blob.type && !blob.type.startsWith('image/')) continue;
     const it = { id: nextId++, name, blob, sample: f.sample || null, status: 'wait', url: URL.createObjectURL(blob) };
     items.push(it); fresh.push(it);
   }
-  if (!fresh.length) { setStatus('Сурет файлы табылмады (PNG немесе JPEG қажет).', 'err'); return; }
+  if (!fresh.length) { setStatus(() => T().noImage, 'err'); return; }
   $('empty').hidden = true; $('qbox').hidden = false;
   select(fresh[0]);
   renderQueue(); processQueue();
@@ -969,12 +1666,12 @@ function addFiles(list) {
 async function processQueue() {
   if (running) return; running = true;
   try {
-    if (!sess) { setStatus('Модель жүктеліп болғанын күтудеміз…'); await startModel(); }
+    if (!sess) { setStatus(() => T().waitModel); await startModel(); }
     for (;;) {
       const it = items.find(i => i.status === 'wait'); if (!it) break;
       it.status = 'busy'; renderQueue();
       const left = items.filter(i => i.status === 'wait').length;
-      setStatus(`Талдануда: ${it.name}${left ? ` (тағы ${left} сурет күтуде)` : ''}…`);
+      setStatus(() => T().analysing(dn(it), left));
       if (it === cur) $('report').dataset.state = 'busy';
       await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
       try { await analyseItem(it); it.status = 'done'; }
@@ -983,8 +1680,8 @@ async function processQueue() {
       if (it === cur) showCurrent();
     }
     const done = items.filter(i => i.status === 'done').length, err = items.filter(i => i.status === 'err').length;
-    setStatus(`Талдау аяқталды: ${done} сурет${err ? `, ${err} сурет оқылмады` : ''}. Суреттер компьютеріңізден шыққан жоқ.`, err ? 'err' : 'ok');
-  } catch (e) { setStatus('Модель жүктелмеді: ' + e.message, 'err'); }
+    setStatus(() => T().finished(done, err), err ? 'err' : 'ok');
+  } catch (e) { setStatus(() => T().modelFail(e.message), 'err'); }
   finally { running = false; renderSummary(); }
 }
 
@@ -1008,13 +1705,13 @@ function select(it) {
 
 function showCurrent() {
   if (!cur) return;
-  $('stage').hidden = false; $('fname').textContent = cur.name;
+  $('stage').hidden = false; $('fname').textContent = dn(cur);
   if (cur.status === 'done') {
     drawView(); renderReport();
   } else {
     if (cur.img) drawView(); else drawPlaceholder();
     $('report').dataset.state = cur.status === 'err' ? '' : 'busy';
-    if (cur.status === 'err') setStatus(`«${cur.name}» суретін талдау мүмкін болмады: ${cur.error}`, 'err');
+    if (cur.status === 'err') { const c = cur; setStatus(() => T().cannot(dn(c), c.error), 'err'); }
   }
 }
 
@@ -1022,28 +1719,28 @@ function drawPlaceholder() {
   const cv = $('view'), x = cv.getContext('2d');
   x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, cv.height);
   x.fillStyle = '#aab4ba'; x.font = `28px ${FONT}`; x.textAlign = 'center';
-  x.fillText('Кезекте күтуде…', cv.width / 2, cv.height / 2); x.textAlign = 'start';
+  x.fillText(T().queued, cv.width / 2, cv.height / 2); x.textAlign = 'start';
 }
 
 function renderQueue() {
   const q = $('queue'); q.innerHTML = '';
-  $('qtitle').textContent = `Жүктелген суреттер (${items.length})`;
+  $('qtitle').textContent = T().qtitle(items.length);
   for (const it of items) {
     const b = el('button', 'qi'); b.type = 'button'; b.setAttribute('role', 'listitem');
     b.setAttribute('aria-current', it === cur ? 'true' : 'false');
     const im = document.createElement('img'); im.alt = ''; im.src = it.url; b.appendChild(im);
-    b.appendChild(el('span', 'qn', it.name));
-    let r = 'күтуде…';
-    if (it.status === 'busy') r = 'талдануда…';
-    else if (it.status === 'err') r = 'оқылмады';
+    b.appendChild(el('span', 'qn', dn(it)));
+    let r = T().qwait;
+    if (it.status === 'busy') r = T().qbusy;
+    else if (it.status === 'err') r = T().qerr;
     else if (it.status === 'done') r = `${nm(it.order[0])} · ${pct(it.probs[it.order[0]])}`;
     b.appendChild(el('span', 'qr', r));
-    if (it.status === 'done' && it.probs[it.order[0]] < cfg.uncertain_threshold) { const f = el('span', 'qf', '!'); f.title = 'Мұқият қараңыз'; b.appendChild(f); }
+    if (it.status === 'done' && it.probs[it.order[0]] < cfg.uncertain_threshold) { const f = el('span', 'qf', '!'); f.title = T().careful; b.appendChild(f); }
     b.onclick = () => select(it);
     q.appendChild(b);
   }
   const nd = items.filter(i => i.status === 'done').length;
-  $('pdfall').hidden = nd < 2; $('pdfall').textContent = `Барлық суреттің PDF есебі (${nd})`;
+  $('pdfall').hidden = nd < 2; if (!$('pdfall').disabled) $('pdfall').textContent = T().pdfAll(nd);
 }
 
 function renderSummary() {
@@ -1053,7 +1750,7 @@ function renderSummary() {
   done.forEach((it, k) => {
     const tr = document.createElement('tr'); if (it === cur) tr.className = 'sel';
     const top = it.order[0], sec = it.order[1];
-    tr.append(el('td', 'num', String(k + 1)), el('td', '', it.name), el('td', '', nm(top)), el('td', 'num', pct(it.probs[top])),
+    tr.append(el('td', 'num', String(k + 1)), el('td', '', dn(it)), el('td', '', nm(top)), el('td', 'num', pct(it.probs[top])),
       el('td', '', it.probs[sec] >= 0.05 ? `${nm(sec)} — ${pct(it.probs[sec])}` : '—'), el('td', '', flagsOf(it).join('; ') || '—'));
     tr.tabIndex = 0;
     tr.onclick = tr.onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter') return; select(it); $('tool').scrollIntoView({ block: 'start' }); renderSummary(); };
@@ -1063,8 +1760,8 @@ function renderSummary() {
 
 function flagsOf(it) {
   const f = [];
-  if (it.probs[it.order[0]] < cfg.uncertain_threshold) f.push('Мұқият қараңыз');
-  if (validFracOf(it) < 0.6) f.push('Шекаралар сенімсіз');
+  if (it.probs[it.order[0]] < cfg.uncertain_threshold) f.push(T().careful);
+  if (validFracOf(it) < 0.6) f.push(T().bordersUnsure);
   return f;
 }
 
@@ -1118,7 +1815,7 @@ function renderReport() {
   const R = $('report'); R.dataset.state = 'done';
   const top = cur.order[0], pmax = cur.probs[top], unsure = pmax < cfg.uncertain_threshold;
   const flag = $('flag'); flag.hidden = !unsure;
-  flag.textContent = `Мұқият қараңыз: модель сенімсіз (ең жоғары ықтималдық ${pct1(pmax)}, шегі ${pct(cfg.uncertain_threshold)}).`;
+  flag.textContent = T().flag(pct1(pmax), pct(cfg.uncertain_threshold));
   const dl = $('dx'); dl.innerHTML = '';
   cur.order.slice(0, 3).forEach((c, k) => {
     const li = el('li', k === 0 ? 'dx top' : 'dx');
@@ -1127,7 +1824,7 @@ function renderReport() {
   });
   const truth = $('truth');
   truth.hidden = !cur.sample;
-  if (cur.sample) truth.textContent = `Бұл мысал тест жинағынан алынған (${cur.sample.source}). Дәрігер қойған белгі: ${cfg.names[cur.sample.true]}.`;
+  if (cur.sample) truth.textContent = T().truth(srcOf(cur.sample), cname(cur.sample.true));
   const wb = $('whybox'); wb.innerHTML = '';
   for (const [dt, dd, v] of whyParts(cur)) {
     wb.appendChild(el('dt', '', dt));
@@ -1142,17 +1839,17 @@ function renderReport() {
   });
   renderZones();
   $('draft').value = cur.draft;
-  $('pdfout').textContent = '';
+  live('pdfout', null);
 }
 
 function zoneRows(it, cls) {
   const zs = it.zones[cls];
-  return ZONES.map((z, i) => [z, zs.shares[i], ZONE_COL[i]]).concat([['Шекарасы сенімсіз бөлік', zs.artefact, '#9a9a9a']]);
+  return ZONES().map((z, i) => [z, zs.shares[i], ZONE_COL[i]]).concat([[T().zoneUnsure, zs.artefact, '#9a9a9a']]);
 }
 
 function renderZones() {
   const vf = validFracOf(cur);
-  $('zcap').textContent = `«${nm(cur.mapClass)}» жылу картасының ыстық бөлігі (ең жоғары мәннің 30%-ынан жоғары) қай аймаққа түседі:`;
+  $('zcap').textContent = T().zcap(nm(cur.mapClass));
   const box = $('zones'); box.innerHTML = '';
   for (const [n, v, col] of zoneRows(cur, cur.mapClass)) {
     const r = el('div', 'zr'); const sw = el('i', 'sw'); sw.style.background = col;
@@ -1160,77 +1857,81 @@ function renderZones() {
     r.append(sw, el('span', 'nm', n), el('span', 'pv', pct(v)), bar); box.appendChild(r);
   }
   $('zwarn').hidden = vf >= 0.6;
-  $('zwarn').textContent = `Тор қабықтың шекаралары суреттің тек ${pct(vf)} бөлігінде сенімді табылды, сондықтан аймақтар бойынша бөліну шамамен ғана.`;
+  $('zwarn').textContent = T().zwarn(pct(vf));
 }
 
 // Шекаралары сенімді бөлікке түскен назардың ішіндегі күтілетін аймақтардың үлесі
 const relShare = (zs, z) => z.reduce((s, k) => s + zs.shares[k], 0) / Math.max(1 - zs.artefact, 1e-6);
 
 // «Модель неге сүйенді»: [тақырып, мәтін, баға (ok | part | bad | undefined)]
+const zlist = z => z.map(k => ZONES()[k].toLowerCase()).join(', ');
+const cap1 = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 function whyParts(it) {
+  const W = T().why;
   const top = it.order[0], code = cfg.classes[top], h = HIST[code] || { z: [], t: '', sign: '' };
   const zs = it.zones[top], vf = validFracOf(it), p = it.probs[top];
   const out = [];
-  out.push(['Дәрігер осы диагнозда іздейтін белгі', h.sign[0].toUpperCase() + h.sign.slice(1) + '.']);
-  out.push(['Гистологиялық негіз', (code === 'NORMAL' ? 'Қалыпты тор қабықта ' : 'Бұл ауруда ') + h.t + '.']);
-  const main = zs.shares.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).filter(([v]) => v >= 0.05).map(([v, i]) => `${ZONES[i].toLowerCase()} — ${pct(v)}`);
-  out.push(['Модель назары (жылу картасы)', main.length ? main.join(', ') + '.' : 'Назар шекаралары сенімсіз бөлікке түсті.']);
+  out.push([W.sign, cap1(h.sign) + '.']);
+  out.push([W.hist, (code === 'NORMAL' ? W.histNormal : W.histDisease) + h.t + '.']);
+  const main = zs.shares.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).filter(([v]) => v >= 0.05).map(([v, i]) => `${ZONES()[i].toLowerCase()} — ${pct(v)}`);
+  out.push([W.attn, main.length ? main.join(', ') + '.' : W.attnNone]);
   let v, t;
-  if (vf < 0.6) { v = 'part'; t = `Бағалау шамамен: тор қабық шекаралары суреттің тек ${pct(vf)} бөлігінде табылды. Жылу картасын суреттен көзбен тексеріңіз.`; }
+  if (vf < 0.6) { v = 'part'; t = W.approx(pct(vf)); }
   else if (code === 'NORMAL') {
-    if (zs.shares[3] > 0.6) { v = 'bad'; t = `Назардың ${pct(zs.shares[3])} бөлігі тамырлы қабықта — модель тор қабықтан тыс белгіге сүйенуі мүмкін (2-кезеңде OCTDL аппаратының қате суреттерінде байқалған). Тор қабықты өзіңіз қараңыз.`; }
-    else { v = 'ok'; t = `Назар тор қабық пен пигментті эпителийде (тамырлы қабықта ${pct(zs.shares[3])}). Қалыпты деп тану үшін модель әдетте сары дақ шұңқыры мен эпителий жолағына қарайды.`; }
+    if (zs.shares[3] > 0.6) { v = 'bad'; t = W.normalBad(pct(zs.shares[3])); }
+    else { v = 'ok'; t = W.normalOk(pct(zs.shares[3])); }
   } else {
-    const share = relShare(zs, h.z), zn = h.z.map(z => ZONES[z].toLowerCase()).join(', ');
-    const tail = zs.artefact >= 0.05 ? ` (шекарасы сенімсіз бөлікке түскен ${pct(zs.artefact)} есептелмейді)` : '';
-    if (zs.artefact >= 0.5) { v = 'part'; t = `Бағалау шамамен: назардың ${pct(zs.artefact)} бөлігі шекарасы сенімсіз бөлікке түсті (тесік, ауыр ісіну немесе сурет шеті). Қалған бөлігінің ${pct(share)} күтілетін аймақта (${zn}). Жылу картасын көзбен тексеріңіз.`; }
-    else if (share >= 0.5) { v = 'ok'; t = `Сәйкес: назардың ${pct(share)} бөлігі осы ауру зақымдайтын аймақта (${zn})${tail}.`; }
-    else if (share >= 0.3) { v = 'part'; t = `Ішінара сәйкес: күтілетін аймақта (${zn}) назардың ${pct(share)} бөлігі${tail}.`; }
-    else { v = 'bad'; t = `Сәйкес емес: күтілетін аймақта (${zn}) назардың тек ${pct(share)} бөлігі${tail}. Тор қабық шекаралары қате табылуы (ауыр ісінуде эпителий сызығы ісінген тіннің бойымен кетуі мүмкін) немесе модель басқа белгіге сүйенуі мүмкін — сызықтарды тексеріңіз.`; }
+    const share = relShare(zs, h.z), zn = zlist(h.z);
+    const tail = zs.artefact >= 0.05 ? W.tail(pct(zs.artefact)) : '';
+    if (zs.artefact >= 0.5) { v = 'part'; t = W.artPart(pct(zs.artefact), pct(share), zn); }
+    else if (share >= 0.5) { v = 'ok'; t = W.ok(pct(share), zn, tail); }
+    else if (share >= 0.3) { v = 'part'; t = W.part(pct(share), zn, tail); }
+    else { v = 'bad'; t = W.bad(pct(share), zn, tail); }
   }
-  out.push(['Гистологиялық сәйкестік', t, v]);
-  if (p < cfg.uncertain_threshold) out.push(['Сенімділік', `Төмен: ең жоғары ықтималдық ${pct1(p)} (шегі ${pct(cfg.uncertain_threshold)}). Суретті мұқият қарау керек.`, 'bad']);
-  else out.push(['Сенімділік', `Ықтималдық ${pct(p)}. Бірақ жоғары ықтималдық кепіл емес: модель өзіне белгісіз ауруға да жоғары ықтималдық бере алады.`]);
+  out.push([W.match, t, v]);
+  if (p < cfg.uncertain_threshold) out.push([W.conf, W.confLow(pct1(p), pct(cfg.uncertain_threshold)), 'bad']);
+  else out.push([W.conf, W.confOk(pct(p))]);
   return out;
 }
 
 function draftText(it) {
+  const D = T().draft;
   const top = it.order[0], code = cfg.classes[top], h = HIST[code] || { z: [], t: '' };
   const zs = it.zones[top], vf = validFracOf(it);
   const L = [];
-  L.push('Зерттеу: оптикалық когеренттік томограмма, бір кесінді.');
-  L.push('Автоматты талдау (ғылыми прототип; нәтижені дәрігер тексеруі керек).');
-  L.push(`Ең ықтимал диагноз: ${nm(top)} — ${pct(it.probs[top])}.`);
+  L.push(D.study);
+  L.push(D.auto);
+  L.push(D.top(nm(top), pct(it.probs[top])));
   const oth = it.order.slice(1, 3).filter(c => it.probs[c] >= 0.05);
-  if (oth.length) L.push('Сонымен қатар ескеру керек: ' + oth.map(c => `${nm(c)} — ${pct(it.probs[c])}`).join('; ') + '.');
-  if (it.probs[top] < cfg.uncertain_threshold) L.push('Модель сенімсіз: суретті мұқият қарау ұсынылады.');
-  if (code === 'NORMAL') L.push(`Қалыпты тор қабықта ${h.t}.`);
+  if (oth.length) L.push(D.also(oth.map(c => `${nm(c)} — ${pct(it.probs[c])}`).join('; ')));
+  if (it.probs[top] < cfg.uncertain_threshold) L.push(D.unsure);
+  if (code === 'NORMAL') L.push(D.normal(h.t));
   else {
-    L.push(`Гистологиялық негіз: бұл ауруда ${h.t}.`);
+    L.push(D.hist(h.t));
     if (vf >= 0.6 && h.z.length) {
       const share = relShare(zs, h.z);
-      const main = zs.shares.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).filter(([v]) => v >= 0.05).map(([v, i]) => `${ZONES[i].toLowerCase()} ${pct(v)}`);
-      L.push(`Модель назары: ${main.join(', ')}. Шекаралары сенімді бөліктегі назардың күтілетін аймақтардағы (${h.z.map(z => ZONES[z].toLowerCase()).join(', ')}) үлесі: ${pct(share)}.`);
-      if (share < 0.3 && zs.artefact < 0.5) L.push('Назардың аз бөлігі ғана күтілетін аймақта: тор қабық шекараларының қате табылуы немесе модельдің басқа белгіге сүйенуі мүмкін, суреттегі сызықтарды тексеріңіз.');
+      const main = zs.shares.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).filter(([v]) => v >= 0.05).map(([v, i]) => `${ZONES()[i].toLowerCase()} ${pct(v)}`);
+      L.push(D.attn(main.join(', '), zlist(h.z), pct(share)));
+      if (share < 0.3 && zs.artefact < 0.5) L.push(D.low);
     }
   }
-  if (vf < 0.6) L.push(`Тор қабық шекаралары суреттің тек ${pct(vf)} бөлігінде сенімді табылды, аймақтар бойынша талдау шамамен.`);
-  L.push('Қорытынды шешімді дәрігер қабылдайды.');
+  if (vf < 0.6) L.push(D.borders(pct(vf)));
+  L.push(D.final);
   return L.join('\n');
 }
 
 function renderAbout() {
   const a = cfg.accuracy; if (!a) return;
-  $('tval').textContent = String(cfg.temperature.toFixed(3)).replace('.', ',');
-  $('acc').textContent = `${pct(a.torch)} (${a.n} тест суреті)`;
+  $('tval').textContent = decs(cfg.temperature.toFixed(3));
+  $('acc').textContent = T().acc(pct(a.torch), a.n);
   const tb = $('acctab'); tb.innerHTML = '';
   for (const c of cfg.classes) {
     if (a.per_class[c] == null) continue;
     const tr = document.createElement('tr');
-    tr.append(el('td', '', cfg.names[c]), el('td', 'num', String(a.n_per_class[c])), el('td', 'num', pct(a.per_class[c])));
+    tr.append(el('td', '', cname(c)), el('td', 'num', String(a.n_per_class[c])), el('td', 'num', pct(a.per_class[c])));
     tb.appendChild(tr);
   }
-  $('accnote').textContent = a.note || '';
+  $('accnote').textContent = T().accnote || a.note || '';
 }
 
 function renderWhyTable() {
@@ -1238,8 +1939,8 @@ function renderWhyTable() {
   for (const c of cfg.classes) {
     const h = HIST[c]; if (!h) continue;
     const tr = document.createElement('tr');
-    const s = el('td'); s.append(el('span', '', h.sign[0].toUpperCase() + h.sign.slice(1) + '. '), el('span', 'cap', '(' + h.t + ')'));
-    tr.append(el('td', '', cfg.names[c]), s, el('td', '', h.meas));
+    const s = el('td'); s.append(el('span', '', cap1(h.sign) + '. '), el('span', 'cap', '(' + h.t + ')'));
+    tr.append(el('td', '', cname(c)), s, el('td', '', h.meas));
     tb.appendChild(tr);
   }
 }
@@ -1264,6 +1965,8 @@ const LAYERS = [
   { n: 'Тамырлы қабық', t: 62, f: 1, g: 118, r: 'ашық строма, қараңғы тамырлар', z: 3, d: 'Хориокапиллярлар және үлкен тамырлар: тамыр жарығы қараңғы, стромасы ашық. Фоторецепторлар мен пигментті эпителийді қоректендіреді. Неоваскуляризацияда жаңа тамырлар осы жерден өседі.' },
 ];
 
+// Қабат мәтіні ағымдағы тілде
+const LT = i => { const tr = T().layers && T().layers[i]; return tr ? { n: tr[0], r: tr[1], d: tr[2] } : LAYERS[i]; };
 function renderLayers() {
   const svg = $('layers-svg'), list = $('lyrlist'), NS = 'http://www.w3.org/2000/svg';
   const W = 640, X0 = 44, X1 = 630, cx = (X0 + X1) / 2, sig = 70, NX = 120;
@@ -1291,7 +1994,7 @@ function renderLayers() {
     const p = document.createElementNS(NS, 'path');
     p.setAttribute('d', path(...bounds[i])); p.setAttribute('fill', `rgb(${L.g},${L.g},${L.g})`);
     p.setAttribute('class', 'band-p'); p.setAttribute('stroke', 'none');
-    const t = document.createElementNS(NS, 'title'); t.textContent = L.n; p.appendChild(t);
+    const t = document.createElementNS(NS, 'title'); t.textContent = LT(i).n; p.appendChild(t);
     p.addEventListener('click', () => pick(i));
     g.appendChild(p); shapes.push(p);
   });
@@ -1307,9 +2010,9 @@ function renderLayers() {
   }
   const sc = document.createElementNS(NS, 'rect'); sc.setAttribute('x', X0); sc.setAttribute('y', chBot); sc.setAttribute('width', X1 - X0); sc.setAttribute('height', 400 - chBot); sc.setAttribute('fill', '#5c5c5c');
   ch.appendChild(sc);
-  const st = document.createElementNS(NS, 'text'); st.setAttribute('x', X1 - 6); st.setAttribute('y', 394); st.setAttribute('text-anchor', 'end'); st.setAttribute('fill', '#d0d0d0'); st.setAttribute('font-size', '12'); st.setAttribute('font-family', 'Noto Sans, sans-serif'); st.textContent = 'склера';
+  const st = document.createElementNS(NS, 'text'); st.setAttribute('x', X1 - 6); st.setAttribute('y', 394); st.setAttribute('text-anchor', 'end'); st.setAttribute('fill', '#d0d0d0'); st.setAttribute('font-size', '12'); st.setAttribute('font-family', 'Noto Sans, sans-serif'); st.textContent = T().sclera;
   ch.appendChild(st);
-  const fv = document.createElementNS(NS, 'text'); fv.setAttribute('x', cx); fv.setAttribute('y', 30); fv.setAttribute('text-anchor', 'middle'); fv.setAttribute('fill', '#d0d0d0'); fv.setAttribute('font-size', '13'); fv.setAttribute('font-family', 'Noto Sans, sans-serif'); fv.textContent = 'сары дақ шұңқыры ↓';
+  const fv = document.createElementNS(NS, 'text'); fv.setAttribute('x', cx); fv.setAttribute('y', 30); fv.setAttribute('text-anchor', 'middle'); fv.setAttribute('fill', '#d0d0d0'); fv.setAttribute('font-size', '13'); fv.setAttribute('font-family', 'Noto Sans, sans-serif'); fv.textContent = T().fovea;
   ch.appendChild(fv);
   svg.appendChild(ch);
   // Сол жақтағы аймақ жолағы (шеттегі қалыңдық бойынша)
@@ -1318,7 +2021,7 @@ function renderLayers() {
   for (let z = 0; z < 4; z++) {
     const r = document.createElementNS(NS, 'rect');
     r.setAttribute('x', 8); r.setAttribute('y', zy[z]); r.setAttribute('width', 22); r.setAttribute('height', zy[z + 1] - zy[z]); r.setAttribute('fill', ZONE_COL[z]);
-    const t = document.createElementNS(NS, 'title'); t.textContent = ZONES[z]; r.appendChild(t);
+    const t = document.createElementNS(NS, 'title'); t.textContent = ZONES()[z]; r.appendChild(t);
     zb.appendChild(r);
   }
   svg.appendChild(zb);
@@ -1328,8 +2031,9 @@ function renderLayers() {
     const li = document.createElement('li');
     const b = el('button', 'lyr'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
     const sw = el('span', 'sw'); sw.style.background = `rgb(${L.g},${L.g},${L.g})`;
-    const tx = el('span'); tx.append(el('span', 'ln', L.n), document.createTextNode(' '), el('span', 'lr', `· ${L.r} · аймақ: ${ZONES[L.z].toLowerCase()}`));
-    b.append(sw, tx, el('span', 'ld', L.d));
+    const lt = LT(i);
+    const tx = el('span'); tx.append(el('span', 'ln', lt.n), document.createTextNode(' '), el('span', 'lr', `· ${lt.r} · ${T().zoneLbl}: ${ZONES()[L.z].toLowerCase()}`));
+    b.append(sw, tx, el('span', 'ld', lt.d));
     b.onclick = () => pick(i);
     li.appendChild(b); list.appendChild(li); return b;
   });
@@ -1378,7 +2082,7 @@ class Doc {
     x.textBaseline = 'alphabetic';
     this.pages.push(cv); this.x = x; this.y = PM;
     x.fillStyle = '#5b6369'; x.font = `600 17px ${FONT}`;
-    x.fillText('Томограмманы оқуға көмекші · 3-нұсқа (9 класс) · автоматты талдау есебі', PM, PM - 34);
+    x.fillText(T().pdf.header, PM, PM - 34);
     x.fillStyle = '#b01f6c'; x.fillRect(PM, PM - 22, PW - 2 * PM, 3);
     this.y = PM + 12;
   }
@@ -1427,20 +2131,21 @@ class Doc {
       const x = cv.getContext('2d');
       x.fillStyle = '#dfe3e6'; x.fillRect(PM, PH - PM + 4, PW - 2 * PM, 2);
       x.fillStyle = '#5b6369'; x.font = `16px ${FONT}`;
-      x.fillText('Ғылыми прототип, медициналық құрал емес. Соңғы шешімді дәрігер қабылдайды. Сурет браузерде талданды, ешқайда жіберілмеді.', PM, PH - PM + 34);
+      const ft = T().pdf.footer; let fs = 16; while (fs > 12 && (x.font = `${fs}px ${FONT}`, x.measureText(ft).width > PW - 2 * PM)) fs--;
+      x.fillText(ft, PM, PH - PM + 34); x.font = `16px ${FONT}`;
       x.textAlign = 'right'; x.fillText(`${i + 1} / ${n}`, PW - PM, PH - PM + 58); x.textAlign = 'left';
     });
   }
 }
 
-const MONTHS = ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'];
-const today = () => { const d = new Date(); return `${d.getFullYear()} жылғы ${d.getDate()} ${MONTHS[d.getMonth()]}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const today = () => T().date(new Date());
 
 function pdfItem(D, it, k, n) {
   if (D.y > PM + 20) D.add();
-  D.text(n > 1 ? `Сурет ${k} / ${n}` : 'Талданған сурет', { size: 18, weight: 600, color: '#5b6369', gap: 0 });
-  D.text(it.name, { size: 32, weight: 700, gap: 2 });
-  D.text(`Талдау уақыты: ${today()}. Түпнұсқа өлшемі: ${it.w}×${it.h} пиксель.`, { size: 18, color: '#5b6369', gap: 14 });
+  const P = T().pdf;
+  D.text(n > 1 ? P.imgOf(k, n) : P.analysed, { size: 18, weight: 600, color: '#5b6369', gap: 0 });
+  D.text(dn(it), { size: 32, weight: 700, gap: 2 });
+  D.text(P.time(today(), it.w, it.h), { size: 18, color: '#5b6369', gap: 14 });
   // Екі сурет
   const side = 512, gapx = PW - 2 * PM - 2 * side, top = D.y;
   const F = side / S;
@@ -1452,46 +2157,47 @@ function pdfItem(D, it, k, n) {
   draw(side + gapx, { heat: true, lines: true, zones: false, alpha: 0.4, cls: it.order[0] });
   D.y = top + side;
   D.x.fillStyle = '#5b6369'; D.x.font = `17px ${FONT}`;
-  D.x.fillText('Модель көретін 224×224 шаршы', PM, D.y + 26);
-  D.x.fillText(`Жылу картасы («${nm(it.order[0])}») және шекаралар`, PM + side + gapx, D.y + 26);
+  D.x.fillText(P.cap1, PM, D.y + 26, side);
+  D.x.fillText(P.cap2(nm(it.order[0])), PM + side + gapx, D.y + 26, side);
   D.x.font = `15px ${FONT}`;
-  D.x.fillStyle = '#2e9e1f'; D.x.fillRect(PM + side + gapx, D.y + 40, 26, 4); D.x.fillStyle = '#5b6369'; D.x.fillText('ішкі шектеуші мембрана', PM + side + gapx + 34, D.y + 46);
-  D.x.fillStyle = '#ff4fb8'; D.x.fillRect(PM + side + gapx + 230, D.y + 40, 26, 4); D.x.fillStyle = '#5b6369'; D.x.fillText('пигментті эпителий', PM + side + gapx + 264, D.y + 46);
+  const lx = PM + side + gapx, l2 = lx + 34 + D.x.measureText(P.ilm).width + 22;
+  D.x.fillStyle = '#2e9e1f'; D.x.fillRect(lx, D.y + 40, 26, 4); D.x.fillStyle = '#5b6369'; D.x.fillText(P.ilm, lx + 34, D.y + 46);
+  D.x.fillStyle = '#ff4fb8'; D.x.fillRect(l2, D.y + 40, 26, 4); D.x.fillStyle = '#5b6369'; D.x.fillText(P.rpe, l2 + 34, D.y + 46);
   D.y += 64;
   const top1 = it.order[0];
   if (it.probs[top1] < cfg.uncertain_threshold) {
     D.room(60); D.x.fillStyle = '#fff3e8'; D.x.fillRect(PM, D.y, PW - 2 * PM, 52); D.x.fillStyle = '#9a3412'; D.x.fillRect(PM, D.y, 6, 52);
-    D.x.font = `700 21px ${FONT}`; D.x.fillText(`Мұқият қараңыз: модель сенімсіз (ең жоғары ықтималдық ${pct1(it.probs[top1])}, шегі ${pct(cfg.uncertain_threshold)}).`, PM + 18, D.y + 34);
+    D.x.font = `700 21px ${FONT}`; D.x.fillText(T().flag(pct1(it.probs[top1]), pct(cfg.uncertain_threshold)), PM + 18, D.y + 34, PW - 2 * PM - 30);
     D.y += 66;
   }
-  if (it.sample) D.text(`Мысал тест жинағынан (${it.sample.source}). Дәрігер қойған белгі: ${cfg.names[it.sample.true]}.`, { size: 19, color: '#5b6369' });
-  D.head('Ықтимал диагноздар');
+  if (it.sample) D.text(P.sample(srcOf(it.sample), cname(it.sample.true)), { size: 19, color: '#5b6369' });
+  D.head(P.dx);
   it.order.slice(0, 3).forEach((c, k2) => { D.kv(nm(c), pct(it.probs[c]), k2 === 0); D.bar(it.probs[c], k2 === 0 ? '#b01f6c' : '#15191c'); });
-  D.head('Модель неге сүйенді');
+  D.head(P.why);
   const vcol = { ok: '#2e7d32', part: '#15191c', bad: '#9a3412' };
   for (const [dt, dd, v] of whyParts(it)) {
     D.text(dt, { size: 18, weight: 600, color: '#5b6369', gap: 0 });
     D.text(dd, { size: 21, weight: v ? 600 : 400, color: v ? vcol[v] : '#15191c', gap: 10 });
   }
-  D.head(`Назардың гистологиялық аймақтарға бөлінуі («${nm(top1)}»)`);
+  D.head(P.zones(nm(top1)));
   for (const [n2, v, col] of zoneRows(it, top1)) { D.kv(n2, pct(v), false); D.bar(v, col, 10); }
-  D.text('Жылу картасының ыстық бөлігі (ең жоғары мәннің 30%-ынан жоғары). Аймақтар автоматты табылған екі сызыққа сүйенеді.', { size: 17, color: '#5b6369' });
-  D.head('Сипаттама жобасы');
+  D.text(P.hotNote, { size: 17, color: '#5b6369' });
+  D.head(P.draft);
   D.text(it.draft, { size: 21 });
 }
 
 async function makePdf(list) {
   if (document.fonts) { try { await Promise.all(['400', '600', '700'].map(w => document.fonts.load(`${w} 20px "Noto Sans"`, 'Қазақ әріптері'))); } catch { /* жүйелік қаріп */ } }
-  const D = new Doc();
+  const D = new Doc(), P = T().pdf;
   if (list.length > 1) {
-    D.text('Томограммаларды автоматты талдау: қорытынды', { size: 34, weight: 700, gap: 4 });
-    D.text(`${today()} · ${list.length} сурет`, { size: 19, color: '#5b6369', gap: 16 });
+    D.text(P.sumTitle, { size: 34, weight: 700, gap: 4 });
+    D.text(P.sumSub(today(), list.length), { size: 19, color: '#5b6369', gap: 16 });
     const cols = [PM, PM + 60, PM + 420, PM + 830];
     D.room(40); D.x.font = `700 19px ${FONT}`; D.x.fillStyle = '#15191c';
-    ['№', 'Файл', 'Ең ықтимал диагноз', 'Ықтималдық · белгі'].forEach((h, i) => D.x.fillText(h, cols[i], D.y + 26));
+    P.cols.forEach((h, i) => D.x.fillText(h, cols[i], D.y + 26, (i < 3 ? cols[i + 1] - 10 : PW - PM) - cols[i]));
     D.y += 38; D.x.fillStyle = '#15191c'; D.x.fillRect(PM, D.y, PW - 2 * PM, 2); D.y += 4;
     list.forEach((it, k) => {
-      const nl = D.lines(it.name, 19, 400, 340), dl = D.lines(nm(it.order[0]), 19, 600, 390);
+      const nl = D.lines(dn(it), 19, 400, 340), dl = D.lines(nm(it.order[0]), 19, 600, 390);
       const fl = flagsOf(it), rows = Math.max(nl.length, dl.length, fl.length ? 2 : 1), h = rows * 28 + 14;
       D.room(h);
       D.x.font = `19px ${FONT}`; D.x.fillStyle = '#15191c'; D.x.fillText(String(k + 1), cols[0], D.y + 30);
@@ -1502,7 +2208,7 @@ async function makePdf(list) {
       D.y += h; D.x.fillStyle = '#dfe3e6'; D.x.fillRect(PM, D.y, PW - 2 * PM, 1);
     });
     D.y += 20;
-    D.text('Әр суреттің толық талдауы келесі беттерде.', { size: 19, color: '#5b6369' });
+    D.text(P.next, { size: 19, color: '#5b6369' });
   }
   list.forEach((it, k) => pdfItem(D, it, k + 1, list.length));
   D.finish();
@@ -1511,34 +2217,34 @@ async function makePdf(list) {
     const bl = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
     pages.push({ jpeg: new Uint8Array(await bl.arrayBuffer()), w: cv.width, h: cv.height });
   }
-  return pdfBytes(pages, list.length > 1 ? 'Томограммаларды талдау есебі' : 'Томограмманы талдау есебі: ' + list[0].name);
+  return pdfBytes(pages, list.length > 1 ? P.titleMany : P.titleOne(dn(list[0])));
 }
 
 async function downloadPdf(list, btn) {
-  const out = $('pdfout'); const old = btn.textContent;
-  btn.disabled = true; btn.textContent = 'PDF дайындалуда…'; out.textContent = '';
+  const P = T().pdf;
+  btn.disabled = true; btn.textContent = P.making; live('pdfout', null);
   try {
     const blob = await makePdf(list);
     const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const base = list.length > 1 ? `томограммалар-есебі-${stamp}` : `томограмма-есебі-${list[0].name.replace(/\.[a-z0-9]+$/i, '').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60)}`;
-    const size = `${list.length} сурет, ${(blob.size / 1048576).toFixed(1).replace('.', ',')} МБ`;
+    const base = list.length > 1 ? P.fileMany(stamp) : P.fileOne(dn(list[0]).replace(/\.[a-z0-9]+$/i, '').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60));
+    const n = list.length, mb = (blob.size / 1048576).toFixed(1), size = () => T().pdf.size(n, decs(mb));
     // Claude артефактісінің ішінде жүктеу платформа арқылы ғана рұқсат етілген
     const dl = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('downloads') : null;
     if (dl) {
-      try { await dl.save({ filename: base + '.pdf', data: blob }); out.textContent = `PDF сақталды: ${size}.`; }
-      catch (e) { out.textContent = e && e.code === 'declined' ? 'PDF сақтау тоқтатылды.' : 'Бұл жерде файлды сақтау мүмкін емес. Сайтты браузерде ашып көріңіз.'; }
+      try { await dl.save({ filename: base + '.pdf', data: blob }); live('pdfout', () => T().pdf.saved(size())); }
+      catch (e) { const d = e && e.code === 'declined'; live('pdfout', () => d ? T().pdf.declined : T().pdf.cantSave); }
       return;
     }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = base + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-    out.textContent = `PDF дайын: ${size}. Жүктелмесе, браузердің жүктеу рұқсатын тексеріңіз.`;
-  } catch (e) { console.error(e); out.textContent = 'PDF жасау мүмкін болмады: ' + e.message; }
-  finally { btn.disabled = false; btn.textContent = old; }
+    live('pdfout', () => T().pdf.ready(size()));
+  } catch (e) { console.error(e); live('pdfout', () => T().pdf.fail(e.message)); }
+  finally { btn.disabled = false; btn.textContent = btn.id === 'pdf1' ? i18nText('report.13') : T().pdfAll(items.filter(i => i.status === 'done').length); }
 }
 
 async function selfTest() {
-  const out = $('selftest-out'); out.textContent = 'Тексерілуде…';
+  live('selftest-out', () => T().self.checking, '');
   try {
     if (!sess) await startModel();
     let dp = 0, dc = 0, n = 0;
@@ -1554,9 +2260,8 @@ async function selfTest() {
       n++;
     }
     const ok = dp < 1e-3 && dc < 1e-2;
-    out.textContent = `${n} сурет: ықтималдықтардың ең үлкен айырмашылығы ${dp.toExponential(1)}, жылу картасының ${dc.toExponential(1)}. ${ok ? 'Сайт Python нәтижесімен сәйкес.' : 'Айырмашылық бар!'}`;
-    out.dataset.kind = ok ? 'ok' : 'err';
-  } catch (e) { out.textContent = 'Тексеру сәтсіз: ' + e.message; out.dataset.kind = 'err'; }
+    live('selftest-out', () => T().self.result(n, decs(dp.toExponential(1)), decs(dc.toExponential(1)), ok), ok ? 'ok' : 'err');
+  } catch (e) { live('selftest-out', () => T().self.fail(e.message), 'err'); }
 }
 
 
@@ -1570,7 +2275,7 @@ async function initHeat() {
     const c = v.probs.indexOf(Math.max(...v.probs));
     const e = { v, c, img: null, lay: null };
     HX.list.push(e);
-    const b = el('button', 'chip', cfg.names[cfg.classes[c]]); b.type = 'button';
+    const b = el('button', 'chip', nm(c)); b.type = 'button';
     b.onclick = () => showHeat(e);
     e.btn = b; pick.appendChild(b);
   }
@@ -1626,21 +2331,68 @@ function drawHeat() {
     const edge = q === 0 || q === S - 1 || y === 0 || y === S - 1 || e.up[i - 1] < thr || e.up[i + 1] < thr || e.up[i - S] < thr || e.up[i + S] < thr;
     if (edge) x4.fillRect(q * F, y * F, F, F);
   }
-  $('hx-hot').textContent = `ыстық бөлік — суреттің ${pct(hot / (S * S))} пикселі`;
+  $('hx-hot').textContent = T().heat.hot(pct(hot / (S * S)));
   // аймақтар
   const zs = zoneShares(e.up, S, S, e.lay, thr), box = $('hx-zones'); box.innerHTML = '';
-  const rows = ZONES.map((z, i) => [z, zs.shares[i], ZONE_COL[i]]).concat([['Шекарасы сенімсіз бөлік', zs.artefact, '#9a9a9a']]);
+  const rows = ZONES().map((z, i) => [z, zs.shares[i], ZONE_COL[i]]).concat([[T().zoneUnsure, zs.artefact, '#9a9a9a']]);
   for (const [n, v, col] of rows) {
     const r = el('div', 'zr'); const sw = el('i', 'sw'); sw.style.background = col;
     const bar = el('span', 'bar'); const f = el('i'); f.style.width = (v * 100).toFixed(1) + '%'; f.style.background = col; bar.appendChild(f);
     r.append(sw, el('span', 'nm', n), el('span', 'pv', pct(v)), bar); box.appendChild(r);
   }
   const code = cfg.classes[e.c], h = HIST[code], p = e.v.probs[e.c];
-  let note = `Мысал тест жинағынан: модель «${cfg.names[code]}» деді (${pct(p)}). Жоғарыдағы жолақтар — ыстық бөліктің гистологиялық аймақтарға бөлінуі.`;
-  if (h && h.z.length) note += ` Бұл ауру зақымдайтын аймақтарға (${h.z.map(z => ZONES[z].toLowerCase()).join(', ')}) шекарасы сенімді бөліктегі назардың ${pct(relShare(zs, h.z))} бөлігі түседі.`;
-  else if (code === 'NORMAL') note += ' Қалыпты суретте де қызыл жер бар: бұл ауру емес, «қалыпты» деген шешімге ең көп әсер еткен жер (сары дақ шұңқыры мен пигментті эпителий жолағы).';
-  note += ' Шекті өзгертсеңіз, ыстық бөлік пен аймақтардағы үлес қалай өзгеретінін көресіз; сайт 30% шекті қолданады.';
+  const HT = T().heat;
+  let note = HT.note(cname(code), pct(p));
+  if (h && h.z.length) note += HT.noteZ(zlist(h.z), pct(relShare(zs, h.z)));
+  else if (code === 'NORMAL') note += HT.noteN;
+  note += HT.noteEnd;
   $('hx-note').textContent = note;
+}
+
+// ---- Тілді ауыстыру ----
+// Қазақша мәтін беттің өзінен алынады; орысша мен ағылшынша — STATIC, STATIC_ATTR және TX сөздіктерінен.
+const KK_STATIC = {}, KK_ATTR = {};
+function captureKK() {
+  for (const e of document.querySelectorAll('[data-i18n]')) KK_STATIC[e.dataset.i18n] = e.innerHTML;
+  for (const e of document.querySelectorAll('[data-i18n-attr]'))
+    for (const p of e.dataset.i18nAttr.split(';')) { const [a, k] = p.split(':'); KK_ATTR[k] = e.getAttribute(a); }
+}
+const staticOf = k => (LANG === 'kk' ? KK_STATIC : STATIC[LANG])[k] ?? KK_STATIC[k];
+function i18nText(k) { const d = document.createElement('div'); d.innerHTML = staticOf(k) || ''; return d.textContent; }
+function applyStatic() {
+  for (const e of document.querySelectorAll('[data-i18n]')) { const v = staticOf(e.dataset.i18n); if (v != null && e.innerHTML !== v) e.innerHTML = v; }
+  const A = LANG === 'kk' ? KK_ATTR : STATIC_ATTR[LANG];
+  for (const e of document.querySelectorAll('[data-i18n-attr]'))
+    for (const p of e.dataset.i18nAttr.split(';')) { const [a, k] = p.split(':'); e.setAttribute(a, A[k] ?? KK_ATTR[k]); }
+}
+function markSwitcher() {
+  for (const b of document.querySelectorAll('#langbar button')) b.setAttribute('aria-pressed', b.dataset.lang === LANG ? 'true' : 'false');
+}
+function wantedLang() {
+  try { const q = new URLSearchParams(location.search).get('lang'); if (LANGS.includes(q)) return q; } catch { /* */ }
+  try { const s = localStorage.getItem('oct-helper-lang'); if (LANGS.includes(s)) return s; } catch { /* сақтау жабық */ }
+  return 'kk';
+}
+function initLang() {
+  captureKK();
+  for (const b of document.querySelectorAll('#langbar button')) b.addEventListener('click', () => setLang(b.dataset.lang));
+  const l = wantedLang();
+  if (l !== 'kk') setLang(l, false); else markSwitcher();
+}
+function setLang(l, save = true) {
+  if (!LANGS.includes(l)) return;
+  LANG = l; document.documentElement.lang = l;
+  if (save) {
+    try { localStorage.setItem('oct-helper-lang', l); } catch { /* */ }
+    try { const u = new URL(location.href); if (l === 'kk') u.searchParams.delete('lang'); else u.searchParams.set('lang', l); history.replaceState(history.state, '', u); } catch { /* */ }
+  }
+  applyStatic(); markSwitcher(); markNav();
+  renderLayers();
+  if (cfg) { renderSamples(); renderAbout(); renderWhyTable(); }
+  for (const it of items) if (it.status === 'done' && !it.draftEdited) it.draft = draftText(it);
+  if (items.length) { renderQueue(); showCurrent(); renderSummary(); }
+  if (heatInit) { HX.list.forEach(x => { x.btn.textContent = nm(x.c); }); if (HX.cur && HX.cur.img) drawHeat(); }
+  for (const [id, [f, kind]] of LIVE) { const e = $(id); if (e) { e.textContent = f(); if (kind !== undefined) e.dataset.kind = kind; } }
 }
 
 // Оқиғалар
@@ -1650,25 +2402,25 @@ drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add(
 drop.addEventListener('dragleave', () => drop.classList.remove('over'));
 drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const f = [...e.dataTransfer.files]; if (f.length) addFiles(f); });
 for (const id of ['t-heat', 't-lines', 't-zones', 'alpha']) $(id).addEventListener('input', () => cur && cur.status === 'done' && drawView());
-$('draft').addEventListener('input', () => { if (cur) cur.draft = $('draft').value; });
+$('draft').addEventListener('input', () => { if (cur) { cur.draft = $('draft').value; cur.draftEdited = true; } });
 $('copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('draft').value); $('copy').textContent = 'Көшірілді'; }
-  catch { $('draft').select(); $('copy').textContent = 'Мәтінді белгіледім, Ctrl+C басыңыз'; }
-  setTimeout(() => { $('copy').textContent = 'Көшіру'; }, 2500);
+  try { await navigator.clipboard.writeText($('draft').value); $('copy').textContent = T().copied; }
+  catch { $('draft').select(); $('copy').textContent = T().selected; }
+  setTimeout(() => { $('copy').textContent = T().copy; }, 2500);
 });
 $('pdf1').addEventListener('click', () => cur && cur.status === 'done' && downloadPdf([cur], $('pdf1')));
 $('pdfall').addEventListener('click', () => downloadPdf(items.filter(i => i.status === 'done'), $('pdfall')));
 $('qclear').addEventListener('click', () => {
-  if (running) { setStatus('Талдау аяқталғанша күтіңіз.', 'err'); return; }
+  if (running) { setStatus(() => T().waitFinish, 'err'); return; }
   items.forEach(i => URL.revokeObjectURL(i.url)); items = []; cur = null;
   $('qbox').hidden = true; $('stage').hidden = true; $('empty').hidden = false; $('summary').hidden = true;
   $('report').dataset.state = ''; $('fname').textContent = '';
-  setStatus('Тізім тазаланды.', 'ok');
+  setStatus(() => T().cleared, 'ok');
 });
 $('loadnormal').addEventListener('click', async () => {
   const s = (cfg && cfg.samples || []).find(x => x.file === 'sample_normal.png'); if (!s) return;
   const bl = await (await fetch(s.file)).blob();
-  addFiles([{ blob: bl, name: 'Мысал: ' + cfg.names[s.true], sample: s }]);
+  addFiles([{ blob: bl, sample: s }]);
   $('tool').scrollIntoView({ block: 'start' });
 });
 $('selftest').addEventListener('click', selfTest);
