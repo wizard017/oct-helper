@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OCT helper презентациясы</title>
-<meta name="claude:search" content="An animated, full-screen presentation website in Kazakh about optical coherence tomography of the retina. Thirteen scenes: a live scanned tomogram, plan, explainer video, reading difficulties, a normal versus diseased comparison with a magnifier, a QR code, how the model was trained, why vein occlusion is hard to recognise, how the model works, need, future, conclusion and references. Moves with arrow keys, clicker or scrolling. Dark violet, white and pink. Also called a slide deck or scrollytelling page.">
+<meta name="claude:search" content="An animated, full-screen presentation website in Kazakh about optical coherence tomography of the retina. Fifteen scenes: a live scanned tomogram, plan, explainer video, a tomogram whose layers colour in step by step, the scan matched band by band with a histology drawing, reading difficulties, a normal versus diseased comparison with a magnifier, a QR code, how the model was trained, why vein occlusion is hard to recognise, how the model works, need, future, conclusion and references. Moves with arrow keys, clicker or scrolling. Dark violet, white and pink. Also called a slide deck or scrollytelling page.">
 <style>
 @font-face{font-family:Geologica;font-weight:300 700;font-display:swap;src:url(assets/geologica-cyrillic-ext.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
 @font-face{font-family:Geologica;font-weight:300 700;font-display:swap;src:url(assets/geologica-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -81,6 +81,57 @@ h1>span,h1 small{display:block}h1 small{font-size:clamp(18px,4.7vw,24px);font-we
 #play:after{animation-delay:1.3s}
 @keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(2.3);opacity:0}}
 .playing #play{opacity:0;pointer-events:none}.playing #play:before,.playing #play:after{animation:none}.playing .def{opacity:.35}
+
+/* 3б қабаттар */
+.ls{position:relative;margin-top:28px;border-radius:10px;overflow:hidden;background:#050308}
+.ls svg{width:100%}.ls text{fill:#f4f0fc;font-size:13px;font-weight:400;text-anchor:middle}.ls .ld{stroke:#f4f0fc;stroke-width:1;fill:none}
+.edge{fill:none;stroke:#fff;stroke-width:.7;stroke-dasharray:1;opacity:.8}
+.lg{display:grid;gap:18px;margin-top:22px;padding:0;list-style:none}
+.lg li{border-top:5px solid var(--t);padding-top:12px}.lg p{margin-top:4px}
+.lg .gt{display:block;border:0;background:none;padding:0;text-align:left;color:#f4f0fc}.lg .gt:hover h3{color:#ff8fc2}.lg h3{transition:color .25s}
+.cs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cs button{min-height:44px;padding:6px 14px;border:1px solid #5a4b85;border-radius:8px;background:#21183a;color:#e6dff5;line-height:1.2;transition:background .25s,border-color .25s,color .25s}
+.cs button:hover{border-color:var(--t)}.cs button.hi{background:#f4f0fc;border-color:#f4f0fc;color:#1d1033}
+.cp{min-height:92px;padding-top:12px}.cp h3{margin-bottom:2px}.cp .hint{color:#aca2c6}
+.ht{fill:transparent;cursor:pointer}.ht.l{fill:none;stroke:transparent;stroke-width:5}
+.sel{fill:none;stroke:#fff;stroke-width:1.5;stroke-linejoin:round;opacity:0;pointer-events:none;transition:opacity .25s}.sel.hi{opacity:1}.sel.l{stroke-width:2.4}
+#qabat .ly{transition:opacity .35s}
+#qabat .g{transition:opacity .5s}
+.js #qabat .full{clip-path:inset(0 100% 0 0)}.js #qabat.on .full{clip-path:inset(0);transition:clip-path 1.5s .4s cubic-bezier(.5,0,.3,1)}
+.js .ls:after{content:"";position:absolute;inset:0;border-left:4px solid var(--eo);opacity:0}.js .on .ls:after{animation:sweep 1.5s .4s cubic-bezier(.5,0,.3,1) both}
+.js .edge{stroke-dashoffset:1}.js .on .edge{stroke-dashoffset:0;transition:stroke-dashoffset 1.5s calc(1.7s + var(--k)*60ms) cubic-bezier(.4,0,.4,1)}
+.js #qabat .g{opacity:0}.js #qabat.on .g{opacity:1;transition:opacity .9s var(--d)}
+.js .lg li{opacity:0;transform:translateY(28px)}.js .on .lg li{opacity:1;transform:none;transition:opacity .8s var(--d),transform .9s var(--d) var(--ease)}
+.js .ls .tx{opacity:0}.js .on .ls .tx{opacity:1;transition:opacity .8s 1.9s}
+.js #qabat.man .g{opacity:1;transition:opacity .35s}.js #qabat.man .edge{stroke-dashoffset:0;transition:opacity .35s}.js #qabat.man .lg li{opacity:1;transform:none;transition:opacity .35s,transform .35s}
+#qabat.one .ly:not(.hi){opacity:0}#qabat.one .edge{opacity:.25}
+#qabat.raw .sel{stroke:var(--eo)}
+#qabat.raw .ly,#qabat.raw .edge{opacity:0!important}
+.js .cp{opacity:0}.js .on .cp{opacity:1;transition:opacity .6s 9.2s}.js #qabat.man .cp{opacity:1;transition:opacity .3s}
+/* 3в гистологиямен сәйкестік */
+.mt{display:grid;gap:24px;margin-top:24px}
+.mf{max-width:480px;width:100%;margin:0 auto}.mf svg{width:100%;border-radius:10px;overflow:hidden;background:#fff}
+.mh{display:grid;grid-template-columns:230fr 80fr 260fr;font-size:var(--s);font-weight:500;color:var(--deep);margin-bottom:8px}.mh span:last-child{grid-column:3}
+.mf [data-k]{cursor:pointer}.rb{opacity:.5;transition:opacity .4s}.rb.l{fill:none!important;stroke-width:2.5}.rb.hi{opacity:1}.rb.l.hi{stroke-width:7}
+.ot{fill:none;stroke:#fff;stroke-width:3.5;opacity:0;transition:opacity .3s}.ot.hi{opacity:1}
+.dm{fill:#fbfafd;opacity:0;transition:transform .6s var(--ease),opacity .6s}.tour .dm{opacity:.66}
+.wn{fill:none;stroke:var(--eol);stroke-width:4;opacity:0}.tour .wn{opacity:1}
+.bg circle{fill:var(--deep);transition:fill .3s}.bg text{fill:#fff;font-size:20px;font-weight:500;text-anchor:middle}.bg.hi circle{fill:var(--eol)}
+.ml{list-style:none;padding:0;display:grid;align-content:space-between}
+.ml button{display:grid;grid-template-columns:1.7em minmax(0,1fr) 2.6em;gap:.5em;align-items:center;width:100%;min-height:44px;padding:.3em .6em;border:0;border-radius:8px;background:none;text-align:left;line-height:1.2;color:var(--deep);transition:background .3s,color .3s}
+.lh{display:flex;justify-content:space-between;font-size:var(--s);font-weight:500;color:var(--deep);padding:0 .6em;margin-bottom:6px}.ml b{font-weight:500;color:var(--eol);font-variant-numeric:tabular-nums}.ml i{height:1.15em;border-radius:4px;box-shadow:0 0 0 1px #8f84ad}
+.ml .hi{background:var(--eol);color:#fff}.ml .hi b{color:#fff}
+.md{align-self:center;min-height:210px}.md .num{color:var(--eol)}.md h3{font-size:calc(var(--h3)*1.15);margin:4px 0 10px}.md p+p{margin-top:8px}.md .tn{font-weight:500;color:var(--deep)}
+.js .strip{transform:scaleY(0)}.js .on .strip{transform:none;transition:transform 1.1s .4s cubic-bezier(.5,0,.3,1)}
+.js .tin{transform:scaleX(0);transform-origin:106px 0}.js .on .tin{transform:none;transition:transform .9s 1.4s var(--ease)}
+.js .rb{transform:scaleX(0);transform-origin:230px 0}.js .on .rb{transform:none;transition:transform .7s calc(1.9s + var(--k)*110ms) var(--ease),opacity .4s}
+.js .hs{transform:scaleY(0)}.js .on .hs{transform:none;transition:transform 1.75s 2.2s linear}
+.js .bg{opacity:0}.js .on .bg{opacity:1;transition:opacity .4s calc(2.1s + var(--k)*110ms)}
+.js .ml li{opacity:0;transform:translateX(-30px)}.js .on .ml li{opacity:1;transform:none;transition:opacity .5s calc(2.2s + var(--k)*110ms),transform .7s calc(2.2s + var(--k)*110ms) var(--ease)}
+.js .md{opacity:0}.js .tour .md{opacity:1;transition:opacity .6s}
+.js .md.sw>*{animation:swp .45s var(--ease)}@keyframes swp{from{opacity:0;transform:translateY(14px)}}
+@media(max-width:899px),(max-aspect-ratio:1249/1000){#qabat{overflow:clip}.lsw{position:sticky;top:0;z-index:2;background:var(--night);padding-bottom:8px;margin-top:20px}.lsw .ls{margin-top:0}.lsw .cp{padding-top:10px}}
+@media(max-width:899px){.ls .tx{display:none}.md{order:1}.ml{order:2}}
 
 /* 4 қиындықтар */
 .four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:24px;margin-top:28px}
@@ -248,6 +299,16 @@ h1 small{font-size:calc(var(--u)*1.95);margin-top:calc(var(--u)*1.2)}
 .plan a{grid-template-columns:minmax(0,1fr) calc(var(--u)*11);padding:calc(var(--u)*1.05) 0}
 .film{grid-template-columns:20fr 64fr;gap:calc(var(--u)*3);margin-top:calc(var(--u)*2)}
 #play{width:calc(var(--u)*8);height:calc(var(--u)*8)}
+.ls{margin-top:calc(var(--u)*1.8)}
+.lsw{position:relative}.cp{position:absolute;right:calc(var(--u)*1.4);top:calc(var(--u)*.9);width:calc(var(--u)*40);min-height:0;padding:0;text-align:right;pointer-events:none}.cp p{font-size:calc(var(--u)*1.25);line-height:1.3}.cp h3{margin:0}
+#qabat .ls{margin-top:calc(var(--u)*1.5);aspect-ratio:784/206}
+.lg{grid-template-columns:25.4fr 20.6fr 26fr 12fr;gap:calc(var(--u)*1);margin-top:calc(var(--u)*1.4)}.lg li{padding-top:calc(var(--u)*.8);border-top-width:calc(var(--u)*.4)}.lg h3{font-size:calc(var(--u)*1.6)}.lg p{font-size:calc(var(--u)*1.22);white-space:nowrap;line-height:1.35;margin-top:calc(var(--u)*.2)}
+.cs{gap:calc(var(--u)*.5);margin-top:calc(var(--u)*.7)}.cs button{min-height:0;padding:calc(var(--u)*.42) calc(var(--u)*.8);font-size:calc(var(--u)*1.25)}
+#qabat .note{margin-top:calc(var(--u)*1)}#qabat .btn{min-height:calc(var(--u)*3)}
+.mt{grid-template-columns:calc(var(--u)*27.6) minmax(0,32fr) minmax(0,21fr);gap:calc(var(--u)*2.6);margin-top:calc(var(--u)*1.1)}
+.mh{font-size:calc(var(--u)*1.25);margin-bottom:calc(var(--u)*.4);line-height:1.2}.mf{max-width:none}
+.ml button{min-height:0;height:calc(var(--u)*3.22);font-size:calc(var(--u)*1.46)}.lh{font-size:calc(var(--u)*1.25);line-height:1.2;margin-bottom:calc(var(--u)*.4)}
+.md{min-height:calc(var(--u)*22)}.md .num{font-size:calc(var(--u)*5)}.md h3{font-size:calc(var(--u)*2.1);margin:calc(var(--u)*.6) 0 calc(var(--u)*1)}
 .four{grid-template-columns:1fr 1fr;gap:calc(var(--u)*3) calc(var(--u)*4);margin-top:calc(var(--u)*2.6)}
 .four>div{display:grid;grid-template-columns:24fr 16fr;gap:calc(var(--u)*1.8);align-items:center}.four .pn{margin:0}.four p{margin-top:calc(var(--u)*.7)}
 .note{margin-top:calc(var(--u)*1.4)}
@@ -311,7 +372,7 @@ h1 small{font-size:calc(var(--u)*1.95);margin-top:calc(var(--u)*1.2)}
 <div class="two">
 <p class="aim split">Томограмманы тор қабықтың гистологиялық құрылысымен салыстырып, дәрігерге суретті оқуға көмектесетін құрал жасау.</p>
 <ol class="plan"><span class="rail" aria-hidden="true"><i></i></span>
-<li class="rv" style="--i:4.0"><a href="#okt"><div><h3>ОКТ деген не</h3><p>Әдістің жұмысы 1 минуттық видеода</p></div><div class="th"><img src="assets/poster.jpg" alt=""></div></a></li>
+<li class="rv" style="--i:4.0"><a href="#okt"><div><h3>ОКТ деген не</h3><p>1 минуттық видео және қабаттарды гистологиямен сәйкестендіру</p></div><div class="th"><img src="assets/poster.jpg" alt=""></div></a></li>
 <li class="rv" style="--i:5.4"><a href="#hard"><div><h3>Талдаудың қиындықтары</h3><p>Қалыпты мен ауруды салыстыру</p></div><div class="th"><img src="assets/kolenke.jpg" alt=""></div></a></li>
 <li class="rv" style="--i:6.8"><a href="#site"><div><h3>OCT helper сайты</h3><p>Телефоннан ашып көруге болады</p></div><div class="th" id=miniqr></div></a></li>
 <li class="rv" style="--i:8.2"><a href="#train"><div><h3>Модель</h3><p>Қалай оқыттық және қалай жұмыс істейді</p></div><div class="th"><img src="assets/vec.png" alt=""></div></a></li>
@@ -328,6 +389,20 @@ h1 small{font-size:calc(var(--u)*1.95);margin-top:calc(var(--u)*1.2)}
 <div class="eye"><video id="film" src="assets/okt.mp4" poster="assets/poster.jpg" preload="metadata" playsinline></video>
 <button id="play" aria-label="Видеоны қосу"><svg viewBox="0 0 20 22" fill="currentColor"><path d="M2 1.5v19a1 1 0 0 0 1.5.9l15-9.5a1 1 0 0 0 0-1.7L3.5.6A1 1 0 0 0 2 1.5z"/></svg></button></div>
 </div></div></section>
+
+<section id="qabat" aria-label="Томограмма қабаттары"><div class="in">
+<div class="bar"><h2 class="split">Томограммадағы жолақтар қай қабаттар?</h2><button class="btn rv" id="tint" style="--i:8" aria-pressed="false">Бояуын алып тастау</button></div>
+<div class="lsw"><div class="ls" id="ls"></div><div class="cp" id="cp" aria-live="polite"></div></div>
+<ul class="lg" id="lg"></ul>
+<p class="note">Қалыпты көздің томограммасы: OCTDL 2024 (CC BY 4.0), қиылған. Түстері жасанды қосылған.</p>
+</div></section>
+
+<section id="sai" class="lt" aria-label="Гистологиямен сәйкестік"><div class="in">
+<h2 class="split">Томограмма мен гистология қатар</h2>
+<div class="mt"><div class="mf"><div class="mh"><span>Томограмма</span><span>Гистология (сызба)</span></div><div id="mfig"></div></div>
+<ol class="ml" id="ml"></ol>
+<div class="md" id="md" aria-live="off"></div></div>
+</div></section>
 
 <section id="hard" class="lt" aria-label="Қиындықтар"><div class="in">
 <h2 class="split">ОКТ суретін талдаудың қиындықтары</h2>
@@ -423,7 +498,7 @@ h1 small{font-size:calc(var(--u)*1.95);margin-top:calc(var(--u)*1.2)}
 
 <section id="refs" class="lt" aria-label="Қолданылған әдебиеттер"><div class="in">
 <h2 class="split">Қолданылған әдебиеттер</h2>
-<ol class="lit"><li class="rv" style="--i:1.9">Huang D. және т.б. Optical coherence tomography. Science, 1991, 254: 1178–1181. <a href="https://doi.org/10.1126/science.1957169" target="_blank" rel="noopener">doi.org/10.1126/science.1957169</a></li><li class="rv" style="--i:2.4">Solé González L. және т.б. Espesor y volumen macular normal. Arch Soc Esp Oftalmol, 2013, 88: 352–358. <a href="https://doi.org/10.1016/j.oftal.2013.01.005" target="_blank" rel="noopener">doi.org/10.1016/j.oftal.2013.01.005</a></li><li class="rv" style="--i:2.9">Wong W.L. және т.б. Global prevalence of age-related macular degeneration. Lancet Glob Health, 2014, 2: e106–e116. <a href="https://doi.org/10.1016/S2214-109X(13)70145-1" target="_blank" rel="noopener">doi.org/10.1016/S2214-109X(13)70145-1</a></li><li class="rv" style="--i:3.4">Teo Z.L. және т.б. Global prevalence of diabetic retinopathy. Ophthalmology, 2021, 128: 1580–1591. <a href="https://doi.org/10.1016/j.ophtha.2021.04.027" target="_blank" rel="noopener">doi.org/10.1016/j.ophtha.2021.04.027</a></li><li class="rv" style="--i:3.9">Resnikoff S. және т.б. Estimated number of ophthalmologists worldwide. Br J Ophthalmol, 2020, 104: 588–592. <a href="https://doi.org/10.1136/bjophthalmol-2019-314336" target="_blank" rel="noopener">doi.org/10.1136/bjophthalmol-2019-314336</a></li><li class="rv" style="--i:4.4">Semenova Y. және т.б. Medical education reforms and trends in the ophthalmology workforce in Kazakhstan. Hum Resour Health, 2026, 24: 8. <a href="https://doi.org/10.1186/s12960-026-01047-1" target="_blank" rel="noopener">doi.org/10.1186/s12960-026-01047-1</a></li><li class="rv" style="--i:4.9">Pavlov V.G. және т.б. Current trends in the screening for diabetic retinopathy. Vestn Oftalmol, 2020, 136(4): 300–309. <a href="https://doi.org/10.17116/oftalma2020136042300" target="_blank" rel="noopener">doi.org/10.17116/oftalma2020136042300</a></li><li class="rv" style="--i:5.4">ҚР Денсаулық сақтау министрлігінің қант диабеті туралы мәліметі. Zakon.kz, 2026. <a href="https://www.zakon.kz/obshestvo/6538628-skolko-kazakhstantsev-stradayut-diabetom-rasskazali-v-minzdrave.html" target="_blank" rel="noopener">zakon.kz/obshestvo/6538628</a></li><li class="rv" style="--i:5.9">ҚР Денсаулық сақтау министрлігі. Көз ауруларына көрсетілетін медициналық көмек. Gov.kz, 2026. <a href="https://www.gov.kz/memleket/entities/dsm/press/news/details/1299857?lang=kk" target="_blank" rel="noopener">gov.kz/…/1299857</a></li><li class="rv" style="--i:6.4">Kermany D.S. және т.б. Identifying medical diagnoses by image-based deep learning. Cell, 2018, 172: 1122–1131. <a href="https://doi.org/10.1016/j.cell.2018.02.010" target="_blank" rel="noopener">doi.org/10.1016/j.cell.2018.02.010</a></li><li class="rv" style="--i:6.9">Yang J. және т.б. MedMNIST v2. Scientific Data, 2023, 10: 41. <a href="https://doi.org/10.1038/s41597-022-01721-8" target="_blank" rel="noopener">doi.org/10.1038/s41597-022-01721-8</a></li><li class="rv" style="--i:7.4">Kulyabin M. және т.б. OCTDL: optical coherence tomography dataset. Scientific Data, 2024, 11: 365. <a href="https://doi.org/10.1038/s41597-024-03182-7" target="_blank" rel="noopener">doi.org/10.1038/s41597-024-03182-7</a></li><li class="rv" style="--i:7.9">Gholami P. және т.б. OCTID: optical coherence tomography image database. Comput Electr Eng, 2020, 81: 106532. <a href="https://doi.org/10.1016/j.compeleceng.2019.106532" target="_blank" rel="noopener">doi.org/10.1016/j.compeleceng.2019.106532</a></li><li class="rv" style="--i:8.4">He K. және т.б. Deep residual learning for image recognition. CVPR, 2016: 770–778. <a href="https://doi.org/10.1109/CVPR.2016.90" target="_blank" rel="noopener">doi.org/10.1109/CVPR.2016.90</a></li><li class="rv" style="--i:8.9">Zhou B. және т.б. Learning deep features for discriminative localization. CVPR, 2016: 2921–2929. <a href="https://doi.org/10.1109/CVPR.2016.319" target="_blank" rel="noopener">doi.org/10.1109/CVPR.2016.319</a></li><li class="rv" style="--i:9.4">Selvaraju R.R. және т.б. Grad-CAM. ICCV, 2017: 618–626. <a href="https://doi.org/10.1109/ICCV.2017.74" target="_blank" rel="noopener">doi.org/10.1109/ICCV.2017.74</a></li><li class="rv" style="--i:9.9">De Fauw J. және т.б. Clinically applicable deep learning for diagnosis and referral in retinal disease. Nat Med, 2018, 24: 1342–1350. <a href="https://doi.org/10.1038/s41591-018-0107-6" target="_blank" rel="noopener">doi.org/10.1038/s41591-018-0107-6</a></li><li class="rv" style="--i:10.4">Barbosa G. және т.б. Deep learning to distinguish edema secondary to retinal vein occlusion and diabetic macular edema. J Clin Med, 2025, 14: 1008. <a href="https://doi.org/10.3390/jcm14031008" target="_blank" rel="noopener">doi.org/10.3390/jcm14031008</a></li></ol>
+<ol class="lit"><li class="rv" style="--i:1.9">Huang D. және т.б. Optical coherence tomography. Science, 1991, 254: 1178–1181. <a href="https://doi.org/10.1126/science.1957169" target="_blank" rel="noopener">doi.org/10.1126/science.1957169</a></li><li class="rv" style="--i:2.4">Solé González L. және т.б. Espesor y volumen macular normal. Arch Soc Esp Oftalmol, 2013, 88: 352–358. <a href="https://doi.org/10.1016/j.oftal.2013.01.005" target="_blank" rel="noopener">doi.org/10.1016/j.oftal.2013.01.005</a></li><li class="rv" style="--i:2.9">Wong W.L. және т.б. Global prevalence of age-related macular degeneration. Lancet Glob Health, 2014, 2: e106–e116. <a href="https://doi.org/10.1016/S2214-109X(13)70145-1" target="_blank" rel="noopener">doi.org/10.1016/S2214-109X(13)70145-1</a></li><li class="rv" style="--i:3.4">Teo Z.L. және т.б. Global prevalence of diabetic retinopathy. Ophthalmology, 2021, 128: 1580–1591. <a href="https://doi.org/10.1016/j.ophtha.2021.04.027" target="_blank" rel="noopener">doi.org/10.1016/j.ophtha.2021.04.027</a></li><li class="rv" style="--i:3.9">Resnikoff S. және т.б. Estimated number of ophthalmologists worldwide. Br J Ophthalmol, 2020, 104: 588–592. <a href="https://doi.org/10.1136/bjophthalmol-2019-314336" target="_blank" rel="noopener">doi.org/10.1136/bjophthalmol-2019-314336</a></li><li class="rv" style="--i:4.4">Semenova Y. және т.б. Medical education reforms and trends in the ophthalmology workforce in Kazakhstan. Hum Resour Health, 2026, 24: 8. <a href="https://doi.org/10.1186/s12960-026-01047-1" target="_blank" rel="noopener">doi.org/10.1186/s12960-026-01047-1</a></li><li class="rv" style="--i:4.9">Pavlov V.G. және т.б. Current trends in the screening for diabetic retinopathy. Vestn Oftalmol, 2020, 136(4): 300–309. <a href="https://doi.org/10.17116/oftalma2020136042300" target="_blank" rel="noopener">doi.org/10.17116/oftalma2020136042300</a></li><li class="rv" style="--i:5.4">ҚР Денсаулық сақтау министрлігінің қант диабеті туралы мәліметі. Zakon.kz, 2026. <a href="https://www.zakon.kz/obshestvo/6538628-skolko-kazakhstantsev-stradayut-diabetom-rasskazali-v-minzdrave.html" target="_blank" rel="noopener">zakon.kz/obshestvo/6538628</a></li><li class="rv" style="--i:5.9">ҚР Денсаулық сақтау министрлігі. Көз ауруларына көрсетілетін медициналық көмек. Gov.kz, 2026. <a href="https://www.gov.kz/memleket/entities/dsm/press/news/details/1299857?lang=kk" target="_blank" rel="noopener">gov.kz/…/1299857</a></li><li class="rv" style="--i:6.4">Kermany D.S. және т.б. Identifying medical diagnoses by image-based deep learning. Cell, 2018, 172: 1122–1131. <a href="https://doi.org/10.1016/j.cell.2018.02.010" target="_blank" rel="noopener">doi.org/10.1016/j.cell.2018.02.010</a></li><li class="rv" style="--i:6.9">Yang J. және т.б. MedMNIST v2. Scientific Data, 2023, 10: 41. <a href="https://doi.org/10.1038/s41597-022-01721-8" target="_blank" rel="noopener">doi.org/10.1038/s41597-022-01721-8</a></li><li class="rv" style="--i:7.4">Kulyabin M. және т.б. OCTDL: optical coherence tomography dataset. Scientific Data, 2024, 11: 365. <a href="https://doi.org/10.1038/s41597-024-03182-7" target="_blank" rel="noopener">doi.org/10.1038/s41597-024-03182-7</a></li><li class="rv" style="--i:7.9">Gholami P. және т.б. OCTID: optical coherence tomography image database. Comput Electr Eng, 2020, 81: 106532. <a href="https://doi.org/10.1016/j.compeleceng.2019.106532" target="_blank" rel="noopener">doi.org/10.1016/j.compeleceng.2019.106532</a></li><li class="rv" style="--i:8.4">He K. және т.б. Deep residual learning for image recognition. CVPR, 2016: 770–778. <a href="https://doi.org/10.1109/CVPR.2016.90" target="_blank" rel="noopener">doi.org/10.1109/CVPR.2016.90</a></li><li class="rv" style="--i:8.9">Zhou B. және т.б. Learning deep features for discriminative localization. CVPR, 2016: 2921–2929. <a href="https://doi.org/10.1109/CVPR.2016.319" target="_blank" rel="noopener">doi.org/10.1109/CVPR.2016.319</a></li><li class="rv" style="--i:9.4">Selvaraju R.R. және т.б. Grad-CAM. ICCV, 2017: 618–626. <a href="https://doi.org/10.1109/ICCV.2017.74" target="_blank" rel="noopener">doi.org/10.1109/ICCV.2017.74</a></li><li class="rv" style="--i:9.9">De Fauw J. және т.б. Clinically applicable deep learning for diagnosis and referral in retinal disease. Nat Med, 2018, 24: 1342–1350. <a href="https://doi.org/10.1038/s41591-018-0107-6" target="_blank" rel="noopener">doi.org/10.1038/s41591-018-0107-6</a></li><li class="rv" style="--i:10.4">Barbosa G. және т.б. Deep learning to distinguish edema secondary to retinal vein occlusion and diabetic macular edema. J Clin Med, 2025, 14: 1008. <a href="https://doi.org/10.3390/jcm14031008" target="_blank" rel="noopener">doi.org/10.3390/jcm14031008</a></li><li class="rv" style="--i:10.9">Staurenghi G. және т.б. Proposed lexicon for anatomic landmarks in OCT. Ophthalmology, 2014, 121: 1572–1578. <a href="https://doi.org/10.1016/j.ophtha.2014.02.023" target="_blank" rel="noopener">doi.org/10.1016/j.ophtha.2014.02.023</a></li></ol>
 <p class="note rv" style="--i:11">Құралдар: Python, PyTorch, Google Colab, ONNX Runtime Web, GitHub Pages, Claude (Anthropic). Видеодағы дауыс: ElevenLabs.</p>
 </div></section>
 </main>
@@ -431,6 +506,7 @@ h1 small{font-size:calc(var(--u)*1.95);margin-top:calc(var(--u)*1.2)}
 <button id="full">Толық экран</button>
 <div id="beam" aria-hidden="true"></div>
 <script src="assets/data.js"></script>
+<script src="assets/qabat.js"></script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement;
@@ -515,11 +591,42 @@ const heat=t=>{const[x,w,h]=fitc($('#heat')),k=ez(.5+Math.sin(t/1600)*1.1);x.ima
 const sts=$$('.st');let act=-1;const cyc=t=>{const n=(t/1500|0)%5;if(n!==act){act=n;sts.forEach((s,i)=>s.classList.toggle('act',i===n))}};
 const tomo2=t=>{if(!W)return;const[x,w,h]=fitc($('#tomo2'));x.drawImage(off,0,0,w,h);if(calm)return;const b=w*(.5+.5*Math.sin(t/4200));x.fillStyle='#ff6fb0';x.fillRect(b,0,4,h)};
 
+/* 3б, 3в: қабаттар мен гистология */
+const Q=QABAT,qab=$('#qabat'),sai=$('#sai'),tint=$('#tint'),cp=$('#cp');
+const G=[{l:[1,3,5,0],c:'#ff6fa8',h:'Ашық: талшықтар мен синапстар',p:'Жарықты күшті шағылдырады.'},{l:[2,4,6],c:'#8a72ee',h:'Қараңғы: жасушалар мен ядролар',p:'Жарықты әлсіз шағылдырады.'},{l:[9,11,7,10,8],c:'#ffa04d',h:'Екі жарқын жолақ және олардың маңы',p:'Фоторецепторлар мен эпителий.'},{l:[12],c:'#e0463c',h:'Тамырлы қабық',p:'Тор қабық емес.'}];
+const ln=i=>i===0||i===7,short=i=>Q.n[i][0].replace(' және Хенле талшықтары','').replace(' мен Брух мембранасы','').replace('Фоторецепторлардың сыртқы сегменттері','Сыртқы сегменттер').replace('Жүйке талшықтарының қабаты','Жүйке талшықтары').replace('Ганглийлік жасушалар қабаты','Ганглийлік жасушалар'),top_=i=>Q.full[i].slice(1,-1).split(' ').slice(0,Q.full[i].split(' ').length/2).join(' ').replace(/^/,'M');
+$('#ls').innerHTML=`<svg viewBox="0 0 784 234" role="img" aria-label="Қалыпты көздің сары дақ аймағының томограммасы. Қабатты басып таңдауға болады"><defs>${Q.full.map((d,i)=>ln(i)?'':`<clipPath id="cl${i}"><path d="${d}"/></clipPath>`).join('')}</defs><g class="full"><image href="assets/q-full.jpg" width="784" height="234"/></g>${G.map((g,n)=>`<g class="g" style="--d:${3.2+n*1.6}s">${g.l.filter(i=>!ln(i)).map(i=>`<image class="ly" data-q="${i}" href="assets/q-full-t.jpg" width="784" height="234" clip-path="url(#cl${i})"/>`).join('')}</g>`).join('')}${[0,2,4,5,6,7,9,11,12].map((i,k)=>`<path class="edge" pathLength="1" style="--k:${k}" d="${ln(i)?Q.full[i]:top_(i)}"/>`).join('')}<g class="tx"><text x="187" y="19">Сары дақ шұңқыры</text><path class="ld" d="M187,25V70"/></g>${Q.full.map((d,i)=>`<path class="sel${ln(i)?' l':''}" data-q="${i}" d="${d}"/>`).join('')}<rect class="ht" id="bgq" width="784" height="234"/>${[1,2,3,4,5,6,8,9,10,11,12,0,7].map(i=>`<path class="ht${ln(i)?' l':''}" data-p="${i}" d="${Q.full[i]}"/>`).join('')}</svg>`;
+$('#lg').innerHTML=G.map((g,n)=>`<li style="--d:${3.2+n*1.6}s;--t:${g.c}"><button class="gt" data-p="${g.l}" id="qg${n}"><h3>${g.h}</h3></button><p>${g.p}</p><div class="cs">${g.l.map(i=>`<button data-p="${i}" data-q="${i}" id="ql${i}" aria-pressed="false">${short(i)}</button>`).join('')}</div></li>`).join('');
+let got='',ov='';
+const draw=()=>{const v=ov||got,a=v?v.split(','):[];qab.classList.toggle('one',!!v);$$('[data-q]',qab).forEach(e=>{const h=a.includes(e.dataset.q);e.classList.toggle('hi',h);if(e.id)e.setAttribute('aria-pressed',got.split(',').includes(e.dataset.q))});
+ const n=a.length===1?Q.n[a[0]]:0,g=n?0:G.find(g=>''+g.l===v);cp.innerHTML=n?`<h3>${+a[0]+1}. ${n[0]}</h3><p>Томограммада ${n[1]}. ${n[2]}</p>`:g?`<h3>${g.h}</h3><p>${g.p}</p>`:'<p class="hint">Қабатты суреттен немесе төмендегі тізімнен таңдаңыз</p>'};
+const man=()=>qab.classList.add('man'),paintOff=r=>{qab.classList.toggle('raw',r);tint.setAttribute('aria-pressed',r);tint.textContent=r?'Қайта бояу':'Бояуын алып тастау'};
+const resetQ=()=>{got=ov='';qab.classList.remove('man');paintOff(false);draw()};
+tint.onclick=()=>{man();paintOff(!qab.classList.contains('raw'));tint.blur()};
+for(const b of $$('[data-p]',qab)){b.onclick=()=>{man();got=got===b.dataset.p?'':b.dataset.p;ov='';draw();b.blur()};
+ b.onpointerenter=e=>{if(e.pointerType==='mouse'&&qab.classList.contains('man')){ov=b.dataset.p;draw()}};b.onpointerleave=()=>{if(ov){ov='';draw()}}}
+$('#bgq').onclick=()=>{got='';draw()};draw();
+const M=Q.m,isL=i=>M[i].t===M[i].b;
+$('#mfig').innerHTML=`<svg viewBox="0 0 570 900" role="img" aria-label="Томограмманың он үш жолағы гистологиялық сызбадағы қабаттармен қосылған"><defs><clipPath id="c1"><rect class="strip" width="230" height="900"/></clipPath><clipPath id="c2"><rect class="tin" x="106" width="124" height="900"/></clipPath><clipPath id="c3"><rect class="hs" x="310" width="260" height="900"/></clipPath></defs>
+<g clip-path="url(#c1)"><image href="assets/q-strip.jpg" width="230" height="899"/><image href="assets/q-strip-t.jpg" width="230" height="899" clip-path="url(#c2)"/></g>
+${M.map((m,i)=>`<path class="rb${isL(i)?' l':''}" data-k="${i}" style="--k:${i}" fill="${m.c}" stroke="${isL(i)?m.c:'none'}" d="${m.r}"/>`).join('')}${M.map((m,i)=>`<path class="ot" data-k="${i}" d="${m.s}"/>`).join('')}
+<g clip-path="url(#c3)"><image href="assets/q-hist.jpg" x="310" width="260" height="900"/><rect class="dm" id="d1" x="310" width="260" height="900"/><rect class="dm" id="d2" x="310" width="260" height="900"/><rect class="wn" id="wn" x="312" width="256"/></g>
+${M.map((m,i)=>`<rect data-k="${i}" x="310" y="${isL(i)?m.t-8:m.t}" width="260" height="${isL(i)?16:m.b-m.t}" fill="transparent"/>`).join('')}${M.map((m,i)=>`<g class="bg" data-k="${i}" style="--k:${i}"><circle cx="286" cy="${m.y}" r="16"/><text x="286" y="${m.y+7}">${i+1}</text></g>`).join('')}</svg>`;
+$('#ml').innerHTML='<li class="lh" style="--k:0"><span>Қабат</span><span>Ашықтығы</span></li>'+Q.n.map((n,i)=>`<li style="--k:${i}"><button data-k="${i}"><b>${i+1}</b><span>${n[0].replace(' және Хенле талшықтары','').replace(' мен Брух мембранасы','').replace('Фоторецепторлардың сыртқы сегменттері','Сыртқы сегменттер')}</span><i style="background:rgb(${M[i].g},${M[i].g},${M[i].g})" title="${n[1]}"></i></button></li>`).join('');
+let lay=-1,pin=false,lt=0;const md=$('#md');
+const layer=i=>{lay=i;$$('[data-k]',sai).forEach(e=>e.classList.toggle('hi',+e.dataset.k===i));const m=M[i],a=isL(i)?m.t-9:m.t,b=isL(i)?m.b+9:m.b,n=Q.n[i];
+ $('#d1').style.transform=`translateY(${a-900}px)`;$('#d2').style.transform=`translateY(${b}px)`;const w=$('#wn');w.setAttribute('y',a);w.setAttribute('height',b-a);
+ md.innerHTML=`<p class="num">${i+1}</p><h3>${n[0]}</h3><p class="tn">Томограммада: ${n[1]}</p><p>${n[2]}</p><p>${n[3]?'Оқулықта: '+n[3]+'-қабат (сырттан ішке)':'Тор қабықтың 10 қабатына кірмейді'}</p>`;md.classList.remove('sw');void md.offsetWidth;md.classList.add('sw')};
+const tour=t=>{if(!lt)lt=t+3700;if(t<lt||pin)return;lt=t+2600;sai.classList.add('tour');layer((lay+1)%13)};
+const pinTo=i=>{pin=true;sai.classList.add('tour');layer(i)};
+sai.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pinTo(+b.dataset.k);else pin=false});
+if(calm){sai.classList.add('tour');layer(9)}
+
 /* бөлімдер арасы */
 const nav=$('.nav');nav.innerHTML=S.map((s,i)=>`<button aria-label="${s.getAttribute('aria-label')}" title="${s.getAttribute('aria-label')}" data-i="${i}"></button>`).join('');
 nav.onclick=e=>{const b=e.target.closest('button');if(b){b.blur();go(+b.dataset.i)}};
 const enter=s=>{$$('[data-to]',s).forEach(count);if(s.id==='start'){t0=performance.now()+250;ph=[]}};
-const leave=s=>{if(s===cmp)set(0);if(s===okt){film.pause();okt.classList.remove('playing');film.controls=false;if(film.currentTime)film.load()}};
+const leave=s=>{if(s===sai&&!calm){s.classList.remove('tour');lay=-1;pin=false;lt=0;$$('.hi',s).forEach(e=>e.classList.remove('hi'))}if(s===qab)resetQ();if(s===cmp)set(0);if(s===okt){film.pause();okt.classList.remove('playing');film.controls=false;if(film.currentTime)film.load()}};
 const upd=()=>{const h=innerHeight;let best=0,bi=cur;S.forEach((s,i)=>{const b=s.getBoundingClientRect(),v=Math.min(b.bottom,h)-Math.max(b.top,0);if(v>best){best=v;bi=i}const on=s.classList.contains('on');
   if(v>h*.14&&!on){s.classList.add('on');enter(s)}else if(v<=1&&on){s.classList.remove('on');leave(s)}});
  cur=bi;[...nav.children].forEach((b,i)=>b.setAttribute('aria-current',i===cur))};
@@ -535,7 +642,7 @@ let tick=0;addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(()
 let lock=0;addEventListener('resize',()=>{const i=cur;clearTimeout(lock);lock=setTimeout(()=>{if(stage.matches)scrollTo({top:S[i].offsetTop,behavior:'instant'});upd()},120)});
 const full=$('#full');if(!document.fullscreenEnabled)full.remove();else full.onclick=()=>{root.requestFullscreen().catch(()=>full.remove());full.blur()};
 
-const loop=t=>{const on=id=>$(id).classList.contains('on');if(on('#start'))tomo(t);if(on('#hard')){noise(t);flip(t)}if(on('#train'))belt(t);if(on('#how')){net(t);maps(t);heat(t);cyc(t)}if(on('#end'))tomo2(t);requestAnimationFrame(loop)};
+const loop=t=>{const on=id=>$(id).classList.contains('on');if(on('#start'))tomo(t);if(on('#sai'))tour(t);if(on('#hard')){noise(t);flip(t)}if(on('#train'))belt(t);if(on('#how')){net(t);maps(t);heat(t);cyc(t)}if(on('#end'))tomo2(t);requestAnimationFrame(loop)};
 paint();upd();if(!calm)requestAnimationFrame(loop);else addEventListener('load',()=>{belt(9000);net(3000);maps(0);heat(9e3);tomo2(0)});
 }
 </script>
