@@ -215,7 +215,7 @@ section{position:relative;min-height:100svh;display:flex;align-items:center;over
 .nav button{display:grid;place-items:center;width:32px;height:32px;border:0;background:none}
 .nav button:before{content:"";width:9px;height:9px;border-radius:9px;background:#8f84ad;transition:height .4s var(--ease),background .3s}
 .nav button[aria-current=true]:before{height:26px;background:var(--eo)}
-#full{position:fixed;right:14px;bottom:14px;z-index:5;display:none;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #8f84ad;background:transparent;font-size:14px;color:#8f84ad;opacity:.85}
+#full{position:fixed;right:8px;bottom:8px;z-index:5;display:none;min-height:32px;padding:0 12px;border-radius:8px;border:1px solid #8f84ad;background:transparent;font-size:14px;color:#8f84ad;opacity:.85}
 #full:hover{color:var(--eo);border-color:var(--eo)}:fullscreen #full{display:none!important}
 #beam{position:fixed;left:-8px;top:0;width:5px;height:100%;background:var(--eo);opacity:0;pointer-events:none;z-index:9}
 .vt #beam{opacity:1;view-transition-name:beam}
@@ -240,7 +240,7 @@ section{height:100svh;min-height:0;padding:0;scroll-snap-align:start;scroll-snap
 .hero{grid-template-columns:minmax(0,62fr) minmax(0,21fr);justify-content:space-between;align-items:start;margin:calc(var(--u)*5) auto 0}
 .hero .tag{padding-top:calc(var(--u)*.6)}
 #tomo{height:60%;bottom:9%}
-.who{left:calc(50% - var(--u)*43.5);right:calc(50% - var(--u)*43.5);bottom:calc(var(--u)*3)}
+.who{left:calc(50% - var(--u)*43.5);right:calc(50% - var(--u)*43.5);bottom:max(calc(var(--u)*3),66px)}
 .two{grid-template-columns:38fr 43fr;gap:calc(var(--u)*6);margin-top:calc(var(--u)*3.4);align-items:center}
 .plan{padding-left:calc(var(--u)*2.4)}
 .plan a{grid-template-columns:minmax(0,1fr) calc(var(--u)*11);padding:calc(var(--u)*1.05) 0}
